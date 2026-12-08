@@ -45,7 +45,10 @@ export interface FriendRequest {
   requestedAt?: string;
 }
 
+export interface FoundFriend { userId: string; displayName: string; }
+
 export interface FriendsClient {
+  findByEmail(email: string): Promise<FoundFriend>;
   list(): Promise<Friend[]>;
   incoming(): Promise<FriendRequest[]>;
   outgoing(): Promise<FriendRequest[]>;
@@ -61,6 +64,8 @@ export interface FriendsClientOptions {
   namespace: string;
   timeoutMs?: number;
   fetchImpl?: typeof fetch;
+  getAccessToken?: () => string;
+  refreshAccessToken?: () => Promise<boolean>;
 }
 
 const DEFAULT_TIMEOUT_MS = 8_000;
@@ -183,6 +188,7 @@ export function createFriendsClient(
     method: "GET" | "POST",
     url: string,
     payload?: Record<string, unknown>,
+    retried = false,
   ): Promise<unknown> {
     const controller = new AbortController();
     const timeout = globalThis.setTimeout(() => controller.abort(), timeoutMs);
@@ -190,8 +196,9 @@ export function createFriendsClient(
     try {
       response = await fetchImpl(url, {
         method,
+        cache: "no-store",
         headers: {
-          Authorization: `Bearer ${accessToken}`,
+          Authorization: `Bearer ${options.getAccessToken?.() ?? accessToken}`,
           ...(payload ? { "Content-Type": "application/json" } : {}),
         },
         body: payload ? JSON.stringify(payload) : undefined,
@@ -205,10 +212,16 @@ export function createFriendsClient(
     } finally {
       globalThis.clearTimeout(timeout);
     }
+    if (response.status === 401 && !retried && await options.refreshAccessToken?.()) return request(method, url, payload, true);
     if (!response.ok) {
+      const lookupMessages: Record<number, string> = {
+        400: "Enter a valid email address.", 404: "No player found with that email.",
+        409: "That is your own account.", 429: "Too many searches. Please wait a minute.",
+        503: "Friend lookup is unavailable. Please try again later.",
+      };
       throw new FriendsError(
         codeForStatus(response.status),
-        friendlyMessage(codeForStatus(response.status), response.status),
+        url.endsWith("/friends/find") ? lookupMessages[response.status] ?? friendlyMessage(codeForStatus(response.status), response.status) : friendlyMessage(codeForStatus(response.status), response.status),
       );
     }
     const text = await response.text();
@@ -264,6 +277,12 @@ export function createFriendsClient(
   }
 
   return {
+    async findByEmail(email) {
+      const body = await request("POST", `${options.url}/friends/find`, { email: email.trim() });
+      if (!body || typeof body !== "object" || typeof (body as Record<string, unknown>).userId !== "string") throw new FriendsError("protocol", "Friend lookup returned an invalid player.");
+      const result = body as Record<string, unknown>;
+      return { userId: result.userId as string, displayName: typeof result.displayName === "string" ? result.displayName : "" };
+    },
     async list() {
       const body = await request("GET", `${friendsBase}?limit=100`);
       const ids = readIdList(body);

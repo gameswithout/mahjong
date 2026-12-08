@@ -8,6 +8,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"log"
@@ -22,11 +23,13 @@ import (
 	"syscall"
 	"time"
 
+	iamusers "github.com/AccelByte/accelbyte-go-sdk/iam-sdk/pkg/iamclient/users"
 	"github.com/gameswithout/mahjong/mahjong-match-service/pkg/economy"
 	"github.com/gameswithout/mahjong/mahjong-match-service/pkg/match"
 	"github.com/gameswithout/mahjong/mahjong-match-service/pkg/progression"
 	"github.com/gameswithout/mahjong/mahjong-match-service/pkg/service"
 	matchsession "github.com/gameswithout/mahjong/mahjong-match-service/pkg/session"
+	"github.com/gameswithout/mahjong/mahjong-match-service/pkg/social"
 	"github.com/gameswithout/mahjong/mahjong-match-service/pkg/storage"
 	storefront "github.com/gameswithout/mahjong/mahjong-match-service/pkg/store"
 
@@ -380,6 +383,33 @@ func main() {
 			configRepo.GetJusticeBaseUrl(),
 			http.DefaultClient,
 		)
+		users := &iam.UsersService{Client: factory.NewIamClient(configRepo), ConfigRepository: configRepo, TokenRepository: tokenRepo}
+		identities := &matchsession.AGSIdentityResolver{BaseURL: configRepo.GetJusticeBaseUrl()}
+		sessionProxy.emailLookup = &social.LookupHandler{
+			Authenticate: storeHandler.Authenticate,
+			IsGuest: func(ctx context.Context, token string) (bool, error) {
+				return identities.IsGuest(matchsession.ContextWithAccessToken(ctx, token))
+			},
+			Lookup: func(ctx context.Context, email string) (social.Friend, error) {
+				profile, err := users.AdminGetUserByEmailAddressV3Short(iamusers.NewAdminGetUserByEmailAddressV3Params().WithContext(ctx).WithNamespace(common.GetEnv("AB_NAMESPACE", "")).WithEmailAddress(&email))
+				if err != nil {
+					var missing *iamusers.AdminGetUserByEmailAddressV3NotFound
+					if errors.As(err, &missing) {
+						return social.Friend{}, social.ErrNotFound
+					}
+					return social.Friend{}, errors.New("identity lookup unavailable")
+				}
+				if profile == nil || profile.UserID == nil || *profile.UserID == "" {
+					return social.Friend{}, social.ErrNotFound
+				}
+				name := ""
+				if profile.DisplayName != nil {
+					name = *profile.DisplayName
+				}
+				return social.Friend{UserID: *profile.UserID, DisplayName: name}, nil
+			},
+		}
+
 		grpcGatewayHTTPServer := newGRPCGatewayHTTPServer(
 			fmt.Sprintf(":%d", grpcGatewayHTTPPort),
 			grpcGateway,
@@ -541,6 +571,8 @@ func agsAPIBaseURL(raw string) string {
 // Their AGS edges reject browser preflights. Only player-facing routes are
 // allowed; the relay forwards the caller's bearer token, never service credentials.
 type agsSessionProxy struct {
+	emailLookup http.Handler
+
 	prefix  string
 	baseURL string
 	client  *http.Client
@@ -559,6 +591,28 @@ func (p *agsSessionProxy) matches(path string) bool {
 	if p == nil {
 		return false
 	}
+	if path == p.prefix+"friends/find" {
+		return true
+	}
+	if strings.HasPrefix(path, p.prefix+"friends/namespaces/") || strings.HasPrefix(path, p.prefix+"lobby/v1/public/presence/namespaces/") {
+		parts := strings.Split(strings.TrimPrefix(path, p.prefix), "/")
+		if parts[0] == "friends" {
+			if len(parts) < 4 || parts[1] != "namespaces" || parts[2] == "" || parts[3] != "me" {
+				return false
+			}
+			switch len(parts) {
+			case 4:
+				return true
+			case 5:
+				return parts[4] == "incoming" || parts[4] == "outgoing" || parts[4] == "request" || parts[4] == "unfriend"
+			case 6:
+				return parts[4] == "request" && (parts[5] == "accept" || parts[5] == "reject" || parts[5] == "cancel")
+			default:
+				return false
+			}
+		}
+		return len(parts) == 8 && parts[0] == "lobby" && parts[1] == "v1" && parts[2] == "public" && parts[3] == "presence" && parts[4] == "namespaces" && parts[5] != "" && parts[6] == "users" && parts[7] == "presence"
+	}
 	if strings.HasPrefix(path, p.prefix+"session/v1/public/") {
 		return true
 	}
@@ -576,6 +630,14 @@ func (p *agsSessionProxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if r.URL.Path == p.prefix+"friends/find" {
+		if p.emailLookup == nil {
+			http.Error(w, "Friend lookup unavailable", 503)
+			return
+		}
+		p.emailLookup.ServeHTTP(w, r)
+		return
+	}
 	suffix := strings.TrimPrefix(r.URL.Path, p.prefix)
 	target := p.baseURL + "/" + suffix
 	if r.URL.RawQuery != "" {

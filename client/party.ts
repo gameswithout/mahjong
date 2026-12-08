@@ -76,6 +76,8 @@ export interface PartyClientOptions {
   userId?: string;
   timeoutMs?: number;
   fetchImpl?: typeof fetch;
+  getAccessToken?: () => string;
+  refreshAccessToken?: () => Promise<boolean>;
 }
 
 const DEFAULT_TIMEOUT_MS = 8_000;
@@ -182,6 +184,7 @@ export function createPartyClient(
     method: "GET" | "POST" | "DELETE" | "PATCH",
     path: string,
     payload?: Record<string, unknown>,
+    retried = false,
   ): Promise<unknown> {
     const controller = new AbortController();
     const timeout = globalThis.setTimeout(() => controller.abort(), timeoutMs);
@@ -191,7 +194,7 @@ export function createPartyClient(
         method,
         cache: "no-store",
         headers: {
-          Authorization: `Bearer ${accessToken}`,
+          Authorization: `Bearer ${options.getAccessToken?.() ?? accessToken}`,
           ...(payload ? { "Content-Type": "application/json" } : {}),
         },
         body: payload ? JSON.stringify(payload) : undefined,
@@ -205,6 +208,7 @@ export function createPartyClient(
     } finally {
       globalThis.clearTimeout(timeout);
     }
+    if (response.status === 401 && !retried && await options.refreshAccessToken?.()) return request(method, path, payload, true);
     if (!response.ok) {
       throw new PartyError(codeForStatus(response.status), partyMessage(response.status));
     }

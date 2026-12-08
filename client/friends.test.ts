@@ -201,3 +201,23 @@ describe("live AGS response shapes", () => {
     expect(friends.map((f) => f.userId)).toEqual(["alice"]);
   });
 });
+
+it("finds a friend by exact email through the backend without returning email data", async () => {
+  const fetchImpl = vi.fn(async () => new Response(JSON.stringify({ userId: "friend", displayName: "Friend" }), { status: 200 }));
+  const client = createFriendsClient("token", { url: "https://runtime.test/ags", namespace: "ns", fetchImpl });
+  expect(await client.findByEmail(" friend@example.com ")).toEqual({ userId: "friend", displayName: "Friend" });
+  expect(fetchImpl).toHaveBeenCalledWith("https://runtime.test/ags/friends/find", expect.objectContaining({ method: "POST", body: JSON.stringify({ email: "friend@example.com" }) }));
+});
+
+it("refreshes an expired social token once and retries with the renewed token", async () => {
+  let token = "expired";
+  const fetchImpl = vi.fn(async (_url: RequestInfo | URL, init?: RequestInit) => {
+    if ((init?.headers as Record<string, string>).Authorization === "Bearer expired") return new Response(null, { status: 401 });
+    return new Response(JSON.stringify({ friendIDs: [] }), { status: 200 });
+  });
+  const refresh = vi.fn(async () => { token = "renewed"; return true; });
+  const client = createFriendsClient(token, { url: "https://runtime.test/ags", namespace: "ns", fetchImpl, getAccessToken: () => token, refreshAccessToken: refresh });
+  expect(await client.list()).toEqual([]);
+  expect(refresh).toHaveBeenCalledOnce();
+  expect(fetchImpl).toHaveBeenCalledTimes(2);
+});

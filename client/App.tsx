@@ -2171,7 +2171,9 @@ export function App(
 
   function createAuthenticatedFriendsClient() {
     return createFriendsClient(stableIam.getAccessToken(), {
-      url: accelByteConfig.baseURL,
+      url: accelByteConfig.sessionURL || accelByteConfig.baseURL,
+      getAccessToken: () => stableIam.getAccessToken(),
+      refreshAccessToken: () => stableIam.refreshAccessToken(),
       namespace: accelByteConfig.namespace,
     });
   }
@@ -2181,7 +2183,9 @@ export function App(
       throw new PartyError("configuration", "Party template is not configured.");
     }
     return createPartyClient(stableIam.getAccessToken(), {
-      url: accelByteConfig.sessionURL ?? accelByteConfig.baseURL,
+      url: accelByteConfig.sessionURL || accelByteConfig.baseURL,
+      getAccessToken: () => stableIam.getAccessToken(),
+      refreshAccessToken: () => stableIam.refreshAccessToken(),
       namespace: accelByteConfig.namespace,
       configurationName: accelByteConfig.partyTemplate,
       userId: state.status === "signed_in" ? state.userId : undefined,
@@ -4581,6 +4585,7 @@ export function App(
                         if (party.leaderId !== state.userId || partyIsFull(party)) throw new PartyError("conflict", "Only the party leader can invite players to an available seat.");
                         await c.invite(party.partyId, userId);
                       }, "party_invite")}
+                      onFindByEmail={(email) => createAuthenticatedFriendsClient().findByEmail(email)}
                       onAdd={(userId) => void mutateFriends((c) => c.sendRequest(userId))}
                       onAccept={(userId) => void mutateFriends((c) => c.accept(userId))}
                       onReject={(userId) => void mutateFriends((c) => c.reject(userId))}

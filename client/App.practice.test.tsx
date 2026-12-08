@@ -339,7 +339,7 @@ describe("App Practice journey", () => {
     let expire: (() => void) | undefined;
     const renew = vi.fn().mockResolvedValue(undefined);
     const iam = {
-      loginAsGuest: vi.fn().mockResolvedValue({ userId: "guest-1", deviceId: "device-1" }),
+      loginAsGuest: vi.fn().mockResolvedValue({ userId: "guest-1", deviceId: "device-1", isGuest: true }),
       getAuthenticatedSdk: vi.fn().mockReturnValue({}), getAccessToken: vi.fn().mockReturnValue("token"),
       subscribeSessionExpired: vi.fn((listener: () => void) => { expire = listener; return () => { expire = undefined; }; }),
       refreshSessionIfNeeded: renew,
@@ -378,7 +378,7 @@ describe("App Practice journey", () => {
     const createTicket = vi.fn().mockResolvedValue({ ticketId: "casual-ticket", sessionId: "casual-table", matchFound: true });
     dependencies.createMatchmakingClient.mockReturnValue({ createTicket, getTicket: vi.fn(), cancelTicket: vi.fn() });
     vi.mocked(sessionClient.getSession).mockResolvedValue({ sessionId: "casual-table", members: [{ userId: "guest-1" }, { userId: "human-2" }], attributes: { game_mode: "unranked", ai_practice: true, full_rotation: true } });
-    const iam = { loginAsGuest: vi.fn().mockResolvedValue({ userId: "guest-1", deviceId: "device-1" }), getAuthenticatedSdk: vi.fn().mockReturnValue({}), getAccessToken: vi.fn().mockReturnValue("token") } as unknown as BrowserIam;
+    const iam = { loginAsGuest: vi.fn().mockResolvedValue({ userId: "guest-1", deviceId: "device-1", isGuest: true }), getAuthenticatedSdk: vi.fn().mockReturnValue({}), getAccessToken: vi.fn().mockReturnValue("token") } as unknown as BrowserIam;
     act(() => root.render(<App iam={iam} />)); await clickAndFlush(container, "Continue as Guest");
     await vi.waitFor(() => expect(container.textContent).toContain("Play Casual"));
     await clickAndFlush(container, "Play Casual");
@@ -414,7 +414,7 @@ describe("App Practice journey", () => {
       awardOnboarding,
     });
     const iam = {
-      loginAsGuest: vi.fn().mockResolvedValue({ userId: "guest-1", deviceId: "device-1" }),
+      loginAsGuest: vi.fn().mockResolvedValue({ userId: "guest-1", deviceId: "device-1", isGuest: true }),
       getAuthenticatedSdk: vi.fn().mockReturnValue({}),
       getAccessToken: vi.fn().mockReturnValue("guest-token"),
     } as unknown as BrowserIam;
@@ -466,7 +466,7 @@ describe("App Practice journey", () => {
     ]);
     const refreshAccessToken = vi.fn().mockResolvedValue(true);
     const iam = {
-      loginAsGuest: vi.fn().mockResolvedValue({ userId: "guest-1", deviceId: "device-1" }),
+      loginAsGuest: vi.fn().mockResolvedValue({ userId: "guest-1", deviceId: "device-1", isGuest: true }),
       getAuthenticatedSdk: vi.fn().mockReturnValue({}),
       getAccessToken: vi.fn().mockReturnValue("restored-token"),
       refreshAccessToken,
@@ -483,7 +483,7 @@ describe("App Practice journey", () => {
   it("launches, replays with a fresh Session, and returns to the lobby", async () => {
     const refreshAccessToken = vi.fn().mockResolvedValue(true);
     const iam = {
-      loginAsGuest: vi.fn().mockResolvedValue({ userId: "guest-1", deviceId: "device-1" }),
+      loginAsGuest: vi.fn().mockResolvedValue({ userId: "guest-1", deviceId: "device-1", isGuest: true }),
       getAuthenticatedSdk: vi.fn().mockReturnValue({}),
       getAccessToken: vi.fn().mockReturnValue("guest-token"),
       refreshAccessToken,
@@ -532,7 +532,7 @@ describe("App Practice journey", () => {
 
   it("offers one direct Unranked action without a guided-play choice", async () => {
     const iam = {
-      loginAsGuest: vi.fn().mockResolvedValue({ userId: "guest-1", deviceId: "device-1" }),
+      loginAsGuest: vi.fn().mockResolvedValue({ userId: "guest-1", deviceId: "device-1", isGuest: true }),
       getAuthenticatedSdk: vi.fn().mockReturnValue({}),
       getAccessToken: vi.fn().mockReturnValue("guest-token"),
     } as unknown as BrowserIam;
@@ -545,7 +545,7 @@ describe("App Practice journey", () => {
 
   it("keeps a live table on screen when a poll fails, and recovers on the next good state", async () => {
     const iam = {
-      loginAsGuest: vi.fn().mockResolvedValue({ userId: "guest-1", deviceId: "device-1" }),
+      loginAsGuest: vi.fn().mockResolvedValue({ userId: "guest-1", deviceId: "device-1", isGuest: true }),
       getAuthenticatedSdk: vi.fn().mockReturnValue({}),
       getAccessToken: vi.fn().mockReturnValue("guest-token"),
     } as unknown as BrowserIam;
@@ -610,7 +610,7 @@ describe("App Practice journey", () => {
       },
     );
     const iam = {
-      loginAsGuest: vi.fn().mockResolvedValue({ userId: "guest-1", deviceId: "device-1" }),
+      loginAsGuest: vi.fn().mockResolvedValue({ userId: "guest-1", deviceId: "device-1", isGuest: true }),
       getAuthenticatedSdk: vi.fn().mockReturnValue({}),
       getAccessToken: vi.fn().mockReturnValue("guest-token"),
     } as unknown as BrowserIam;
@@ -659,7 +659,7 @@ describe("App Practice journey", () => {
       },
     );
     const iam = {
-      loginAsGuest: vi.fn().mockResolvedValue({ userId: "guest-1", deviceId: "device-1" }),
+      loginAsGuest: vi.fn().mockResolvedValue({ userId: "guest-1", deviceId: "device-1", isGuest: true }),
       getAuthenticatedSdk: vi.fn().mockReturnValue({}),
       getAccessToken: vi.fn().mockReturnValue("guest-token"),
     } as unknown as BrowserIam;
@@ -718,7 +718,7 @@ describe("App Practice journey", () => {
       },
     );
     const iam = {
-      loginAsGuest: vi.fn().mockResolvedValue({ userId: "guest-1", deviceId: "device-1" }),
+      loginAsGuest: vi.fn().mockResolvedValue({ userId: "guest-1", deviceId: "device-1", isGuest: true }),
       getAuthenticatedSdk: vi.fn().mockReturnValue({}),
       getAccessToken: vi.fn().mockReturnValue("guest-token"),
     } as unknown as BrowserIam;
@@ -783,7 +783,7 @@ describe("App Practice journey", () => {
       },
     );
     const iam = {
-      loginAsGuest: vi.fn().mockResolvedValue({ userId: "guest-1", deviceId: "device-1" }),
+      loginAsGuest: vi.fn().mockResolvedValue({ userId: "guest-1", deviceId: "device-1", isGuest: true }),
       getAuthenticatedSdk: vi.fn().mockReturnValue({}),
       getAccessToken: vi.fn().mockReturnValue("guest-token"),
     } as unknown as BrowserIam;
@@ -813,7 +813,7 @@ describe("App Practice journey", () => {
 
   it("does not create a replacement until a failed leave is retried", async () => {
     const iam = {
-      loginAsGuest: vi.fn().mockResolvedValue({ userId: "guest-1", deviceId: "device-1" }),
+      loginAsGuest: vi.fn().mockResolvedValue({ userId: "guest-1", deviceId: "device-1", isGuest: true }),
       getAuthenticatedSdk: vi.fn().mockReturnValue({}),
       getAccessToken: vi.fn().mockReturnValue("guest-token"),
     } as unknown as BrowserIam;
@@ -847,7 +847,7 @@ describe("App Practice journey", () => {
 
   it("blocks every new table while failed cleanup remains outstanding", async () => {
     const iam = {
-      loginAsGuest: vi.fn().mockResolvedValue({ userId: "guest-1", deviceId: "device-1" }),
+      loginAsGuest: vi.fn().mockResolvedValue({ userId: "guest-1", deviceId: "device-1", isGuest: true }),
       getAuthenticatedSdk: vi.fn().mockReturnValue({}),
       getAccessToken: vi.fn().mockReturnValue("guest-token"),
     } as unknown as BrowserIam;

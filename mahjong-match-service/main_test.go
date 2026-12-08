@@ -248,3 +248,17 @@ func TestAGSProxyMatchmakingTicketRoutes(t *testing.T) {
 		t.Fatalf("status=%d", w.Code)
 	}
 }
+
+func TestSocialProxyAllowlist(t *testing.T) {
+	p := newAGSSessionProxy("/ext-app", "https://api.test", http.DefaultClient)
+	for _, path := range []string{"friends/namespaces/ns/me", "friends/namespaces/ns/me/incoming", "friends/namespaces/ns/me/request/accept", "lobby/v1/public/presence/namespaces/ns/users/presence", "friends/find"} {
+		if !p.matches("/ext-app/ags/" + path) {
+			t.Errorf("rejected %s", path)
+		}
+	}
+	for _, path := range []string{"friends/namespaces/ns/users/other", "friends/namespaces/ns/me/admin", "iam/v3/admin/namespaces/ns/users", "friends/namespaces/ns/me/request/extra/path"} {
+		if p.matches("/ext-app/ags/" + path) {
+			t.Errorf("accepted %s", path)
+		}
+	}
+}

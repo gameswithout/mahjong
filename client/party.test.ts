@@ -111,7 +111,7 @@ describe("party client", () => {
 
   it("creates an invite-only party of four using the configured template", async () => {
     let sent: Record<string, unknown> = {};
-    const fetchImpl = vi.fn(async (_url: string, init?: RequestInit) => {
+    const fetchImpl = vi.fn(async (_url: RequestInfo | URL, init?: RequestInit) => {
       sent = JSON.parse(String(init?.body));
       return jsonResponse({ id: "party-1", leaderId: "alice", members: [] });
     }) as unknown as typeof fetch;
@@ -127,7 +127,7 @@ describe("party client", () => {
 
   it("uppercases an invite code so a lowercase paste still works", async () => {
     let sent: Record<string, unknown> = {};
-    const fetchImpl = vi.fn(async (_url: string, init?: RequestInit) => {
+    const fetchImpl = vi.fn(async (_url: RequestInfo | URL, init?: RequestInit) => {
       sent = JSON.parse(String(init?.body));
       return jsonResponse({ id: "party-1", leaderId: "bob", members: [] });
     }) as unknown as typeof fetch;
@@ -193,4 +193,14 @@ it("uses the public member endpoints to reject, leave and kick", async () => {
     "https://ags.test/session/v1/public/namespaces/mahjong-test/parties/p/users/bob/kick",
     "https://ags.test/session/v1/public/namespaces/mahjong-test/parties/p/users/pending/cancel",
   ]);
+});
+
+it("refreshes a rejected party token and retries with the new credential", async () => {
+  let token = "old";
+  const fetchImpl = vi.fn(async (_url: RequestInfo | URL, init?: RequestInit) => (init?.headers as Record<string,string>).Authorization === "Bearer old" ? new Response(null,{status:401}) : jsonResponse({data:[]}));
+  const refresh = vi.fn(async () => { token = "new"; return true; });
+  const client = createPartyClient(token, {...OPTIONS,fetchImpl,getAccessToken:()=>token,refreshAccessToken:refresh});
+  expect(await client.current()).toBeNull();
+  expect(refresh).toHaveBeenCalledOnce();
+  expect(fetchImpl).toHaveBeenCalledTimes(2);
 });
