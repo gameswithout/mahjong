@@ -57,19 +57,23 @@ export interface Party {
 
 export interface PartyClient {
   current(): Promise<Party | null>;
+  invitations(): Promise<Party[]>;
   create(): Promise<Party>;
   invite(partyId: string, userId: string): Promise<void>;
   join(partyId: string): Promise<Party>;
+  reject(partyId: string): Promise<void>;
   joinByCode(code: string): Promise<Party>;
   generateCode(partyId: string): Promise<string>;
   leave(partyId: string): Promise<void>;
   kick(partyId: string, userId: string): Promise<void>;
+  cancelInvite(partyId: string, userId: string): Promise<void>;
 }
 
 export interface PartyClientOptions {
   url: string;
   namespace: string;
   configurationName: string;
+  userId?: string;
   timeoutMs?: number;
   fetchImpl?: typeof fetch;
 }
@@ -185,6 +189,7 @@ export function createPartyClient(
     try {
       response = await fetchImpl(`${base}${path}`, {
         method,
+        cache: "no-store",
         headers: {
           Authorization: `Bearer ${accessToken}`,
           ...(payload ? { "Content-Type": "application/json" } : {}),
@@ -215,18 +220,24 @@ export function createPartyClient(
   }
 
   return {
-    // AGS allows exactly one party per player, so "my parties" is at most one.
+    // Invitations may coexist with membership; only an active membership is current.
     async current() {
       const body = await request("GET", "/users/me/parties");
       const envelope = (body as Record<string, unknown> | null)?.data ?? body;
       const list = Array.isArray(envelope) ? envelope : [];
       for (const entry of list) {
         const party = readParty(entry);
-        if (party) {
+        if (party && (!options.userId || party.members.some((member) => member.userId === options.userId && ["JOINED", "CONNECTED", "DISCONNECTED"].includes(member.status)))) {
           return party;
         }
       }
       return null;
+    },
+
+    async invitations() {
+      const body = await request("GET", "/users/me/parties?status=INVITED");
+      const entries = (body as Record<string, unknown> | null)?.data ?? body;
+      return Array.isArray(entries) ? entries.map(readParty).filter((party): party is Party => party !== null && (!options.userId || party.members.some((member) => member.userId === options.userId && member.status === "INVITED"))) : [];
     },
 
     async create() {
@@ -268,6 +279,10 @@ export function createPartyClient(
       return party;
     },
 
+    async reject(partyId) {
+      await request("DELETE", `/parties/${encodeURIComponent(partyId)}/users/me/reject`);
+    },
+
     async joinByCode(code) {
       const party = readParty(
         await request("POST", "/parties/users/me/join/code", { code: code.trim().toUpperCase() }),
@@ -289,13 +304,17 @@ export function createPartyClient(
     },
 
     async leave(partyId) {
-      await request("DELETE", `/parties/${encodeURIComponent(partyId)}/leave`);
+      await request("DELETE", `/parties/${encodeURIComponent(partyId)}/users/me/leave`);
+    },
+
+    async cancelInvite(partyId, userId) {
+      await request("DELETE", `/parties/${encodeURIComponent(partyId)}/users/${encodeURIComponent(userId)}/cancel`);
     },
 
     async kick(partyId, userId) {
       await request(
         "DELETE",
-        `/parties/${encodeURIComponent(partyId)}/members/${encodeURIComponent(userId)}`,
+        `/parties/${encodeURIComponent(partyId)}/users/${encodeURIComponent(userId)}/kick`,
       );
     },
   };

@@ -72,7 +72,7 @@ describe("FriendsPanel", () => {
     expect(markup).toContain("me-123");
   });
 
-  it("disables party invites for offline friends and a full party", () => {
+  it("allows inviting a friend with unavailable presence but blocks a full party", () => {
     const state: FriendsState = {
       status: "ready",
       friends: [{ userId: "alice", presence: "offline" }],
@@ -82,7 +82,8 @@ describe("FriendsPanel", () => {
     const offline = renderToStaticMarkup(
       <FriendsPanel state={state} {...handlers} onInviteToParty={noop} canInviteToParty />,
     );
-    expect(offline).toContain("They are offline");
+    expect(offline).toContain(">Invite</button>");
+    expect(offline).not.toContain("disabled");
 
     const online: FriendsState = {
       status: "ready",

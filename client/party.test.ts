@@ -170,3 +170,27 @@ describe("live AGS party endpoints", () => {
     expect(seen[0]).not.toMatch(/\/parties\/party-1\/join$/);
   });
 });
+
+it("reads invitations separately from active membership", async () => {
+  const active = { id: "joined", leaderId: "alice", members: [{ id: "alice", statusV2: "JOINED" }] };
+  const pending = { id: "pending", leaderId: "bob", members: [{ id: "alice", statusV2: "INVITED" }] };
+  const fetchImpl = vi.fn(async (url: string) => jsonResponse({ data: url.includes("status=INVITED") ? [pending] : [pending, active] }));
+  const client = createPartyClient("token", { ...OPTIONS, userId: "alice", fetchImpl: fetchImpl as typeof fetch });
+  expect((await client.current())?.partyId).toBe("joined");
+  expect((await client.invitations()).map((party) => party.partyId)).toEqual(["pending"]);
+});
+
+it("uses the public member endpoints to reject, leave and kick", async () => {
+  const fetchImpl = vi.fn(async () => new Response(null, { status: 204 }));
+  const client = createPartyClient("token", { ...OPTIONS, fetchImpl });
+  await client.reject("p");
+  await client.leave("p");
+  await client.kick("p", "bob");
+  await client.cancelInvite("p", "pending");
+  expect(fetchImpl.mock.calls.map((call) => (call as unknown[])[0])).toEqual([
+    "https://ags.test/session/v1/public/namespaces/mahjong-test/parties/p/users/me/reject",
+    "https://ags.test/session/v1/public/namespaces/mahjong-test/parties/p/users/me/leave",
+    "https://ags.test/session/v1/public/namespaces/mahjong-test/parties/p/users/bob/kick",
+    "https://ags.test/session/v1/public/namespaces/mahjong-test/parties/p/users/pending/cancel",
+  ]);
+});

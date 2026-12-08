@@ -152,13 +152,9 @@ export function FriendsPanel({
                         <button
                           className="secondary-action friend-action"
                           type="button"
-                          disabled={!canInviteToParty || friend.presence === "offline"}
+                          disabled={!canInviteToParty}
                           title={
-                            friend.presence === "offline"
-                              ? t("friends.offlineTitle")
-                              : !canInviteToParty
-                                ? t("friends.partyFullTitle")
-                                : undefined
+                            !canInviteToParty ? t("friends.partyFullTitle") : undefined
                           }
                           onClick={() => onInviteToParty(friend.userId)}
                         >

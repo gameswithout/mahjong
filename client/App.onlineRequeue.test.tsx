@@ -236,6 +236,7 @@ describe("App online matchmaking and requeue", () => {
     });
     dependencies.createPartyClient.mockReturnValue({
       current: vi.fn().mockResolvedValue(null),
+      invitations: vi.fn().mockResolvedValue([]),
     });
     dependencies.createJadeClient.mockReturnValue({
       getAccount,

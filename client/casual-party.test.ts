@@ -16,3 +16,13 @@ it("adopts only a new active Casual table containing the connected party", () =>
   expect(newCasualPartyMatch([{ ...session, isActive: false }], party, "follower", now)).toBeUndefined();
   expect(isCasualBotTable({ ...session, attributes: { full_rotation: true } })).toBe(false);
 });
+it("waits for pending and disconnected members before queueing", () => {
+  for (const status of ["INVITED", "DISCONNECTED"]) {
+    expect(() => casualPartySessionId({ ...party, members: [...party.members, { userId: "pending", status }] }, "leader")).toThrow("Wait for everyone");
+  }
+});
+it("follows a fully human Casual match without requiring a bot flag", () => {
+  const now = Date.now();
+  const session = { sessionId: "human-table", isActive: true, createdAt: new Date(now).toISOString(), attributes: { game_mode: "unranked" }, members: party.members };
+  expect(newCasualPartyMatch([session], party, "follower", now - 1)?.sessionId).toBe("human-table");
+});

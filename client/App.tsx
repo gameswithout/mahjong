@@ -542,6 +542,7 @@ export function App(
     useState<SettingsSyncStatus>("idle");
   const [friendsState, setFriendsState] = useState<FriendsState>({ status: "idle" });
   const [partyState, setPartyState] = useState<PartyState>({ status: "idle" });
+  const [partyInvitations, setPartyInvitations] = useState<Party[]>([]);
   const [partyBusy, setPartyBusy] = useState(false);
   const [progressionState, setProgressionState] = useState<ProgressionState>({ status: "idle" });
   const [progressionOpen, setProgressionOpen] = useState(false);
@@ -1304,6 +1305,7 @@ export function App(
       friendsMutationRef.current += 1;
       partyMutationRef.current += 1;
       setFriendsState({ status: "idle" });
+      setPartyInvitations([]);
       setPartyState({ status: "idle" });
       setPartyBusy(false);
       return;
@@ -1916,6 +1918,7 @@ export function App(
     setStatisticsState({ status: "idle" });
     setStatisticsOpen(false);
     setFriendsState({ status: "idle" });
+    setPartyInvitations([]);
     setPartyState({ status: "idle" });
     setPartyBusy(false);
     setReconnectAttempt(0);
@@ -2178,9 +2181,10 @@ export function App(
       throw new PartyError("configuration", "Party template is not configured.");
     }
     return createPartyClient(stableIam.getAccessToken(), {
-      url: accelByteConfig.baseURL,
+      url: accelByteConfig.sessionURL ?? accelByteConfig.baseURL,
       namespace: accelByteConfig.namespace,
       configurationName: accelByteConfig.partyTemplate,
+      userId: state.status === "signed_in" ? state.userId : undefined,
     });
   }
 
@@ -2380,6 +2384,23 @@ export function App(
     }
   }
 
+  useEffect(() => {
+    if (state.status !== "signed_in" || isGuestAccount) return;
+    let stopped = false;
+    let timer: ReturnType<typeof setTimeout>;
+    const refresh = async () => {
+      const requestId = friendsRequestRef.current;
+      try {
+        const client = createAuthenticatedFriendsClient();
+        const [friends, incoming, outgoing] = await Promise.all([client.list(), client.incoming(), client.outgoing()]);
+        if (!stopped && requestId === friendsRequestRef.current) setFriendsState({ status: "ready", friends, incoming, outgoing });
+      } catch { /* Preserve the last friend list through transient failures. */ }
+      if (!stopped) timer = setTimeout(() => { void refresh(); }, 5_000);
+    };
+    timer = setTimeout(() => { void refresh(); }, 5_000);
+    return () => { stopped = true; clearTimeout(timer); };
+  }, [state.status, state.status === "signed_in" ? state.userId : null, isGuestAccount]);
+
   // Every mutation re-reads the list rather than patching it locally: AGS owns
   // the relationship, and a local guess about what a request did to it is a
   // guess that can be wrong.
@@ -2444,15 +2465,18 @@ export function App(
   async function loadParty() {
     const requestId = ++partyRequestRef.current;
     if (isGuestAccount) {
+      setPartyInvitations([]);
       setPartyState({ status: "idle" });
       return;
     }
     setPartyState({ status: "loading" });
     try {
-      const party = await createAuthenticatedPartyClient().current();
+      const client = createAuthenticatedPartyClient();
+      const [party, invitations] = await Promise.all([client.current(), client.invitations()]);
       if (requestId !== partyRequestRef.current) {
         return;
       }
+      setPartyInvitations(invitations);
       setPartyState(party ? { status: "ready", party } : { status: "none" });
     } catch (error) {
       if (requestId !== partyRequestRef.current) {
@@ -2462,6 +2486,26 @@ export function App(
     }
   }
 
+  useEffect(() => {
+    if (state.status !== "signed_in" || isGuestAccount || partyBusy) return;
+    let stopped = false;
+    let timer: ReturnType<typeof setTimeout>;
+    const refresh = async () => {
+      const requestId = partyRequestRef.current;
+      try {
+        const client = createAuthenticatedPartyClient();
+        const [party, invitations] = await Promise.all([client.current(), client.invitations()]);
+        if (!stopped && requestId === partyRequestRef.current) {
+          setPartyInvitations(invitations);
+          setPartyState(party ? { status: "ready", party } : { status: "none" });
+        }
+      } catch { /* Keep the last roster through a transient connection failure. */ }
+      if (!stopped) timer = setTimeout(() => { void refresh(); }, 3_000);
+    };
+    timer = setTimeout(() => { void refresh(); }, 3_000);
+    return () => { stopped = true; clearTimeout(timer); };
+  }, [state.status, state.status === "signed_in" ? state.userId : null, isGuestAccount, partyBusy]);
+
   // `socialAction` labels the mutation for growth analytics. The party client
   // takes a closure rather than a verb, so the verb has to be passed in — an
   // unlabelled mutation is still allowed and simply goes unreported rather
@@ -2470,7 +2514,7 @@ export function App(
     action: (client: ReturnType<typeof createAuthenticatedPartyClient>) => Promise<void>,
     socialAction?: string,
   ) {
-    if (isGuestAccount) {
+    if (isGuestAccount || partyBusy || matchmakingBlocksSessionActions || unrankedState.busy || hasActiveOrStrandedSession) {
       return;
     }
     const mutationId = ++partyMutationRef.current;
@@ -3402,7 +3446,7 @@ export function App(
 
   async function playUnranked() {
     unrankedTableRef.current = true;
-    if (unrankedRequestRef.current || hasActiveOrStrandedSession || matchmakingBlocksSessionActions) return;
+    if (partyBusy || unrankedRequestRef.current || hasActiveOrStrandedSession || matchmakingBlocksSessionActions) return;
     const party = partyState.status === "ready" ? partyState.party : null;
     let partySessionId: string | undefined;
     try {
@@ -3422,7 +3466,12 @@ export function App(
           // search rather than placing the same player in a second queue.
           createTicket: async () => {
             if (unrankedTicketRef.current) return unrankedTicketRef.current;
-            const created = await withCasualAuthRetry(() => createAuthenticatedMatchmakingClient(partySessionId, accelByteConfig.unrankedMatchPool).createTicket());
+            // Recheck membership at submission time: a kick, accepted invite,
+            // or leadership transfer may have happened since the last roster poll.
+            const currentParty = isGuestAccount ? null : await createAuthenticatedPartyClient().current();
+            if (partySessionId && currentParty?.partyId !== partySessionId) throw new Error("Your party changed. Please check your party and try again.");
+            const currentPartyId = casualPartySessionId(currentParty, state.status === "signed_in" ? state.userId : "");
+            const created = await withCasualAuthRetry(() => createAuthenticatedMatchmakingClient(currentPartyId, accelByteConfig.unrankedMatchPool).createTicket());
             unrankedTicketRef.current = created;
             return created;
           },
@@ -4316,13 +4365,13 @@ export function App(
                 <GameModeMenu
                   onPlayUnranked={startUnrankedFromMenu}
                   unrankedBusy={unrankedState.busy}
-                  unrankedUnavailable={sessionState.status === "loading" || hasActiveOrStrandedSession || matchmakingBlocksSessionActions}
-                  unrankedStatus={unrankedState.message}
+                  unrankedUnavailable={partyBusy || (casualParty !== null && casualParty.leaderId !== state.userId) || sessionState.status === "loading" || hasActiveOrStrandedSession || matchmakingBlocksSessionActions}
+                  unrankedStatus={unrankedState.message ?? (casualParty && casualParty.leaderId !== state.userId ? "Your party leader starts Casual matchmaking for everyone." : undefined)}
                   onCancelUnranked={unrankedState.message === "Looking for players…" ? () => unrankedRequestRef.current?.abort() : undefined}
                   rankedBalance={<div className="main-menu-jade" aria-label={t("header.walletLabel")}><span aria-hidden="true" data-artwork-id="menu-jade-icon">◆</span> <strong>{jadeState.status === "ready" ? formatNumber(jadeState.account.available) : jadeState.status === "loading" ? "…" : t("common.unavailable")}</strong> {t("common.jade")}</div>}
                   onPlayRanked={() => void findRotationTable()}
                   rankedBusy={matchmakingModeRef.current === "full_rotation" && matchmakingBlocksSessionActions}
-                  rankedUnavailable={!accelByteConfig.rotationMatchPool || unrankedState.busy || hasActiveOrStrandedSession || matchmakingBlocksSessionActions}
+                  rankedUnavailable={partyBusy || (casualParty !== null && casualParty.members.filter((member) => ["JOINED", "CONNECTED"].includes(member.status)).length > 1) || !accelByteConfig.rotationMatchPool || unrankedState.busy || hasActiveOrStrandedSession || matchmakingBlocksSessionActions}
                   rankedStatus={matchmakingModeRef.current === "full_rotation" && matchmakingState.status === "error" ? matchmakingState.message : matchmakingModeRef.current === "full_rotation" && matchmakingState.status === "searching" ? "Finding other players..." : undefined}
                   onCancelRanked={matchmakingModeRef.current === "full_rotation" && matchmakingState.status === "searching" ? () => { void cancelMatchmaking(); } : undefined}
 
@@ -4481,13 +4530,16 @@ export function App(
                   </>}
                   inventory={menuJourney("inventory")}
                   chronicle={menuJourney("chronicle")}
-                  social={<><h2>{translateSource("Party")}</h2>{isGuestAccount && <p>{translateSource("Friends and party play are coming later. You can play Casual now.")}</p>}
+                  social={<><h2>{translateSource("Party")}</h2>{isGuestAccount && <p>{translateSource("Sign in to add friends and play Casual as a party.")}</p>}
                 {!isGuestAccount && (
                   <>
                     <PartyPanel
                       state={partyState}
                       ownUserId={state.userId}
-                      busy={partyBusy}
+                      busy={partyBusy || matchmakingBlocksSessionActions || unrankedState.busy || hasActiveOrStrandedSession}
+                      invitations={partyInvitations}
+                      onAcceptInvite={(partyId) => void mutateParty(async (c) => { await c.join(partyId); }, "party_accept")}
+                      onDeclineInvite={(partyId) => void mutateParty(async (c) => { await c.reject(partyId); }, "party_decline")}
                       onCreate={() => void mutateParty(async (c) => { await c.create(); }, "party_create")}
                       onLeave={() =>
                         void mutateParty(async (c) => {
@@ -4509,7 +4561,9 @@ export function App(
                       onKick={(userId) =>
                         void mutateParty(async (c) => {
                           if (partyState.status === "ready") {
-                            await c.kick(partyState.party.partyId, userId);
+                            const member = partyState.party.members.find((member) => member.userId === userId);
+                            if (member?.status === "INVITED") await c.cancelInvite(partyState.party.partyId, userId);
+                            else await c.kick(partyState.party.partyId, userId);
                           }
                         })
                       }
@@ -4520,18 +4574,13 @@ export function App(
                       state={friendsState}
                       ownUserId={state.userId}
                       canInviteToParty={
-                        partyState.status === "ready" && !partyIsFull(partyState.party)
+                        (partyState.status === "none" || (partyState.status === "ready" && partyState.party.leaderId === state.userId && !partyIsFull(partyState.party))) && !partyBusy && !matchmakingBlocksSessionActions && !unrankedState.busy && !hasActiveOrStrandedSession
                       }
-                      onInviteToParty={
-                        partyState.status === "ready"
-                          ? (userId) =>
-                              void mutateParty(async (c) => {
-                                if (partyState.status === "ready") {
-                                  await c.invite(partyState.party.partyId, userId);
-                                }
-                              }, "party_invite")
-                          : undefined
-                      }
+                      onInviteToParty={(userId) => void mutateParty(async (c) => {
+                        const party = await c.current() ?? await c.create();
+                        if (party.leaderId !== state.userId || partyIsFull(party)) throw new PartyError("conflict", "Only the party leader can invite players to an available seat.");
+                        await c.invite(party.partyId, userId);
+                      }, "party_invite")}
                       onAdd={(userId) => void mutateFriends((c) => c.sendRequest(userId))}
                       onAccept={(userId) => void mutateFriends((c) => c.accept(userId))}
                       onReject={(userId) => void mutateFriends((c) => c.reject(userId))}

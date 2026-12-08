@@ -79,6 +79,7 @@ describe("App social feature access", () => {
   };
   let partyClient: {
     current: ReturnType<typeof vi.fn>;
+    invitations: ReturnType<typeof vi.fn>;
   };
 
   beforeEach(() => {
@@ -129,6 +130,7 @@ describe("App social feature access", () => {
     };
     partyClient = {
       current: vi.fn().mockResolvedValue(null),
+      invitations: vi.fn().mockResolvedValue([]),
     };
     dependencies.createFriendsClient.mockReturnValue(friendsClient);
     dependencies.createPartyClient.mockReturnValue(partyClient);
@@ -183,6 +185,22 @@ describe("App social feature access", () => {
     await vi.waitFor(() => expect(partyClient.current).toHaveBeenCalledOnce());
     expect(container.textContent).toContain("Start a party");
     expect(container.textContent).toContain("Add a friend by player ID");
+  });
+
+  it("lets a signed-in player explicitly accept a party invitation", async () => {
+    const invitation = { partyId: "invited-party", leaderId: "friend", members: [{ userId: "player-1", status: "INVITED" }] };
+    partyClient.invitations.mockResolvedValue([invitation]);
+    const join = vi.fn().mockImplementation(async () => {
+      partyClient.invitations.mockResolvedValue([]);
+      partyClient.current.mockResolvedValue({ ...invitation, members: [{ userId: "player-1", status: "JOINED" }] });
+    });
+    dependencies.createPartyClient.mockReturnValue({ ...partyClient, join });
+    await enterLobby(false);
+    await vi.waitFor(() => expect(container.textContent).toContain("Party invitation from"));
+    expect(join).not.toHaveBeenCalled();
+    await act(async () => { button(container, "Accept").click(); });
+    expect(join).toHaveBeenCalledWith("invited-party");
+    await vi.waitFor(() => expect(container.textContent).not.toContain("Party invitation from"));
   });
 
   it("shows verified rotation progress in the default Journey tab", async () => {

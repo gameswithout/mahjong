@@ -1,7 +1,7 @@
 import { useState } from "react";
 
-import { activeMembers, partyIsFull, seatedCount, type Party } from "./party";
-import { t } from "./i18n";
+import { activeMembers, occupiesSeat, partyIsFull, seatedCount, type Party } from "./party";
+import { t, translateSource as tr } from "./i18n";
 
 // §8.6 party surface. A party exists for one reason here: to enter matchmaking
 // as a group. Everything on this panel serves that — who is in, how to get
@@ -27,6 +27,9 @@ export function PartyPanel({
   onGenerateCode,
   onKick,
   onRetry,
+  invitations = [],
+  onAcceptInvite,
+  onDeclineInvite,
   busy,
 }: {
   state: PartyState;
@@ -37,6 +40,9 @@ export function PartyPanel({
   onGenerateCode: () => void;
   onKick: (userId: string) => void;
   onRetry: () => void;
+  invitations?: Party[];
+  onAcceptInvite?: (partyId: string) => void;
+  onDeclineInvite?: (partyId: string) => void;
   busy?: boolean;
 }) {
   const [codeValue, setCodeValue] = useState("");
@@ -98,7 +104,7 @@ export function PartyPanel({
                 autoComplete="off"
                 maxLength={12}
               />
-              <button className="secondary-action session-join-action" type="submit">
+              <button className="secondary-action session-join-action" type="submit" disabled={busy}>
                 {t("common.join")}
               </button>
             </div>
@@ -106,6 +112,16 @@ export function PartyPanel({
         </>
       )}
 
+      {invitations.map((party) => (
+        <div key={party.partyId} className="party-invitation">
+          <p>{tr("Party invitation from")} {shortId(party.leaderId)}</p>
+          <div className="party-actions">
+          <button className="secondary-action session-action" disabled={busy || state.status === "ready"} onClick={() => onAcceptInvite?.(party.partyId)}>{t("friends.accept")}</button>
+          <button className="secondary-action session-action" disabled={busy} onClick={() => onDeclineInvite?.(party.partyId)}>{t("friends.decline")}</button>
+          </div>
+          {state.status === "ready" && <p>{tr("Leave your current party before accepting another invitation.")}</p>}
+        </div>
+      ))}
       {state.status === "ready" && (
         <>
           <p className="session-detail">
@@ -117,7 +133,7 @@ export function PartyPanel({
 
           <ul className="party-members">
             {state.party.members
-              .filter((member) => member.status !== "LEFT" && member.status !== "KICKED")
+              .filter((member) => occupiesSeat(member.status))
               .map((member) => {
                 const isLeader = member.userId === state.party.leaderId;
                 const isSelf = member.userId === ownUserId;
@@ -135,6 +151,7 @@ export function PartyPanel({
                       <button
                         className="secondary-action friend-action"
                         type="button"
+                        disabled={busy}
                         onClick={() => onKick(member.userId)}
                       >
                         {t("common.remove")}
