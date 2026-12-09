@@ -15,7 +15,8 @@ function QueueTimer({ active, ranked = false }: { active: boolean; ranked?: bool
   return <p className="game-mode-timer" aria-label={active ? "Matchmaking duration" : undefined}>{active ? `${duration} elapsed${ranked ? " · 2:00 maximum" : ""}` : "\u00a0"}</p>;
 }
 
-export function GameModeMenu({ onPlayRanked, rankedBusy = false, rankedUnavailable = false, rankedStatus, rankedBalance, onCancelRanked, onPlayUnranked, unrankedBusy = false, unrankedUnavailable = false, unrankedStatus, onCancelUnranked }: {
+export function GameModeMenu({ partyPanel, onPlayRanked, rankedBusy = false, rankedUnavailable = false, rankedStatus, rankedBalance, onCancelRanked, onPlayUnranked, unrankedBusy = false, unrankedUnavailable = false, unrankedStatus, onCancelUnranked }: {
+  partyPanel?: ReactNode;
   onPlayRanked: () => void;
   rankedBusy?: boolean;
   rankedUnavailable?: boolean;
@@ -45,6 +46,7 @@ export function GameModeMenu({ onPlayRanked, rankedBusy = false, rankedUnavailab
           <div className="game-mode-cancel-slot">{unrankedBusy && onCancelUnranked && <button className="text-action game-mode-cancel" type="button" onClick={onCancelUnranked}>{tr("Cancel")}</button>}</div>
           </div>
         </section>
+        <section className="game-mode-card game-mode-party" aria-label={tr("Party")}>{partyPanel ?? <h2>{tr("Party")}</h2>}</section>
         <section className="game-mode-card game-mode-direct" aria-labelledby="ranked-title">
           <div className="ranked-card-heading"><span className="status-label">{tr("Test your skill")}</span>{rankedBalance}</div>
           <h2 id="ranked-title">{tr("Ranked")}</h2>
@@ -57,6 +59,11 @@ export function GameModeMenu({ onPlayRanked, rankedBusy = false, rankedUnavailab
           <p className="game-mode-status" role={rankedStatus ? "status" : undefined}>{rankedStatus ? tr(rankedStatus) : ""}</p>
           <div className="game-mode-cancel-slot">{rankedBusy && onCancelRanked && <button className="text-action game-mode-cancel" type="button" onClick={onCancelRanked}>{tr("Cancel")}</button>}</div>
           </div>
+        </section>
+        <section className="game-mode-card game-mode-direct leaderboard-placeholder" aria-labelledby="leaderboard-title">
+          <span className="status-label">{tr("Leaderboard")}</span>
+          <h2 id="leaderboard-title">{tr("Leaderboard")}</h2>
+          <p>{tr("Coming soon")}</p>
         </section>
       </div>
       <details className="developer-tools"><summary>Developer Tools · progression simulation</summary>

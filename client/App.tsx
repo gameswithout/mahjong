@@ -4368,6 +4368,69 @@ export function App(
                 <div className="main-menu-play">
                   <div className="main-menu-play-heading"><h2>{translateSource("Play Mahjong")}</h2></div>
                 <GameModeMenu
+                  partyPanel={<><h2>{translateSource("Party")}</h2>{isGuestAccount && <p>{translateSource("Sign in to add friends and play Casual as a party.")}</p>}
+                {!isGuestAccount && (
+                  <>
+                    <PartyPanel
+                      state={partyState}
+                      ownUserId={state.userId}
+                      busy={partyBusy || matchmakingBlocksSessionActions || unrankedState.busy || hasActiveOrStrandedSession}
+                      invitations={partyInvitations}
+                      onAcceptInvite={(partyId) => void mutateParty(async (c) => { await c.join(partyId); }, "party_accept")}
+                      onDeclineInvite={(partyId) => void mutateParty(async (c) => { await c.reject(partyId); }, "party_decline")}
+                      onCreate={() => void mutateParty(async (c) => { await c.create(); }, "party_create")}
+                      onLeave={() =>
+                        void mutateParty(async (c) => {
+                          if (partyState.status === "ready") {
+                            await c.leave(partyState.party.partyId);
+                          }
+                        }, "party_leave")
+                      }
+                      onJoinByCode={(code) =>
+                        void mutateParty(async (c) => { await c.joinByCode(code); }, "party_join_code")
+                      }
+                      onGenerateCode={() =>
+                        void mutateParty(async (c) => {
+                          if (partyState.status === "ready") {
+                            await c.generateCode(partyState.party.partyId);
+                          }
+                        }, "party_share_code")
+                      }
+                      onKick={(userId) =>
+                        void mutateParty(async (c) => {
+                          if (partyState.status === "ready") {
+                            const member = partyState.party.members.find((member) => member.userId === userId);
+                            if (member?.status === "INVITED") await c.cancelInvite(partyState.party.partyId, userId);
+                            else await c.kick(partyState.party.partyId, userId);
+                          }
+                        })
+                      }
+                      onRetry={() => void loadParty()}
+                    />
+
+                    <FriendsPanel
+                      state={friendsState}
+                      ownUserId={state.userId}
+                      canInviteToParty={
+                        (partyState.status === "none" || (partyState.status === "ready" && partyState.party.leaderId === state.userId && !partyIsFull(partyState.party))) && !partyBusy && !matchmakingBlocksSessionActions && !unrankedState.busy && !hasActiveOrStrandedSession
+                      }
+                      onInviteToParty={(userId) => void mutateParty(async (c) => {
+                        const party = await c.current() ?? await c.create();
+                        if (party.leaderId !== state.userId || partyIsFull(party)) throw new PartyError("conflict", "Only the party leader can invite players to an available seat.");
+                        await c.invite(party.partyId, userId);
+                      }, "party_invite")}
+                      onFindByEmail={(email) => createAuthenticatedFriendsClient().findByEmail(email)}
+                      onAdd={(userId) => void mutateFriends((c) => c.sendRequest(userId))}
+                      onAccept={(userId) => void mutateFriends((c) => c.accept(userId))}
+                      onReject={(userId) => void mutateFriends((c) => c.reject(userId))}
+                      onCancel={(userId) => void mutateFriends((c) => c.cancel(userId))}
+                      onUnfriend={(userId) => void mutateFriends((c) => c.unfriend(userId))}
+                      onRetry={() => void loadFriends()}
+                    />
+                  </>
+                )}
+
+                  </>}
                   onPlayUnranked={startUnrankedFromMenu}
                   unrankedBusy={unrankedState.busy}
                   unrankedUnavailable={partyBusy || (casualParty !== null && casualParty.leaderId !== state.userId) || sessionState.status === "loading" || hasActiveOrStrandedSession || matchmakingBlocksSessionActions}
@@ -4535,69 +4598,6 @@ export function App(
                   </>}
                   inventory={menuJourney("inventory")}
                   chronicle={menuJourney("chronicle")}
-                  social={<><h2>{translateSource("Party")}</h2>{isGuestAccount && <p>{translateSource("Sign in to add friends and play Casual as a party.")}</p>}
-                {!isGuestAccount && (
-                  <>
-                    <PartyPanel
-                      state={partyState}
-                      ownUserId={state.userId}
-                      busy={partyBusy || matchmakingBlocksSessionActions || unrankedState.busy || hasActiveOrStrandedSession}
-                      invitations={partyInvitations}
-                      onAcceptInvite={(partyId) => void mutateParty(async (c) => { await c.join(partyId); }, "party_accept")}
-                      onDeclineInvite={(partyId) => void mutateParty(async (c) => { await c.reject(partyId); }, "party_decline")}
-                      onCreate={() => void mutateParty(async (c) => { await c.create(); }, "party_create")}
-                      onLeave={() =>
-                        void mutateParty(async (c) => {
-                          if (partyState.status === "ready") {
-                            await c.leave(partyState.party.partyId);
-                          }
-                        }, "party_leave")
-                      }
-                      onJoinByCode={(code) =>
-                        void mutateParty(async (c) => { await c.joinByCode(code); }, "party_join_code")
-                      }
-                      onGenerateCode={() =>
-                        void mutateParty(async (c) => {
-                          if (partyState.status === "ready") {
-                            await c.generateCode(partyState.party.partyId);
-                          }
-                        }, "party_share_code")
-                      }
-                      onKick={(userId) =>
-                        void mutateParty(async (c) => {
-                          if (partyState.status === "ready") {
-                            const member = partyState.party.members.find((member) => member.userId === userId);
-                            if (member?.status === "INVITED") await c.cancelInvite(partyState.party.partyId, userId);
-                            else await c.kick(partyState.party.partyId, userId);
-                          }
-                        })
-                      }
-                      onRetry={() => void loadParty()}
-                    />
-
-                    <FriendsPanel
-                      state={friendsState}
-                      ownUserId={state.userId}
-                      canInviteToParty={
-                        (partyState.status === "none" || (partyState.status === "ready" && partyState.party.leaderId === state.userId && !partyIsFull(partyState.party))) && !partyBusy && !matchmakingBlocksSessionActions && !unrankedState.busy && !hasActiveOrStrandedSession
-                      }
-                      onInviteToParty={(userId) => void mutateParty(async (c) => {
-                        const party = await c.current() ?? await c.create();
-                        if (party.leaderId !== state.userId || partyIsFull(party)) throw new PartyError("conflict", "Only the party leader can invite players to an available seat.");
-                        await c.invite(party.partyId, userId);
-                      }, "party_invite")}
-                      onFindByEmail={(email) => createAuthenticatedFriendsClient().findByEmail(email)}
-                      onAdd={(userId) => void mutateFriends((c) => c.sendRequest(userId))}
-                      onAccept={(userId) => void mutateFriends((c) => c.accept(userId))}
-                      onReject={(userId) => void mutateFriends((c) => c.reject(userId))}
-                      onCancel={(userId) => void mutateFriends((c) => c.cancel(userId))}
-                      onUnfriend={(userId) => void mutateFriends((c) => c.unfriend(userId))}
-                      onRetry={() => void loadFriends()}
-                    />
-                  </>
-                )}
-
-                  </>}
                   store={<StoreScreen embedded state={storeState} purchasing={storePurchasing} onPurchase={() => void purchaseFounderPack()} onRefresh={() => void loadStore()} onClose={() => undefined} />}
                 />
 

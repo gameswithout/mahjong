@@ -68,3 +68,14 @@ describe("two-mode main menu", () => {
     expect(button.disabled).toBe(true); act(()=>button.click()); expect(ranked).not.toHaveBeenCalled();
   });
 });
+
+it("places Party beside Casual, then Ranked beside a noninteractive leaderboard placeholder", () => {
+  const host = document.createElement("div");
+  const root = createRoot(host);
+  act(() => root.render(<GameModeMenu partyPanel={<h2>Party controls</h2>} onPlayRanked={vi.fn()} onPlayUnranked={vi.fn()} />));
+  cleanup = () => act(() => root.unmount());
+  const cards = [...host.querySelector(".game-mode-grid")!.children];
+  expect(cards.map(card => card.querySelector("h2")?.textContent)).toEqual(["Casual", "Party controls", "Ranked", "Leaderboard"]);
+  expect(cards[3].textContent).toContain("Coming soon");
+  expect(cards[3].querySelector("button, a, input")).toBeNull();
+});

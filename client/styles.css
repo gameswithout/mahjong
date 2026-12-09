@@ -5405,3 +5405,11 @@ h1 {
 
 .ranked-card-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; min-height: 42px; }
 .game-mode-direct > .status-label { display: flex; align-items: center; min-height: 42px; }
+
+/* Play and social actions share the first row; competition occupies the next. */
+.game-mode-party { padding: clamp(18px, 2.4vw, 30px); min-width: 0; }
+.game-mode-party > h2 { margin-top: 0; }
+.game-mode-party .party-panel, .game-mode-party .friends-panel { min-width: 0; }
+.leaderboard-placeholder { align-self: stretch; min-height: 320px; }
+.leaderboard-placeholder > p { color: #c9c7bd; }
+.game-mode-party :is(.party-panel, .friends-panel) h2 { font-family: inherit; font-size: 1.25rem; }

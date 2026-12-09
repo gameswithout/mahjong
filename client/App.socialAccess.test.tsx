@@ -223,9 +223,10 @@ describe("App social feature access", () => {
     expect(container.textContent).toContain("38 rotations to go");
     expect(container.querySelectorAll(".journey-chapters button:disabled")).toHaveLength(1);
     expect(container.querySelector(".journey-header button")).toBeNull();
-    await act(async () => { container.querySelector<HTMLButtonElement>("#menu-tab-social")!.click(); });
+    expect(container.querySelector("#menu-tab-social")).toBeNull();
+    await act(async () => { container.querySelector<HTMLButtonElement>("#menu-tab-inventory")!.click(); });
     expect(container.querySelector<HTMLElement>("#menu-panel-journey")!.hidden).toBe(true);
-    expect(container.querySelector<HTMLElement>("#menu-panel-social")!.hidden).toBe(false);
+    expect(container.querySelector<HTMLElement>("#menu-panel-inventory")!.hidden).toBe(false);
     await act(async () => { container.querySelector<HTMLButtonElement>("#menu-tab-journey")!.click(); });
     expect(container.querySelector<HTMLElement>("#menu-panel-journey")!.hidden).toBe(false);
     await act(async () => { container.querySelector<HTMLButtonElement>("#menu-tab-chronicle")!.click(); });

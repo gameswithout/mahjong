@@ -3,7 +3,7 @@ import { JourneyPreviewProvider } from "./journey-preview-context";
 import { translateSource as tr } from "./i18n";
 
 export type MenuTab = "journey" | "inventory" | "chronicle" | "social" | "store";
-const tabs: { id: MenuTab; label: string }[] = [
+const menuTabs: { id: MenuTab; label: string }[] = [
   { id: "journey", label: "Journey" },
   { id: "inventory", label: "Inventory" },
   { id: "chronicle", label: "Chronicle" },
@@ -15,10 +15,11 @@ export function MainMenuTabs({ journey, inventory, chronicle, social, store, onS
   journey: ReactNode;
   inventory?: ReactNode;
   chronicle?: ReactNode;
-  social: ReactNode;
+  social?: ReactNode;
   store: ReactNode;
   onSelect?: (tab: MenuTab) => void;
 }) {
+  const tabs = menuTabs.filter((tab) => tab.id !== "social" || social !== undefined);
   const [selected, setSelected] = useState<MenuTab>("journey");
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const select = (id: MenuTab) => { setSelected(id); onSelect?.(id); };
