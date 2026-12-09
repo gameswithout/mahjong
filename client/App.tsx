@@ -3229,6 +3229,7 @@ export function App(
     let connection: MatchRuntimeConnection;
     try {
       connection = createMatchRuntimeConnection(matchRuntimeCredentials, {
+        getProfile: () => playerProfile,
         url: accelByteConfig.matchServiceURL,
         namespace: accelByteConfig.namespace,
         onJoined: (payload) => {

@@ -272,6 +272,7 @@ func main() {
 		logger.Warn("using static test user identity; do not enable MATCH_TEST_USER_ID in production")
 	}
 	matchService := service.NewMatchService(common.GetEnv("AB_NAMESPACE", ""), matchRuntime, testUserID)
+	matchService.SetProfiles(postgresStorage)
 	var walletMirror economy.WalletMirror
 	walletMirrorEnabled := strings.EqualFold(
 		common.GetEnv("JADE_WALLET_MIRROR_ENABLED", "true"),

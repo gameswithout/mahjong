@@ -341,10 +341,16 @@ message ListBotPersonasResponse {
   repeated BotPersonaSummary personas = 1;
 }
 
+message CosmeticProfile {
+ string nickname = 1;
+ repeated string tile_slot_ids = 2;
+}
+
 message JoinMatchRequest {
   string namespace = 1;
   string session_id = 2;
   string match_id = 3;
+  CosmeticProfile profile = 4;
 }
 
 message JoinMatchResponse {
@@ -705,6 +711,7 @@ message PlayerView {
   string bot_persona_name = 9;
   string bot_style_tag = 10;
   string bot_glyph = 11;
+  CosmeticProfile profile = 12;
 }
 
 // Meld is the full, unredacted representation used where redaction is not

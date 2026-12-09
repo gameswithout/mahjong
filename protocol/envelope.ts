@@ -111,6 +111,7 @@ export interface MeldView {
 }
 
 export interface PlayerView {
+  profile?: { nickname: string; tile_slot_ids: string[] };
   seat: MahjongSeat;
   hand_count: number;
   exposed?: MahjongTile[];

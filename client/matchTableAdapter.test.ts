@@ -624,3 +624,12 @@ describe("seatViewToMatchTableState", () => {
     });
   });
 });
+
+it("projects the other human's name and three selected profile tiles", () => {
+ const view=seatView();
+ view.players[1].profile={nickname:"Train",tile_slot_ids:["characters-1-1","characters-2-1","characters-3-1"]};
+ const state=seatViewToMatchTableState(view,{now:Date.now(),onClaimAction:vi.fn()});
+ expect(state.seats.S.displayName).toBe("Train");
+ expect(state.seats.S.profile?.tileSlotIds).toEqual(["characters-1-1","characters-2-1","characters-3-1"]);
+ expect(state.seats.W.displayName).toBe("Player");
+});

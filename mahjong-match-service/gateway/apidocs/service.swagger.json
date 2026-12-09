@@ -593,7 +593,12 @@
       "type": "object"
     },
     "ServiceJoinMatchBody": {
-      "type": "object"
+      "type": "object",
+      "properties": {
+        "profile": {
+          "$ref": "#/definitions/serviceCosmeticProfile"
+        }
+      }
     },
     "ServiceReserveJadeBody": {
       "type": "object"
@@ -851,6 +856,20 @@
         },
         "dealerRetains": {
           "type": "boolean"
+        }
+      }
+    },
+    "serviceCosmeticProfile": {
+      "type": "object",
+      "properties": {
+        "nickname": {
+          "type": "string"
+        },
+        "tileSlotIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
         }
       }
     },
@@ -1698,6 +1717,9 @@
         },
         "botGlyph": {
           "type": "string"
+        },
+        "profile": {
+          "$ref": "#/definitions/serviceCosmeticProfile"
         }
       }
     },

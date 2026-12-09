@@ -66,3 +66,8 @@ describe("player profile", () => {
     ]);
   });
 });
+
+it("rejects unrecognised remote cosmetic tiles", async () => {
+ const {readMatchProfile}=await import("./player-profile");
+ expect(readMatchProfile({nickname:"Train",tile_slot_ids:["unknown","dots-1-1","dots-2-1"]})).toBeUndefined();
+});

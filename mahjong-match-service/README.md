@@ -266,3 +266,15 @@ Party creation also requires the AGS Party session configuration named by
 `ACCELBYTE_PARTY_TEMPLATE` (default `mahjong-party`). A creation HTTP 404 can
 indicate a missing configuration; it does not establish that an existing party
 was deleted. Check the upstream response and configuration before changing it.
+
+### Public profiles at the match table
+
+A client may attach its nickname and three ordinary profile tile IDs to the
+join request. After authentication and membership resolution, the service saves
+those cosmetics against the caller's resolved seat in `match_cosmetic_profiles`
+(migration 009). Match projections include only that public cosmetic data, not
+account email or credentials. Older clients may omit the profile. Invalid
+profiles are ignored; bot identities remain controlled by the runtime.
+
+Deploy the backend image before checking the new table badges. Each participant
+must refresh the client and join/reconnect so its browser-saved profile is shared.

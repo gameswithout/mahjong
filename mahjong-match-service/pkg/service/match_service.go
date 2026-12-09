@@ -28,6 +28,7 @@ type MatchRuntime interface {
 
 type MatchService struct {
 	pb.UnimplementedServiceServer
+	profiles    MatchProfileRepository
 	namespace   string
 	runtime     MatchRuntime
 	economy     *economy.Coordinator
@@ -147,6 +148,13 @@ func (s *MatchService) JoinMatch(
 			slog.ErrorContext(ctx, "match join failed", "error", err)
 		}
 		return nil, rpcError(err)
+	}
+	if s.profiles != nil {
+		if profile, valid := sanitizeProfile(req.GetProfile()); valid {
+			if err := s.profiles.SaveMatchProfile(ctx, key, string(view.Seat), profile); err != nil {
+				return nil, status.Error(codes.Unavailable, "Player profile could not be shared.")
+			}
+		}
 	}
 	if s.economy != nil && stakesJade(view) {
 		if err := s.economy.Bind(ctx, principal.UserID, key.RuntimeID()); err != nil {
@@ -318,6 +326,18 @@ func (s *MatchService) projectState(
 	view match.TableView,
 ) (*pb.MatchState, error) {
 	state := projectState(key.MatchID, view.SeatView, view.BotPersonas)
+	if s.profiles != nil {
+		profiles, err := s.profiles.MatchProfiles(ctx, key)
+		if err != nil {
+			return nil, status.Error(codes.Unavailable, "Player profiles could not be loaded.")
+		}
+		for _, player := range state.Players {
+			if profile, ok := profiles[player.Seat]; ok && !player.IsBot {
+				player.Profile = &pb.CosmeticProfile{Nickname: profile.Nickname, TileSlotIds: profile.TileSlotIDs}
+			}
+		}
+	}
+
 	var settlement *economy.PlayerSettlement
 	if s.economy != nil && view.Rotation == nil {
 		account, projectedSettlement, err := s.economy.Project(

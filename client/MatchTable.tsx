@@ -492,7 +492,7 @@ function PlayerProfile({
   return (
     <header className="seat-header player-profile">
       <div className="seat-identity">
-        <PlayerProfileBadge profile={profile ?? fallback} />
+        <PlayerProfileBadge profile={profile ?? state.profile ?? fallback} />
       </div>
     </header>
   );
@@ -1746,7 +1746,7 @@ export function MatchTable({
               <div className="essential-profile-row">
                 <div className="essential-seat-status"><strong>{seat.wind}</strong>{seat.isDealer ? <span>Dealer</span> : null}</div>
                 <div className="essential-profile">
-                  <PlayerProfileBadge profile={{ ...defaultPlayerProfile(false), nickname: seat.displayName }} />
+                  <PlayerProfileBadge profile={seat.profile ?? { ...defaultPlayerProfile(false), nickname: seat.displayName }} />
                   <span className="essential-player-flags">
                     {seat.wind === state.prevailingWind ? <small>Prevailing</small> : null}
                     <TakeoverBadge takenOver={seat.takenOver} isBot={seat.isBot} styleTag={seat.botStyleTag} />

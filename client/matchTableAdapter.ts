@@ -1,3 +1,4 @@
+import { readMatchProfile } from "./player-profile";
 // Converts a live rulesengine.SeatView (protocol/envelope.ts) into the
 // MatchTable's display shape (matchTableTypes.ts). The wireframe (E7.F5)
 // validated the layout against mock data; this is the E8 bridge that feeds
@@ -262,7 +263,8 @@ export function seatViewToMatchTableState(view: SeatView, options: MatchTableAda
       const persona = seatPersona(player);
       const state: SeatState = {
         seat,
-        displayName: seatDisplayName(player, isLocal),
+        displayName: !isBot && !isLocal ? readMatchProfile(player?.profile)?.nickname ?? seatDisplayName(player, isLocal) : seatDisplayName(player, isLocal),
+        profile: !isBot ? readMatchProfile(player?.profile) : undefined,
         wind: seat,
         isDealer: seat === HARDCODED_DEALER,
         isActive: seat === view.active_seat,

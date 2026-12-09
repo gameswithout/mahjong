@@ -53,6 +53,7 @@ export interface MatchRuntimeCredentials {
 export interface MatchRuntimeConnectionOptions {
   url: string;
   namespace: string;
+  getProfile?: () => { nickname: string; tileSlotIds: [string, string, string] };
   timeoutMs?: number;
   fetchImpl?: MatchRuntimeFetch;
   onEnvelope?: (envelope: ProtocolEnvelope) => void;
@@ -528,7 +529,8 @@ export function createMatchRuntimeConnection(
       }
       currentMatchId = trimmed;
       const id = nextRequestId(requestId);
-      void requestBody("POST", matchPath(trimmed, "/join"), {})
+      const profile = options.getProfile?.();
+      void requestBody("POST", matchPath(trimmed, "/join"), profile ? { profile: { nickname: profile.nickname, tile_slot_ids: profile.tileSlotIds } } : {})
         .then((body) => {
           const view = readMatchStateResponse(body, trimmed);
           const payload: MatchJoinedPayload = { match_id: view.match_id, seat: view.seat, view };

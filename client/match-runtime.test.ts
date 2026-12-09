@@ -106,6 +106,20 @@ describe("createMatchRuntimeConnection", () => {
     expect(fake.calls).toHaveLength(0);
   });
 
+  it("shares the selected cosmetic profile in the authenticated join", async () => {
+    const fake = new FakeFetch();
+    fake.enqueue(200, { state: wireMatchState() });
+    const connection = createMatchRuntimeConnection("token", {
+      url: "https://match.test", namespace: "ns", fetchImpl: fake.fetchImpl,
+      getProfile: () => ({ nickname: "Train", tileSlotIds: ["characters-1-1", "characters-2-1", "characters-3-1"] }),
+    });
+    await connection.ready;
+    connection.join("session-1");
+    await vi.waitFor(() => expect(fake.calls).toHaveLength(1));
+    expect(fake.calls[0].body).toEqual({ profile: { nickname: "Train", tile_slot_ids: ["characters-1-1", "characters-2-1", "characters-3-1"] } });
+    connection.close();
+  });
+
   it("joins with the bearer header, namespace, and session/match path segments", async () => {
     const fake = new FakeFetch();
     const joined: unknown[] = [];

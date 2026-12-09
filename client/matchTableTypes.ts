@@ -3,6 +3,8 @@
 // importing server implementation types so the UI consumes only the
 // redacted, player-safe projection it needs.
 
+import type { PlayerProfileConfig } from "./player-profile";
+
 export type SeatId = "E" | "S" | "W" | "N";
 
 export interface WireTile {
@@ -25,6 +27,7 @@ export interface WireMeld {
 export interface SeatState {
   seat: SeatId;
   displayName: string;
+  profile?: PlayerProfileConfig;
   wind: SeatId;
   isDealer: boolean;
   isActive: boolean;

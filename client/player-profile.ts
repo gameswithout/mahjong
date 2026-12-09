@@ -123,3 +123,19 @@ export function savePlayerProfile(userId: string, profile: PlayerProfileConfig):
     }),
   );
 }
+
+// Only public cosmetic fields from the match projection are accepted here.
+export function readMatchProfile(value: unknown): PlayerProfileConfig | undefined {
+  if (!value || typeof value !== "object") return undefined;
+  const profile = value as Record<string, unknown>;
+  if (
+    typeof profile.nickname !== "string" ||
+    !Array.isArray(profile.tile_slot_ids) ||
+    profile.tile_slot_ids.length !== 3 ||
+    !profile.tile_slot_ids.every((tile) => isTileOption(tile, false))
+  ) return undefined;
+  return {
+    nickname: safeNickname(profile.nickname, "Player"),
+    tileSlotIds: [...profile.tile_slot_ids] as [string, string, string],
+  };
+}
