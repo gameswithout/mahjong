@@ -29,7 +29,7 @@ export class FriendsError extends Error {
 
 // AGS presence availability. The numeric form is what the lobby service
 // returns; the names are ours, because "2" in a UI is not an answer.
-export type PresenceState = "offline" | "online" | "busy" | "invisible";
+export type PresenceState = "offline" | "online" | "busy" | "invisible" | "unknown" | "away";
 
 export interface Friend {
   userId: string;
@@ -91,22 +91,28 @@ function codeForStatus(status: number): FriendsErrorCode {
   return "protocol";
 }
 
-// AGS presence availability codes. Anything unrecognised is treated as
-// offline: showing a friend as available when they are not is the failure a
-// player actually notices.
+// AGS REST presence uses named strings; retain numeric compatibility.
+// Missing or unrecognised presence is unknown, not evidence of offline status.
 function readPresence(value: unknown): PresenceState {
-  switch (value) {
+  switch (typeof value === "string" ? value.toLowerCase() : value) {
+    case "online":
     case 1:
     case "1":
       return "online";
+    case "busy":
     case 2:
     case "2":
       return "busy";
+    case "invisible":
     case 3:
     case "3":
       return "invisible";
+    case "away": return "away";
+    case "offline":
+    case 0:
+    case "0": return "offline";
     default:
-      return "offline";
+      return "unknown";
   }
 }
 
@@ -235,13 +241,13 @@ export function createFriendsClient(
     }
   }
 
-  // Presence for a set of friends, in one call. Absent entries stay offline
+  // Presence for a set of friends, in one call. Absent entries stay unknown
   // rather than being dropped, so a friend never vanishes from the list
   // because presence was unavailable.
   async function presenceFor(userIds: string[]): Promise<Map<string, Friend>> {
     const known = new Map<string, Friend>();
     for (const userId of userIds) {
-      known.set(userId, { userId, presence: "offline" });
+      known.set(userId, { userId, presence: "unknown" });
     }
     if (userIds.length === 0) {
       return known;
@@ -263,7 +269,7 @@ export function createFriendsClient(
         continue;
       }
       const record = entry as Record<string, unknown>;
-      const userId = record.userId;
+      const userId = record.userID ?? record.userId;
       if (typeof userId !== "string" || !known.has(userId)) {
         continue;
       }
@@ -290,9 +296,9 @@ export function createFriendsClient(
       // Online first, then by id so the order is stable between polls — a list
       // that reshuffles under the cursor is worse than one that is not sorted.
       return ids
-        .map((id) => withPresence.get(id) ?? { userId: id, presence: "offline" as const })
+        .map((id) => withPresence.get(id) ?? { userId: id, presence: "unknown" as const })
         .sort((a, b) => {
-          const rank = (f: Friend) => (f.presence === "offline" ? 1 : 0);
+          const rank = (f: Friend) => (["online", "busy", "away"].includes(f.presence) ? 0 : 1);
           return rank(a) - rank(b) || a.userId.localeCompare(b.userId);
         });
     },

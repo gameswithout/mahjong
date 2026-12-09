@@ -37,7 +37,7 @@ describe("friends client", () => {
     expect(friends.find((f) => f.userId === "alice")?.activity).toBe("In the lobby");
     expect(friends.find((f) => f.userId === "bob")?.presence).toBe("busy");
     // A friend absent from the presence response is still a friend.
-    expect(friends.find((f) => f.userId === "carol")?.presence).toBe("offline");
+    expect(friends.find((f) => f.userId === "carol")?.presence).toBe("unknown");
   });
 
   it("keeps the friend list when presence fails", async () => {
@@ -50,7 +50,7 @@ describe("friends client", () => {
 
     // Presence is decoration; losing it must not lose the list.
     const friends = await createFriendsClient("token", { ...OPTIONS, fetchImpl }).list();
-    expect(friends).toEqual([{ userId: "alice", presence: "offline" }]);
+    expect(friends).toEqual([{ userId: "alice", presence: "unknown" }]);
   });
 
   it("sorts online friends first, then stably by id", async () => {
@@ -72,7 +72,7 @@ describe("friends client", () => {
     expect(friends.map((f) => f.userId)).toEqual(["zoe", "adam", "beth"]);
   });
 
-  it("treats an unknown availability as offline", async () => {
+  it("keeps an unknown availability distinct from offline", async () => {
     const fetchImpl = vi.fn(async (url: string) => {
       if (String(url).includes("/presence/")) {
         return jsonResponse({ data: [{ userId: "alice", availability: 99 }] });
@@ -83,7 +83,7 @@ describe("friends client", () => {
     // Showing someone as available when they are not is the failure a player
     // actually notices.
     const friends = await createFriendsClient("token", { ...OPTIONS, fetchImpl }).list();
-    expect(friends[0].presence).toBe("offline");
+    expect(friends[0].presence).toBe("unknown");
   });
 
   it("reads request queues in both shapes AGS returns", async () => {
@@ -220,4 +220,12 @@ it("refreshes an expired social token once and retries with the renewed token", 
   expect(await client.list()).toEqual([]);
   expect(refresh).toHaveBeenCalledOnce();
   expect(fetchImpl).toHaveBeenCalledTimes(2);
+});
+
+it("reads the AGS REST userID and named availability fields", async () => {
+ const fetchImpl = vi.fn(async (url: RequestInfo | URL) => String(url).includes("/presence/")
+  ? jsonResponse({data:[{userID:"alice",availability:"online"},{userID:"bob",availability:"away"},{userID:"carol",availability:"offline"}]})
+  : jsonResponse({friendIds:["alice","bob","carol","dave"]}));
+ const friends = await createFriendsClient("token",{...OPTIONS,fetchImpl}).list();
+ expect(Object.fromEntries(friends.map(f=>[f.userId,f.presence]))).toEqual({alice:"online",bob:"away",carol:"offline",dave:"unknown"});
 });

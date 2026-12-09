@@ -18,6 +18,8 @@ export type FriendsState =
   | { status: "error"; code: string; message: string };
 
 const PRESENCE_LABEL: Record<PresenceState, MessageKey> = {
+  unknown: "friends.presenceUnknown",
+  away: "friends.away",
   online: "friends.online",
   busy: "friends.inMatch",
   invisible: "friends.offline",

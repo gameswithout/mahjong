@@ -82,7 +82,7 @@ describe("FriendsPanel", () => {
     const offline = renderToStaticMarkup(
       <FriendsPanel state={state} {...handlers} onInviteToParty={noop} canInviteToParty />,
     );
-    expect(offline).toContain(">Invite</button>");
+    expect(offline).toContain(">Invite to party</button>");
     expect(offline).not.toContain("disabled");
 
     const online: FriendsState = {
