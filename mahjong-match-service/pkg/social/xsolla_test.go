@@ -84,3 +84,23 @@ func TestDirectoryRequiresConfiguration(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestDirectoryDiagnosticsExcludeUpstreamDetails(t *testing.T) {
+	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(403)
+		w.Write([]byte(`{"message":"private-email@example.com secret-token"}`))
+	}))
+	defer upstream.Close()
+	d := &Directory{AGSBaseURL: upstream.URL, Client: upstream.Client()}
+	h := &LookupHandler{Authenticate: func(*http.Request) (string, error) { return "caller", nil }, IsGuest: d.IsGuest}
+	r := httptest.NewRequest("POST", "/friends/find", strings.NewReader(`{"email":"friend@example.com"}`))
+	r.Header.Set("Authorization", "Bearer secret-token")
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, r)
+	if w.Code != 503 || !strings.Contains(w.Body.String(), `"code":"directory_ags_profile_http_403"`) {
+		t.Fatalf("unexpected safe diagnostic: %s", w.Body.String())
+	}
+	if strings.Contains(w.Body.String(), "secret-token") || strings.Contains(w.Body.String(), "@") || strings.Contains(w.Body.String(), upstream.URL) {
+		t.Fatal("private detail exposed")
+	}
+}

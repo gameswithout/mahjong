@@ -78,7 +78,7 @@ func (h *LookupHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err != nil {
-		fail(w, 503, "Your account could not be checked. Please retry.")
+		directoryFail(w, err, "Your account could not be checked. Please retry.")
 		return
 	}
 	if guest {
@@ -111,7 +111,7 @@ func (h *LookupHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err != nil {
-		fail(w, 503, "Friend lookup is unavailable. Please try again later.")
+		directoryFail(w, err, "Friend lookup is unavailable. Please try again later.")
 		return
 	}
 	if friend.UserID == id {
@@ -119,4 +119,13 @@ func (h *LookupHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	respond(w, 200, friend)
+}
+
+func directoryFail(w http.ResponseWriter, err error, message string) {
+	var failure *DirectoryError
+	if errors.As(err, &failure) {
+		respond(w, 503, map[string]string{"message": message, "code": failure.Error()})
+		return
+	}
+	fail(w, 503, message)
 }
