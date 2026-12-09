@@ -204,3 +204,8 @@ it("refreshes a rejected party token and retries with the new credential", async
   expect(refresh).toHaveBeenCalledOnce();
   expect(fetchImpl).toHaveBeenCalledTimes(2);
 });
+
+it("does not describe a failed creation as a deleted party", async () => {
+  const client = createPartyClient("token", { ...OPTIONS, fetchImpl: vi.fn().mockResolvedValue(jsonResponse({}, 404)) });
+  await expect(client.create()).rejects.toThrow("Please check the party session template");
+});

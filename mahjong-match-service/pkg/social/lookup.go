@@ -71,7 +71,12 @@ func (h *LookupHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		fail(w, 401, "Please sign in again.")
 		return
 	}
+	r = r.WithContext(context.WithValue(r.Context(), callerTokenKey{}, strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")))
 	guest, err := h.IsGuest(r.Context(), strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer "))
+	if errors.Is(err, ErrDirectoryConfiguration) {
+		fail(w, 503, "Email lookup is waiting for server configuration.")
+		return
+	}
 	if err != nil {
 		fail(w, 503, "Your account could not be checked. Please retry.")
 		return

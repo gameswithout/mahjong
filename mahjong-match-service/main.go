@@ -8,7 +8,6 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"io"
 	"log"
@@ -23,7 +22,6 @@ import (
 	"syscall"
 	"time"
 
-	iamusers "github.com/AccelByte/accelbyte-go-sdk/iam-sdk/pkg/iamclient/users"
 	"github.com/gameswithout/mahjong/mahjong-match-service/pkg/economy"
 	"github.com/gameswithout/mahjong/mahjong-match-service/pkg/match"
 	"github.com/gameswithout/mahjong/mahjong-match-service/pkg/progression"
@@ -383,31 +381,14 @@ func main() {
 			configRepo.GetJusticeBaseUrl(),
 			http.DefaultClient,
 		)
-		users := &iam.UsersService{Client: factory.NewIamClient(configRepo), ConfigRepository: configRepo, TokenRepository: tokenRepo}
-		identities := &matchsession.AGSIdentityResolver{BaseURL: configRepo.GetJusticeBaseUrl()}
+		directory := &social.Directory{
+			AGSBaseURL: configRepo.GetJusticeBaseUrl(), Namespace: common.GetEnv("AB_NAMESPACE", ""),
+			ProjectID:    common.GetEnv("XSOLLA_LOGIN_PROJECT_ID", ""),
+			ClientID:     common.GetEnv("XSOLLA_LOGIN_SERVER_CLIENT_ID", ""),
+			ClientSecret: common.GetEnv("XSOLLA_LOGIN_SERVER_CLIENT_SECRET", ""),
+		}
 		sessionProxy.emailLookup = &social.LookupHandler{
-			Authenticate: storeHandler.Authenticate,
-			IsGuest: func(ctx context.Context, token string) (bool, error) {
-				return identities.IsGuest(matchsession.ContextWithAccessToken(ctx, token))
-			},
-			Lookup: func(ctx context.Context, email string) (social.Friend, error) {
-				profile, err := users.AdminGetUserByEmailAddressV3Short(iamusers.NewAdminGetUserByEmailAddressV3Params().WithContext(ctx).WithNamespace(common.GetEnv("AB_NAMESPACE", "")).WithEmailAddress(&email))
-				if err != nil {
-					var missing *iamusers.AdminGetUserByEmailAddressV3NotFound
-					if errors.As(err, &missing) {
-						return social.Friend{}, social.ErrNotFound
-					}
-					return social.Friend{}, errors.New("identity lookup unavailable")
-				}
-				if profile == nil || profile.UserID == nil || *profile.UserID == "" {
-					return social.Friend{}, social.ErrNotFound
-				}
-				name := ""
-				if profile.DisplayName != nil {
-					name = *profile.DisplayName
-				}
-				return social.Friend{UserID: *profile.UserID, DisplayName: name}, nil
-			},
+			Authenticate: storeHandler.Authenticate, IsGuest: directory.IsGuest, Lookup: directory.Lookup,
 		}
 
 		grpcGatewayHTTPServer := newGRPCGatewayHTTPServer(

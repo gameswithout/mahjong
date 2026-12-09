@@ -239,3 +239,30 @@ The deployed base path is platform-assigned
 (`/ext-gameswithout-mahjong-mahjong-match-service`), not the `/mahjong`
 value used for local dev above — do not assume the two match when wiring a
 client at the live deployment.
+
+### Friend lookup for Xsolla Login accounts
+
+Email lookup uses the Xsolla Login directory because linked AGS profiles may not
+contain the player's Login email. Configure these on the Extend service, never
+in the browser bundle:
+
+- `XSOLLA_LOGIN_PROJECT_ID`: the Login project UUID.
+- `XSOLLA_LOGIN_SERVER_CLIENT_ID`: a Login OAuth client configured for Server
+  (server-to-server) access.
+- `XSOLLA_LOGIN_SERVER_CLIENT_SECRET`: that client's secret, stored in Extend
+  Environment Configuration **Secrets**.
+
+Find the client in Publisher Account → Login → Configure project → Security →
+OAuth 2.0. Browser OAuth client 18508 and the AGS deployment client are separate
+credentials; neither should be assumed to provide Login directory access.
+Restart/apply configuration after setting these values. Do not paste secrets
+into chat, source files, or command arguments.
+
+The endpoint verifies the caller's linked Login identity, rejects anonymous
+accounts, searches exact email matches, and resolves the result to an AGS player
+ID. Only the player ID and display name reach the browser.
+
+Party creation also requires the AGS Party session configuration named by
+`ACCELBYTE_PARTY_TEMPLATE` (default `mahjong-party`). A creation HTTP 404 can
+indicate a missing configuration; it does not establish that an existing party
+was deleted. Check the upstream response and configuration before changing it.

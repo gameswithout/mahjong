@@ -210,7 +210,7 @@ export function createPartyClient(
     }
     if (response.status === 401 && !retried && await options.refreshAccessToken?.()) return request(method, path, payload, true);
     if (!response.ok) {
-      throw new PartyError(codeForStatus(response.status), partyMessage(response.status));
+      throw new PartyError(codeForStatus(response.status), partyMessage(response.status, method === "POST" && path === "/party"));
     }
     const text = await response.text();
     if (!text) {
@@ -324,14 +324,14 @@ export function createPartyClient(
   };
 }
 
-function partyMessage(status: number): string {
+function partyMessage(status: number, creating = false): string {
   switch (status) {
     case 401:
       return "Your session is no longer valid. Please sign in again.";
     case 403:
       return "You are not allowed to do that in this party.";
     case 404:
-      return "That party no longer exists.";
+      return creating ? "Party creation is unavailable. Please check the party session template." : "That party no longer exists.";
     case 409:
       return "That party cannot accept this right now.";
     default:
