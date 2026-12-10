@@ -5420,3 +5420,24 @@ h1 {
 .invite-friends-rewards { margin-top: 24px; padding: 20px; border: 1px dashed #d7bf7a50; border-radius: 12px; }
 .invite-friends-rewards h3 { margin-top: 0; }
 .invite-friends-rewards p { margin-bottom: 0; color: #c9c7bd; }
+
+/* One shared Casual card keeps play, party setup and friends together. */
+.casual-party-card { grid-column: 1 / -1; }
+.casual-party-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 48px); }
+.casual-play-pane, .casual-party-pane { min-width: 0; }
+.casual-play-pane > .status-label { display: flex; align-items: center; min-height: 42px; }
+.casual-play-pane > p { color: #c9c7bd; line-height: 1.65; margin: 16px 0 28px; }
+.casual-party-pane { border-left: 1px solid #ffffff20; padding-left: clamp(24px, 4vw, 48px); }
+.casual-party-card :is(.party-panel, .friends-panel) { margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; }
+.casual-party-card :is(.party-panel, .friends-panel) h2 { font-family: inherit; font-size: 1.25rem; }
+.casual-friends-pane { border-top: 1px solid #ffffff20; padding-top: 20px; margin-top: 12px; }
+@media (max-width: 680px) {
+  .casual-party-layout { grid-template-columns: 1fr; }
+  .casual-party-pane { border-left: 0; border-top: 1px solid #ffffff20; padding: 24px 0 0; }
+}
+.casual-friends-pane { grid-column: 1 / -1; min-width: 0; }
+@media (min-width: 1100px) {
+  .casual-party-layout { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
+  .casual-party-pane { padding-left: 28px; }
+  .casual-friends-pane { grid-column: auto; margin: 0; padding: 0 0 0 28px; border-top: 0; border-left: 1px solid #ffffff20; }
+}

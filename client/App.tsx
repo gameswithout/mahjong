@@ -4368,7 +4368,7 @@ export function App(
                 <div className="main-menu-play">
                   <div className="main-menu-play-heading"><h2>{translateSource("Play Mahjong")}</h2></div>
                 <GameModeMenu
-                  partyPanel={<><h2>{translateSource("Party")}</h2>{isGuestAccount && <p>{translateSource("Sign in to add friends and play Casual as a party.")}</p>}
+                  partyPanel={<>{isGuestAccount && <p>{translateSource("Sign in to add friends and play Casual as a party.")}</p>}
                 {!isGuestAccount && (
                   <>
                     <PartyPanel
@@ -4408,6 +4408,12 @@ export function App(
                       onRetry={() => void loadParty()}
                     />
 
+
+                  </>
+                )}
+
+                  </>}
+                  friendsPanel={!isGuestAccount && (
                     <FriendsPanel
                       state={friendsState}
                       ownUserId={state.userId}
@@ -4426,10 +4432,7 @@ export function App(
                       onUnfriend={(userId) => void mutateFriends((c) => c.unfriend(userId))}
                       onRetry={() => void loadFriends()}
                     />
-                  </>
-                )}
-
-                  </>}
+                  )}
                   onPlayUnranked={startUnrankedFromMenu}
                   unrankedBusy={unrankedState.busy}
                   unrankedUnavailable={partyBusy || (casualParty !== null && casualParty.leaderId !== state.userId) || sessionState.status === "loading" || hasActiveOrStrandedSession || matchmakingBlocksSessionActions}

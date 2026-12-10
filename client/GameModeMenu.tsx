@@ -15,8 +15,9 @@ function QueueTimer({ active, ranked = false }: { active: boolean; ranked?: bool
   return <p className="game-mode-timer" aria-label={active ? "Matchmaking duration" : undefined}>{active ? `${duration} elapsed${ranked ? " · 2:00 maximum" : ""}` : "\u00a0"}</p>;
 }
 
-export function GameModeMenu({ partyPanel, onPlayRanked, rankedBusy = false, rankedUnavailable = false, rankedStatus, rankedBalance, onCancelRanked, onPlayUnranked, unrankedBusy = false, unrankedUnavailable = false, unrankedStatus, onCancelUnranked }: {
+export function GameModeMenu({ partyPanel, friendsPanel, onPlayRanked, rankedBusy = false, rankedUnavailable = false, rankedStatus, rankedBalance, onCancelRanked, onPlayUnranked, unrankedBusy = false, unrankedUnavailable = false, unrankedStatus, onCancelUnranked }: {
   partyPanel?: ReactNode;
+  friendsPanel?: ReactNode;
   onPlayRanked: () => void;
   rankedBusy?: boolean;
   rankedUnavailable?: boolean;
@@ -33,7 +34,9 @@ export function GameModeMenu({ partyPanel, onPlayRanked, rankedBusy = false, ran
   return (
     <section className="game-mode-menu" aria-label={tr("Choose your game mode")}>
       <div className="game-mode-grid">
-        <section className="game-mode-card game-mode-direct" aria-labelledby="unranked-title">
+        <section className="game-mode-card game-mode-direct casual-party-card" aria-labelledby="unranked-title">
+        <div className="casual-party-layout">
+        <div className="casual-play-pane">
           <span className="status-label">{tr("Play your way")}</span>
           <h2 id="unranked-title">{tr("Casual")}</h2>
           <p>{tr("Play solo or with your party. Match with other players, with Bots filling any open seats.")}</p>
@@ -45,8 +48,11 @@ export function GameModeMenu({ partyPanel, onPlayRanked, rankedBusy = false, ran
           <p className="game-mode-status" role={unrankedStatus ? "status" : undefined} aria-live="polite">{unrankedStatus ? tr(unrankedStatus) : ""}</p>
           <div className="game-mode-cancel-slot">{unrankedBusy && onCancelUnranked && <button className="text-action game-mode-cancel" type="button" onClick={onCancelUnranked}>{tr("Cancel")}</button>}</div>
           </div>
+        </div>
+        {partyPanel && <div className="casual-party-pane" aria-label={tr("Party")}>{partyPanel}</div>}
+        {friendsPanel && <div className="casual-friends-pane">{friendsPanel}</div>}
+        </div>
         </section>
-        <section className="game-mode-card game-mode-party" aria-label={tr("Party")}>{partyPanel ?? <h2>{tr("Party")}</h2>}</section>
         <section className="game-mode-card game-mode-direct" aria-labelledby="ranked-title">
           <div className="ranked-card-heading"><span className="status-label">{tr("Test your skill")}</span>{rankedBalance}</div>
           <h2 id="ranked-title">{tr("Ranked")}</h2>
