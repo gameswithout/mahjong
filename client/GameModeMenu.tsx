@@ -35,8 +35,8 @@ export function GameModeMenu({ partyPanel, friendsPanel, onPlayRanked, rankedBus
     <section className="game-mode-menu" aria-label={tr("Choose your game mode")}>
       <div className="game-mode-grid">
         <section className="game-mode-card game-mode-direct casual-party-card" aria-labelledby="unranked-title">
-        <div className="casual-party-layout">
-        <div className="casual-play-pane">
+        <div className="casual-party-layout mode-card-layout">
+        <div className="casual-play-pane mode-play-pane">
           <span className="status-label">{tr("Play your way")}</span>
           <h2 id="unranked-title">{tr("Casual")}</h2>
           <p>{tr("Play solo or with your party. Match with other players, with Bots filling any open seats.")}</p>
@@ -53,8 +53,10 @@ export function GameModeMenu({ partyPanel, friendsPanel, onPlayRanked, rankedBus
         {friendsPanel && <div className="casual-friends-pane">{friendsPanel}</div>}
         </div>
         </section>
-        <section className="game-mode-card game-mode-direct" aria-labelledby="ranked-title">
-          <div className="ranked-card-heading"><span className="status-label">{tr("Test your skill")}</span>{rankedBalance}</div>
+        <section className="game-mode-card game-mode-direct ranked-leaderboard-card" aria-labelledby="ranked-title">
+        <div className="mode-card-layout">
+        <div className="mode-play-pane">
+          <span className="status-label">{tr("Test your skill")}</span>
           <h2 id="ranked-title">{tr("Ranked")}</h2>
           <p>{tr("Test your skills against other challengers. Queue solo against three human opponents for a full rotation.")}</p>
           <button className="primary-action" type="button" onClick={() => { resetSimulation(); onPlayRanked(); }} disabled={rankedBusy || unrankedBusy || rankedUnavailable}>
@@ -65,11 +67,13 @@ export function GameModeMenu({ partyPanel, friendsPanel, onPlayRanked, rankedBus
           <p className="game-mode-status" role={rankedStatus ? "status" : undefined}>{rankedStatus ? tr(rankedStatus) : ""}</p>
           <div className="game-mode-cancel-slot">{rankedBusy && onCancelRanked && <button className="text-action game-mode-cancel" type="button" onClick={onCancelRanked}>{tr("Cancel")}</button>}</div>
           </div>
-        </section>
-        <section className="game-mode-card game-mode-direct leaderboard-placeholder" aria-labelledby="leaderboard-title">
-          <span className="status-label">{tr("Leaderboard")}</span>
+        </div>
+        <section className="leaderboard-pane" aria-labelledby="leaderboard-title">
+          <div className="ranked-card-heading"><span className="status-label">{tr("Leaderboard")}</span>{rankedBalance}</div>
           <h2 id="leaderboard-title">{tr("Leaderboard")}</h2>
           <p>{tr("Coming soon")}</p>
+        </section>
+        </div>
         </section>
       </div>
       <details className="developer-tools"><summary>Developer Tools · progression simulation</summary>
