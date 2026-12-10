@@ -5413,3 +5413,10 @@ h1 {
 .leaderboard-placeholder { align-self: stretch; min-height: 320px; }
 .leaderboard-placeholder > p { color: #c9c7bd; }
 .game-mode-party :is(.party-panel, .friends-panel) h2 { font-family: inherit; font-size: 1.25rem; }
+
+.invite-friends-placeholder { max-width: 720px; padding: clamp(20px, 3vw, 36px); border: 1px solid #d7bf7a50; border-radius: 20px; background: #ffffff06; }
+.invite-friends-placeholder h2 { margin-top: 12px; }
+.invite-friends-placeholder p { line-height: 1.65; }
+.invite-friends-rewards { margin-top: 24px; padding: 20px; border: 1px dashed #d7bf7a50; border-radius: 12px; }
+.invite-friends-rewards h3 { margin-top: 0; }
+.invite-friends-rewards p { margin-bottom: 0; color: #c9c7bd; }

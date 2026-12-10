@@ -4419,7 +4419,6 @@ export function App(
                         if (party.leaderId !== state.userId || partyIsFull(party)) throw new PartyError("conflict", "Only the party leader can invite players to an available seat.");
                         await c.invite(party.partyId, userId);
                       }, "party_invite")}
-                      onFindByEmail={(email) => createAuthenticatedFriendsClient().findByEmail(email)}
                       onAdd={(userId) => void mutateFriends((c) => c.sendRequest(userId))}
                       onAccept={(userId) => void mutateFriends((c) => c.accept(userId))}
                       onReject={(userId) => void mutateFriends((c) => c.reject(userId))}

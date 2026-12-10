@@ -16,14 +16,14 @@ it("defaults to Journey and switches a single shared panel by pointer and keyboa
   const panel = (id: string) => host.querySelector<HTMLElement>(`#menu-panel-${id}`)!;
   expect(tab("journey").getAttribute("aria-selected")).toBe("true");
   expect(panel("journey").hidden).toBe(false); expect(panel("social").hidden).toBe(true);
-  expect(host.querySelectorAll('.main-menu-tabs [role="tab"]')).toHaveLength(5);
+  expect(host.querySelectorAll('.main-menu-tabs [role="tab"]')).toHaveLength(6);
   act(() => tab("inventory").click()); expect(panel("inventory").hidden).toBe(false);
   expect(panel("inventory").textContent).toBe("Your inventory");
   act(() => tab("chronicle").click()); expect(panel("chronicle").hidden).toBe(false);
   expect(panel("inventory").hidden).toBe(true);
   act(() => tab("social").click());
   expect(panel("social").hidden).toBe(false); expect(panel("journey").hidden).toBe(true);
-  act(() => tab("social").dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true })));
+  act(() => tab("invites").dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true })));
   expect(document.activeElement).toBe(tab("store")); expect(panel("store").hidden).toBe(false);
   expect(select).toHaveBeenLastCalledWith("store");
   act(() => tab("store").dispatchEvent(new KeyboardEvent("keydown", { key: "Home", bubbles: true })));
@@ -49,4 +49,19 @@ it("shows all profile tiles and nickname, icon utilities, unread count, and an e
   expect(host.querySelector("dialog")?.textContent).toContain("Editor content");
   act(() => host.querySelector<HTMLButtonElement>('button[aria-label="Close profile editor"]')!.click());
   expect(host.querySelector("dialog")).toBeNull();
+});
+
+it("opens an Invite Friends quest placeholder without live reward actions", () => {
+  const host = document.createElement("div");
+  const root = createRoot(host);
+  act(() => root.render(<MainMenuTabs journey="Journey" store="Store" />));
+  cleanup = () => act(() => root.unmount());
+  const tab = host.querySelector<HTMLButtonElement>("#menu-tab-invites")!;
+  expect(tab.textContent).toBe("Invite Friends");
+  act(() => tab.click());
+  const panel = host.querySelector<HTMLElement>("#menu-panel-invites")!;
+  expect(panel.hidden).toBe(false);
+  expect(panel.textContent).toContain("earn rewards");
+  expect(panel.textContent).toContain("Coming soon");
+  expect(panel.querySelector("button, a, input")).toBeNull();
 });

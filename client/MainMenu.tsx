@@ -2,12 +2,13 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { JourneyPreviewProvider } from "./journey-preview-context";
 import { translateSource as tr } from "./i18n";
 
-export type MenuTab = "journey" | "inventory" | "chronicle" | "social" | "store";
+export type MenuTab = "journey" | "inventory" | "chronicle" | "social" | "invites" | "store";
 const menuTabs: { id: MenuTab; label: string }[] = [
   { id: "journey", label: "Journey" },
   { id: "inventory", label: "Inventory" },
   { id: "chronicle", label: "Chronicle" },
   { id: "social", label: "Party" },
+  { id: "invites", label: "Invite Friends" },
   { id: "store", label: "Store" },
 ];
 
@@ -37,9 +38,21 @@ export function MainMenuTabs({ journey, inventory, chronicle, social, store, onS
     </div>
     {tabs.map((tab) => <div key={tab.id} role="tabpanel" id={`menu-panel-${tab.id}`} aria-labelledby={`menu-tab-${tab.id}`}
       hidden={selected !== tab.id} tabIndex={0} className="main-menu-tab-content">
-      {{ journey, inventory, chronicle, social, store }[tab.id]}
+      {{ journey, inventory, chronicle, social, invites: <InviteFriendsPlaceholder />, store }[tab.id]}
     </div>)}
   </section></JourneyPreviewProvider>;
+}
+
+export function InviteFriendsPlaceholder() {
+  return <section className="invite-friends-placeholder" aria-labelledby="invite-friends-title">
+    <p className="status-label">{tr("Coming soon")}</p>
+    <h2 id="invite-friends-title">{tr("Invite Friends")}</h2>
+    <p>{tr("A quest to invite friends and earn rewards is coming soon.")}</p>
+    <div className="invite-friends-rewards">
+      <h3>{tr("Quest rewards")}</h3>
+      <p>{tr("Rewards will be revealed when the quest launches.")}</p>
+    </div>
+  </section>;
 }
 
 export function MenuIcon({ name }: { name: "settings" | "mail" | "edit" }) {

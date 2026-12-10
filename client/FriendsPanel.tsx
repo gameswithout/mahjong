@@ -1,10 +1,9 @@
 import { useState } from "react";
 
-import type { Friend, FriendRequest, FoundFriend, PresenceState } from "./friends";
-import { t, translateSource as tr, type MessageKey } from "./i18n";
+import type { Friend, FriendRequest, PresenceState } from "./friends";
+import { t, type MessageKey } from "./i18n";
 
-// AGS owns friendships and request acceptance. Email discovery uses the
-// backend's authenticated exact-match lookup; player IDs remain an alternative.
+// AGS owns friendships and request acceptance. Discovery uses player IDs.
 
 export type FriendsState =
   | { status: "idle" }
@@ -42,7 +41,6 @@ export function FriendsPanel({
   onRetry,
   onInviteToParty,
   canInviteToParty,
-  onFindByEmail,
 }: {
   state: FriendsState;
   ownUserId?: string;
@@ -54,12 +52,7 @@ export function FriendsPanel({
   onRetry: () => void;
   onInviteToParty?: (userId: string) => void;
   canInviteToParty?: boolean;
-  onFindByEmail?: (email: string) => Promise<FoundFriend>;
 }) {
-  const [email, setEmail] = useState("");
-  const [finding, setFinding] = useState(false);
-  const [found, setFound] = useState<FoundFriend | null>(null);
-  const [findError, setFindError] = useState<string | null>(null);
   const [addValue, setAddValue] = useState("");
   const [addError, setAddError] = useState<string | null>(null);
 
@@ -84,26 +77,6 @@ export function FriendsPanel({
     <section className="friends-panel" aria-labelledby="friends-title">
       <p className="status-label">{t("friends.title")}</p>
       <h2 id="friends-title">{t("friends.title")}</h2>
-
-      {onFindByEmail && <form className="friends-add" onSubmit={async (event) => {
-        event.preventDefault();
-        if (finding || !email.trim()) return;
-        setFinding(true); setFound(null); setFindError(null);
-        try {
-          const result = await onFindByEmail(email.trim());
-          if (result.userId === ownUserId) setFindError(tr("That is your own account."));
-          else setFound(result);
-        } catch (error) { setFindError(error instanceof Error ? error.message : tr("Friend lookup is unavailable. Please retry.")); }
-        finally { setFinding(false); }
-      }}>
-        <label className="session-input-label" htmlFor="friend-email">{tr("Find friend by email")}</label>
-        <div className="session-join-row">
-          <input id="friend-email" className="session-input" type="email" required maxLength={254} autoComplete="off" value={email} disabled={finding} onChange={(event) => { setEmail(event.target.value); setFound(null); setFindError(null); }} placeholder={tr("Enter their email address")} />
-          <button className="secondary-action session-join-action" disabled={finding} type="submit">{tr(finding ? "Finding…" : "Find friend")}</button>
-        </div>
-        {findError && <p role="alert">{findError}</p>}
-        {found && <div className="friend-row" role="status"><span>{found.displayName || shortId(found.userId)}</span><button className="secondary-action friend-action" type="button" onClick={() => { onAdd(found.userId); setFound(null); }}>{tr("Send friend request")}</button></div>}
-      </form>}
 
       {state.status === "loading" && (
         <p className="session-detail" role="status" aria-live="polite">
