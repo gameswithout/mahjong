@@ -66,7 +66,7 @@ export function JourneyScreen({ view = "journey", journey, matches = [], history
   const [cosmeticSource, setCosmeticSource] = useState("all");
   const [showcaseError, setShowcaseError] = useState("");
   const progress = journey ? prestigeProgress(journey) : undefined;
-  const games = journey?.completed_rotations;
+  const games = journey?.completed_hands;
   const { earned = [], steps = [], current, next } = progress ?? {};
   const selected = earned.find((step) => step.games === chapter) ?? current;
   const selectedStage = chronicleStage(selected ? steps.indexOf(selected) : -1);
@@ -97,10 +97,10 @@ export function JourneyScreen({ view = "journey", journey, matches = [], history
       {simulation && <p role="status">Local progression simulation · placeholder rewards and draft rating</p>}
       {loadState === "error" && <p role="alert">Saved progress could not be loaded. {onRetry && <button className="text-action" onClick={onRetry}>Retry Journey</button>}</p>}
       <section className="journey-overview journey-scoreboard" aria-label={tr("Journey overview")}>
-        <JourneyScoreCard title="Legacy" kpi={number(games)} unit="completed rotations"
+        <JourneyScoreCard title="Legacy" kpi={number(games)} unit="completed hands"
           highlight={current?.title ?? "Your first seat awaits"}
-          action={next ? `Next: ${next.title} · ${number(Math.max(0, next.games - (games ?? 0)))} rotations to go` : "View Prestige achievements"} onAction={() => { setCollection("legacy"); document.getElementById("journey-collections-title")?.scrollIntoView?.({ behavior: "smooth" }); }}
-          explanation="Dedication and longevity: completed rotations build Prestige titles and your Living Chronicle. Anniversary and Community achievements also belong to Legacy." />
+          action={next ? `Next: ${next.title} · ${number(Math.max(0, next.games - (games ?? 0)))} hands to go` : "View Prestige achievements"} onAction={() => { setCollection("legacy"); document.getElementById("journey-collections-title")?.scrollIntoView?.({ behavior: "smooth" }); }}
+          explanation="Dedication and longevity: completed hands build Prestige titles and your Living Chronicle. Anniversary and Community achievements also belong to Legacy." />
         <JourneyScoreCard title="Skill" kpi={simulation ? number(simulation.elo) : "—"} unit="Elo" highlight={simulation ? "Preview rating" : "Unrated"}
           action={simulation?.rankedWins ? "Next: explore Ranked achievement goals" : "Next: First Ranked Victory"} onAction={() => { setCollection("skill"); document.getElementById("journey-collections-title")?.scrollIntoView?.({ behavior: "smooth" }); }}
           explanation="Build your competitive record in Ranked. Ratings will appear when Ranked is available." />
@@ -108,6 +108,7 @@ export function JourneyScreen({ view = "journey", journey, matches = [], history
           action="Explore Highlight achievements" onAction={() => { setCollection("highlights"); document.getElementById("journey-collections-title")?.scrollIntoView?.({ behavior: "smooth" }); }}
           explanation={simulation ? "Random sample Highlights from simulated rotations. Names, frequency, and eligibility are provisional; these are not verified game events." : "Commemorate extraordinary hands, high Tai, and unusual Mahjong feats. Verified Highlight tracking and achievement definitions are still being designed."} />
       </section>
+      <p className="journey-note">{number(journey?.completed_rotations)} {tr("completed full rotations · tracked separately")}</p>
       <p className="journey-note">Legacy celebrates dedication and longevity. Skill recognizes competitive performance. Highlights commemorate extraordinary Mahjong moments.</p>
       </>}
       {view === "chronicle" && <section className="journey-section" aria-labelledby="journey-chronicle-title">
@@ -119,17 +120,17 @@ export function JourneyScreen({ view = "journey", journey, matches = [], history
           <ChronicleIllustration stage={selectedStage?.artworkStage ?? 0} title={selectedStage?.title} />
           <div className="journey-chronicle-copy"><span className="status-label">{tr(selected && selected !== current ? "Viewing an earned chapter" : "Your earned chapter")}</span><h3>{tr(selectedStage?.title ?? "A story waiting to begin")}</h3>
             <p>{tr("A Mahjong home that grows with every milestone.")}</p>
-            <p>{tr("Your current chapter")}: <strong>{tr(currentStage?.title ?? "Awaiting your first rotation")}</strong></p>
+            <p>{tr("Your current chapter")}: <strong>{tr(currentStage?.title ?? "Awaiting your first hand")}</strong></p>
             {upcomingStage && <p>{tr("Next chapter")}: {tr(upcomingStage.title)} · {number(steps[upcomingStage.milestoneIndex].games)} {tr("completed games")}</p>}
             <small>{tr("Four illustrated stages are planned. Chapter mapping and artwork are provisional. Cosmetics cannot unlock higher stages.")}</small>
           </div>
         </div>
-        <ol className="journey-chapters">{steps.map((step) => <li key={step.games} className={journey && journey.completed_rotations >= step.games ? "is-earned" : ""}>
-          <button disabled={!journey || journey.completed_rotations < step.games} aria-pressed={selected?.games === step.games} onClick={() => setChapter(step.games)}>
-            <span>{number(step.games)} {tr("games")}</span><strong>{tr(step.title)}</strong><span>{tr(chronicleStage(steps.indexOf(step))?.title ?? step.chapter)}</span><small>{tr(journey && journey.completed_rotations >= step.games ? "Unlocked · view chapter" : "Chapter ahead")}</small>
+        <ol className="journey-chapters">{steps.map((step) => <li key={step.games} className={journey && (journey.completed_hands ?? 0) >= step.games ? "is-earned" : ""}>
+          <button disabled={!journey || (journey.completed_hands ?? 0) < step.games} aria-pressed={selected?.games === step.games} onClick={() => setChapter(step.games)}>
+            <span>{number(step.games)} {tr("games")}</span><strong>{tr(step.title)}</strong><span>{tr(chronicleStage(steps.indexOf(step))?.title ?? step.chapter)}</span><small>{tr(journey && (journey.completed_hands ?? 0) >= step.games ? "Unlocked · view chapter" : "Chapter ahead")}</small>
           </button>
         </li>)}</ol>
-        <p className="journey-note">{tr("One game is a completed full dealer rotation. Ranked, Casual, and bot-supported games count equally. Wins and losses both count; incomplete rotations and individual hands do not.")}</p>
+        <p className="journey-note">{tr("One game is one completed hand. Ranked, Casual, and bot-supported hands count equally, including wins, losses, and exhaustive draws. Full dealer rotations are tracked separately; each completed hand within them also counts. Unfinished hands do not count.")}</p>
         <section className="journey-section" aria-labelledby="chronicle-showcase-title"><h2 id="chronicle-showcase-title">{tr("Customize your showcase")}</h2>
           <p>{tr("Choose owned cosmetics for your public-facing Mahjong home. These choices are independent of gameplay equipment.")}</p>
           {inventoryStatus === "loading" ? <p role="status">{tr("Loading your connected collection…")}</p> : inventoryStatus === "error" ? <p role="alert">{tr("Your collection could not be verified. Refresh Inventory to try again.")}</p> : <div className="journey-achievement-grid">{owned.filter((item) => item.compatibleDisplays.includes("showcase")).map((item) => <article className="journey-cosmetic" key={item.id}><h3>{tr(item.name)}</h3><p>{tr(item.source)}</p><button className="secondary-action" aria-pressed={preview?.showcasedCosmetics.some((selected) => selected.id === item.id) ?? false} onClick={() => toggleShowcase(item.id)}>{tr(preview?.showcasedCosmetics.some((selected) => selected.id === item.id) ? "Remove from preview" : "Showcase in preview")}</button></article>)}</div>}
@@ -150,10 +151,10 @@ export function JourneyScreen({ view = "journey", journey, matches = [], history
           }}>{tr(id === "legacy" ? "Legacy" : id === "skill" ? "Skill" : "Highlights")}</button>)}
         </div>
         {(["legacy", "skill", "highlights"] as const).map((id) => <div key={id} role="tabpanel" id={`journey-collection-panel-${id}`} aria-labelledby={`journey-collection-${id}`} hidden={collection !== id} tabIndex={0}>
-          {id === "legacy" ? <>{["Games Played", "Anniversaries", "Community"].map((category) => <section className="journey-achievement-group" key={category}><h3>{tr(category)}</h3>
+          {id === "legacy" ? <>{["Completed Hands", "Full Rotations", "Anniversaries", "Community"].map((category) => <section className="journey-achievement-group" key={category}><h3>{tr(category)}</h3>
             <div className="journey-achievement-grid">{achievements.filter((item) => item.category === category).filter((item, index, all) => category !== "Anniversaries" || index === all.length - 1).map((item) => <AchievementCard key={item.id} achievement={item} />)}</div>
-            {category === "Games Played" && !achievements.length && <p className="journey-muted">{tr("Verified rotation progress is not available yet.")}</p>}
-            {category === "Anniversaries" && !journey?.anniversaries.length && <p className="journey-muted">{tr("Annual badges unlock automatically from your first completed rotation, with material-themed cosmetics at major anniversaries. No activity or login streak is required.")}</p>}
+            {category === "Completed Hands" && !achievements.length && <p className="journey-muted">{tr("Verified hand progress is not available yet.")}</p>}
+            {category === "Anniversaries" && !journey?.anniversaries.length && <p className="journey-muted">{tr("Annual badges unlock automatically from your first completed hand, with material-themed cosmetics at major anniversaries. No activity or login streak is required.")}</p>}
             {category === "Community" && !journey && <p className="journey-muted">{tr("Friend of Mahjong recognizes three verified referrals. Tracking is not connected yet.")}</p>}
           </section>)}</> : id === "skill" ? <><div className="journey-empty"><strong>{tr("Your competitive story is ahead")}</strong><p>{tr("Ranked progression is separate from Legacy. Current ratings may fall; personal peaks will remain.")}</p></div>
             <details className="journey-candidate-definitions"><summary>{tr("Proposed Skill achievements · not active")}</summary><p>{tr("These are candidates for review. No unlocks or rewards are issued for them.")}</p><div className="journey-achievement-grid">{SKILL_CANDIDATES.map((item) => <AchievementCard key={item.id} achievement={item} />)}</div></details>
@@ -169,14 +170,14 @@ export function JourneyScreen({ view = "journey", journey, matches = [], history
       </section>
 
       <section className="journey-section" aria-labelledby="journey-records-title"><p className="status-label">{tr("Your own benchmarks")}</p><h2 id="journey-records-title">{tr("Personal records")}</h2>
-        <dl className="journey-records"><Record label="Completed rotations" value={number(games)} /><Record label="Completed hands" value={number(statistics?.handsPlayed)} /><Record label="Highest recorded Tai" value={statistics?.hasPlayed && statistics.bestHandTai > 0 ? number(statistics.bestHandTai) : "—"} /><Record label="Current Elo" value="—" /><Record label="Peak Elo" value="—" /><Record label="Highest Ranked tier" value="—" /></dl>
-        <small>{tr("Only connected, authoritative records are shown. A dash means unavailable, not zero. Completed hands are tracked separately from full rotations.")}</small>
+        <dl className="journey-records"><Record label="Completed hands" value={number(games)} /><Record label="Completed full rotations" value={number(journey?.completed_rotations)} /><Record label="Highest recorded Tai" value={statistics?.hasPlayed && statistics.bestHandTai > 0 ? number(statistics.bestHandTai) : "—"} /><Record label="Current Elo" value="—" /><Record label="Peak Elo" value="—" /><Record label="Highest Ranked tier" value="—" /></dl>
+        <small>{tr("Only connected, authoritative records are shown. A dash means unavailable, not zero. Hands are the primary metric; completed full rotations are a separate secondary metric.")}</small>
       </section>
 
       <section className="journey-section" aria-labelledby="journey-history-title"><h2 id="journey-history-title">{tr("Match History")}</h2>
         {simulation && <p>Sample matches · simulation only. Tai is a generated sample hand value, independent of the rotation result.</p>}
         {historyStatus === "loading" ? <p role="status">Loading match history…</p> : historyStatus === "error" ? <p role="alert">Match history could not be loaded. {onRetryHistory && <button className="text-action" onClick={onRetryHistory}>Retry match history</button>}</p> : <MatchHistoryTable matches={matches} onSelect={setSelectedMatchId} />}
-        {!simulation && <small>Recorded matches may include individual hands. Only completed full dealer rotations advance Prestige.</small>}
+        {!simulation && <small>Recorded matches may include individual hands. Every completed hand advances Prestige. Completed full rotations have separate milestones.</small>}
         {selectedMatch && <article id="journey-match-detail" tabIndex={-1} className="journey-match-detail" aria-label="Match details"><h3>Match {selectedMatch.matchId}</h3><p>{displayMatchMode(selectedMatch.mode)} · {selectedMatch.result} · {selectedMatch.rawTai} Tai</p><time dateTime={selectedMatch.completedAt}>{new Date(selectedMatch.completedAt).toLocaleString()}</time>
           {simulation && <><p>Sample completed rotation · simulation only</p><h4>Highlights from this match</h4><ul>{simulation.highlights.filter((event) => event.matchId === selectedMatch.matchId).map((event) => <li key={event.id}>{SIMULATED_HIGHLIGHTS.find((definition) => definition.id === event.id)?.name}</li>)}</ul></>}
           <button className="text-action" onClick={() => setSelectedMatchId(null)}>Close match details</button>
@@ -217,7 +218,7 @@ function Record({ label, value }: { label: string; value: string }) {
 
 export function ChronicleIllustration({ stage, title }: { stage: number; title?: string }) {
   return <div className="journey-chronicle" data-chapter={stage} data-artwork-id={`chronicle-${String(stage).padStart(2, "0")}`}>
-    <div className="chronicle-room" role="img" aria-label={tr(title ? `Living Chronicle: ${title}` : "An empty Mahjong room awaiting your first completed rotation")}>
+    <div className="chronicle-room" role="img" aria-label={tr(title ? `Living Chronicle: ${title}` : "An empty Mahjong room awaiting your first completed hand")}>
       <span className="chronicle-window" /><span className="chronicle-table">中</span>
       {stage >= 1 && <span className="chronicle-chair" aria-hidden="true" />}
       {stage >= 2 && <span className="chronicle-tea" aria-hidden="true">茶</span>}

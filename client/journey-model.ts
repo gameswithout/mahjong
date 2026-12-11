@@ -42,11 +42,11 @@ export const CHRONICLE_STAGES = [
 
 export function prestigeProgress(journey: PlayerJourney) {
   const steps = [...journey.prestige].sort((a, b) => a.games - b.games);
-  const earned = steps.filter((step) => step.games <= journey.completed_rotations);
+  const earned = steps.filter((step) => step.games <= (journey.completed_hands ?? 0));
   const current = earned.at(-1);
-  const next = steps.find((step) => step.games > journey.completed_rotations);
+  const next = steps.find((step) => step.games > (journey.completed_hands ?? 0));
   const previous = current?.games ?? 0;
-  const percent = next ? Math.max(0, Math.min(100, (journey.completed_rotations - previous) / (next.games - previous) * 100)) : current ? 100 : 0;
+  const percent = next ? Math.max(0, Math.min(100, ((journey.completed_hands ?? 0) - previous) / (next.games - previous) * 100)) : current ? 100 : 0;
   return { steps, earned, current, next, percent };
 }
 
@@ -68,21 +68,28 @@ export function anniversaryDate(firstCompletedAt: string, year: number): string 
 export function legacyAchievements(journey: PlayerJourney): JourneyAchievement[] {
   const { steps } = prestigeProgress(journey);
   const prestige: JourneyAchievement[] = steps.map((step) => ({
-    id: `prestige-${step.games}`, collection: "legacy", category: "Games Played",
-    name: step.title, description: `Complete ${step.games.toLocaleString("en-US")} full dealer ${step.games === 1 ? "rotation" : "rotations"}.`,
-    status: "approved", current: journey.completed_rotations, target: step.games,
-    unlocked: journey.completed_rotations >= step.games,
+    id: `prestige-${step.games}`, collection: "legacy", category: "Completed Hands",
+    name: step.title, description: `Complete ${step.games.toLocaleString("en-US")} ${step.games === 1 ? "hand" : "hands"}.`,
+    status: "approved", current: (journey.completed_hands ?? 0), target: step.games,
+    unlocked: (journey.completed_hands ?? 0) >= step.games,
     // Only the very first milestone has a supported event timestamp today.
-    unlockedAt: step.games === 1 && journey.completed_rotations >= 1 ? journey.first_completed_at : undefined,
+    unlockedAt: step.games === 1 && (journey.completed_hands ?? 0) >= 1 ? journey.first_completed_at : undefined,
     reward: "Prestige title and Chronicle progress",
   }));
   const anniversaries: JourneyAchievement[] = journey.anniversaries.map((badge) => ({
     id: `anniversary-${badge.year}`, collection: "legacy", category: "Anniversaries",
-    name: `Year ${badge.year}`, description: `${badge.year} calendar ${badge.year === 1 ? "year" : "years"} since your first completed rotation.`,
+    name: `Year ${badge.year}`, description: `${badge.year} calendar ${badge.year === 1 ? "year" : "years"} since your first completed hand.`,
     status: "approved", unlocked: true, unlockedAt: badge.earned_at,
     reward: badge.material ? `Anniversary badge · ${badge.material} cosmetic eligibility` : "Numbered anniversary badge",
   }));
-  return [...prestige, ...anniversaries, {
+  const rotations: JourneyAchievement[] = (journey.rotation_prestige ?? []).map((step) => ({
+    id: `rotation-${step.games}`, collection: "legacy", category: "Full Rotations",
+    name: step.title, description: `Complete ${step.games.toLocaleString("en-US")} full dealer ${step.games === 1 ? "rotation" : "rotations"}.`,
+    status: "approved", current: journey.completed_rotations, target: step.games,
+    unlocked: journey.completed_rotations >= step.games,
+    unlockedAt: step.games === 1 ? journey.first_rotation_at : undefined,
+  }));
+  return [...prestige, ...rotations, ...anniversaries, {
     id: "friend-of-mahjong", collection: "legacy", category: "Community", name: "Friend of Mahjong",
     description: "Invite three unique new players who verify full accounts through email sign-in. No gameplay requirement.",
     status: "approved", unlocked: false, target: 3, reward: "Exclusive permanent Friend Tile",
@@ -126,7 +133,8 @@ export function recentMilestones(journey: PlayerJourney): JourneyMilestone[] {
     id: `anniversary-${entry.year}`, name: `Year ${entry.year} anniversary`, date: entry.earned_at,
     detail: entry.material ? `${entry.material} cosmetic eligibility` : "Anniversary badge",
   }));
-  if (journey.completed_rotations > 0 && journey.first_completed_at) events.push({ id: "first-rotation", name: "Your first completed rotation", date: journey.first_completed_at, detail: "The beginning of your Mahjong Journey" });
+  if ((journey.completed_hands ?? 0) > 0 && journey.first_completed_at) events.push({ id: "first-hand", name: "Your first completed hand", date: journey.first_completed_at, detail: "The beginning of your Mahjong Journey" });
+  if (journey.completed_rotations > 0 && journey.first_rotation_at) events.push({ id: "first-rotation", name: "Your first completed full rotation", date: journey.first_rotation_at, detail: "A full journey around the table" });
   return events.filter((event) => Number.isFinite(Date.parse(event.date))).sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
 }
 

@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/gameswithout/mahjong/mahjong-match-service/pkg/progression"
 	"github.com/gameswithout/mahjong/rulesengine"
 )
 
@@ -45,7 +46,7 @@ func TestPlayerJourneyCountsOnlyNaturalCompletedRotations(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if got.CompletedRotations != 2 || got.FirstCompletedAt != first.Format(time.RFC3339) {
+		if got.CompletedHands != 0 || got.CompletedRotations != 2 || got.FirstCompletedAt != "" || got.FirstRotationAt != first.Format(time.RFC3339) {
 			t.Fatalf("journey = %+v", got)
 		}
 	}
@@ -55,5 +56,42 @@ func TestPlayerJourneyCountsOnlyNaturalCompletedRotations(t *testing.T) {
 	}
 	if empty.CompletedRotations != 0 || empty.FirstCompletedAt != "" || len(empty.Anniversaries) != 0 {
 		t.Fatalf("empty = %+v", empty)
+	}
+}
+
+// A hand is counted once regardless of polls or XP amount. Practice, public,
+// and rotation hands count; unfinished matches and non-hand awards do not.
+func TestJourneyCountsCompletedHandsWithoutRequiringRotation(t *testing.T) {
+	store := progressionStore(t)
+	ctx := context.Background()
+	user := "journey-hands-" + randomSuffix(t)
+	for i, source := range []string{progression.SourcePractice, progression.SourcePublicHand, progression.SourceRotationHand} {
+		record, _, err := store.EnsureMatch(ctx, MatchKey{Namespace: "journey-test", SessionID: user, MatchID: source}, []string{user, user + "b1", user + "b2", user + "b3"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		award := testXPAward("hand:"+record.RuntimeID+":"+user, source, i*10)
+		for range 3 {
+			if _, _, _, err := store.AwardXP(ctx, user, record.RuntimeID, award); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	if _, _, _, err := store.AwardXP(ctx, user, "", testXPAward("onboarding:"+user, progression.SourceOnboarding, 10)); err != nil {
+		t.Fatal(err)
+	}
+	got, err := store.PlayerJourney(ctx, user)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.CompletedHands != 3 || got.CompletedRotations != 0 || got.FirstCompletedAt == "" || got.FirstRotationAt != "" {
+		t.Fatalf("journey = %+v", got)
+	}
+	stats, err := progression.NewCoordinator(store).PlayerStatistics(ctx, user)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if stats[progression.StatPublicHandsCompleted] != 3 || stats["completed-full-rotations"] != 0 {
+		t.Fatalf("statistics = %+v", stats)
 	}
 }

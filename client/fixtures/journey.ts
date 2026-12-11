@@ -7,7 +7,9 @@ import { founderCosmetics } from "../journey-model";
 export function journeyFixture(games = 325) {
   const completed = Math.max(0, Math.floor(Number.isFinite(games) ? games : 0));
   const journey: PlayerJourney = {
-    completed_rotations: completed,
+    completed_hands: completed,
+    completed_rotations: Math.floor(completed / 4),
+    rotation_prestige: [{ games: 1, title: "First Full Rotation", chapter: "Full rotations" }],
     first_completed_at: completed ? "2020-02-29T12:00:00Z" : undefined,
     anniversaries: completed ? Array.from({ length: 6 }, (_, i) => ({ year: i + 1, earned_at: `${2021 + i}-02-${i === 3 ? "29" : "28"}`, ...(i === 4 ? { material: "Wood", cosmetic_code: "anniversary-5" } : {}) })) : [],
     prestige: [

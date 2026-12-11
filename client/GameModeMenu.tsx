@@ -77,7 +77,7 @@ export function GameModeMenu({ partyPanel, friendsPanel, onPlayRanked, rankedBus
         </section>
       </div>
       <details className="developer-tools"><summary>Developer Tools · progression simulation</summary>
-        <p>Each result completes one full rotation. Local preview only; no account progress, Jade, or rewards are saved. Draft tuning: 100 XP per rotation, Ranked ±25 Elo. Each rotation has a 60% sample Highlight chance; this is for UI testing, not real rarity.</p>
+        <p>Each result simulates one full rotation with four sample completed hands. Local preview only; no account progress, Jade, or rewards are saved. Draft tuning: 100 XP per rotation, Ranked ±25 Elo. Each rotation has a 60% sample Highlight chance; this is for UI testing, not real rarity.</p>
         {(["Unranked", "Ranked"] as const).map((mode) => <fieldset key={mode}><legend>{mode === "Unranked" ? "Casual" : mode}</legend><button className="secondary-action" onClick={() => simulateRotation(mode, true)}>Simulate {mode === "Unranked" ? "Casual" : mode} Win</button>{" "}<button className="secondary-action" onClick={() => simulateRotation(mode, false)}>Simulate {mode === "Unranked" ? "Casual" : mode} Loss</button></fieldset>)}
         {simulation && <p role="status">Simulation: {simulation.rotations} rotations · {simulation.xp} XP · {simulation.elo} Elo · {simulation.highlights.length} sample Highlights <button className="text-action" onClick={resetSimulation}>Exit and reset simulation</button></p>}
       </details>

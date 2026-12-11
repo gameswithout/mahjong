@@ -490,7 +490,10 @@ func projectProgression(player progression.Player) *pb.PlayerProgression {
 	}
 	if player.Journey != nil {
 		journey := player.Journey
-		projected.Journey = &pb.PlayerJourney{CompletedRotations: journey.CompletedRotations, FirstCompletedAt: journey.FirstCompletedAt}
+		projected.Journey = &pb.PlayerJourney{CompletedRotations: journey.CompletedRotations, CompletedHands: journey.CompletedHands, FirstCompletedAt: journey.FirstCompletedAt, FirstRotationAt: journey.FirstRotationAt}
+		for _, step := range journey.RotationPrestige {
+			projected.Journey.RotationPrestige = append(projected.Journey.RotationPrestige, &pb.JourneyPrestigeStep{Games: step.Games, Title: step.Title, Chapter: step.Chapter})
+		}
 		for _, step := range journey.Prestige {
 			projected.Journey.Prestige = append(projected.Journey.Prestige, &pb.JourneyPrestigeStep{Games: step.Games, Title: step.Title, Chapter: step.Chapter})
 		}
@@ -540,7 +543,7 @@ func (s *MatchService) GetPlayerStatistics(
 		return nil, rpcError(err)
 	}
 	statistics := make([]*pb.PlayerStatistic, 0, len(values))
-	for _, code := range progression.DashboardStatCodes() {
+	for _, code := range append(progression.DashboardStatCodes(), "completed-full-rotations") {
 		// Emitted in a stable order, and only for codes the dashboard knows.
 		// A code the player has never moved is absent from AGS; it is left out
 		// here too, and the client reads a missing counter as zero.

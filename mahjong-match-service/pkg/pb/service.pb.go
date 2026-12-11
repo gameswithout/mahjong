@@ -3121,6 +3121,9 @@ type PlayerJourney struct {
 	FirstCompletedAt   string                 `protobuf:"bytes,2,opt,name=first_completed_at,json=firstCompletedAt,proto3" json:"first_completed_at,omitempty"`
 	Anniversaries      []*JourneyAnniversary  `protobuf:"bytes,3,rep,name=anniversaries,proto3" json:"anniversaries,omitempty"`
 	Prestige           []*JourneyPrestigeStep `protobuf:"bytes,4,rep,name=prestige,proto3" json:"prestige,omitempty"`
+	CompletedHands     int64                  `protobuf:"varint,5,opt,name=completed_hands,json=completedHands,proto3" json:"completed_hands,omitempty"`
+	RotationPrestige   []*JourneyPrestigeStep `protobuf:"bytes,6,rep,name=rotation_prestige,json=rotationPrestige,proto3" json:"rotation_prestige,omitempty"`
+	FirstRotationAt    string                 `protobuf:"bytes,7,opt,name=first_rotation_at,json=firstRotationAt,proto3" json:"first_rotation_at,omitempty"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
@@ -3181,6 +3184,27 @@ func (x *PlayerJourney) GetPrestige() []*JourneyPrestigeStep {
 		return x.Prestige
 	}
 	return nil
+}
+
+func (x *PlayerJourney) GetCompletedHands() int64 {
+	if x != nil {
+		return x.CompletedHands
+	}
+	return 0
+}
+
+func (x *PlayerJourney) GetRotationPrestige() []*JourneyPrestigeStep {
+	if x != nil {
+		return x.RotationPrestige
+	}
+	return nil
+}
+
+func (x *PlayerJourney) GetFirstRotationAt() string {
+	if x != nil {
+		return x.FirstRotationAt
+	}
+	return ""
 }
 
 type PlayerProgression struct {
@@ -5700,12 +5724,15 @@ const file_service_proto_rawDesc = "" +
 	"\x13JourneyPrestigeStep\x12\x14\n" +
 	"\x05games\x18\x01 \x01(\x03R\x05games\x12\x14\n" +
 	"\x05title\x18\x02 \x01(\tR\x05title\x12\x18\n" +
-	"\achapter\x18\x03 \x01(\tR\achapter\"\xeb\x01\n" +
+	"\achapter\x18\x03 \x01(\tR\achapter\"\x8b\x03\n" +
 	"\rPlayerJourney\x12/\n" +
 	"\x13completed_rotations\x18\x01 \x01(\x03R\x12completedRotations\x12,\n" +
 	"\x12first_completed_at\x18\x02 \x01(\tR\x10firstCompletedAt\x12A\n" +
 	"\ranniversaries\x18\x03 \x03(\v2\x1b.service.JourneyAnniversaryR\ranniversaries\x128\n" +
-	"\bprestige\x18\x04 \x03(\v2\x1c.service.JourneyPrestigeStepR\bprestige\"\xf4\x02\n" +
+	"\bprestige\x18\x04 \x03(\v2\x1c.service.JourneyPrestigeStepR\bprestige\x12'\n" +
+	"\x0fcompleted_hands\x18\x05 \x01(\x03R\x0ecompletedHands\x12I\n" +
+	"\x11rotation_prestige\x18\x06 \x03(\v2\x1c.service.JourneyPrestigeStepR\x10rotationPrestige\x12*\n" +
+	"\x11first_rotation_at\x18\a \x01(\tR\x0ffirstRotationAt\"\xf4\x02\n" +
 	"\x11PlayerProgression\x12\x14\n" +
 	"\x05level\x18\x01 \x01(\x05R\x05level\x12\x1f\n" +
 	"\vlifetime_xp\x18\x02 \x01(\x03R\n" +
@@ -6126,69 +6153,70 @@ var file_service_proto_depIdxs = []int32{
 	0,  // 45: service.OnboardingState.outcome:type_name -> service.OnboardingOutcome
 	44, // 46: service.PlayerJourney.anniversaries:type_name -> service.JourneyAnniversary
 	45, // 47: service.PlayerJourney.prestige:type_name -> service.JourneyPrestigeStep
-	41, // 48: service.PlayerProgression.earned:type_name -> service.LevelReward
-	41, // 49: service.PlayerProgression.next:type_name -> service.LevelReward
-	43, // 50: service.PlayerProgression.onboarding:type_name -> service.OnboardingState
-	46, // 51: service.PlayerProgression.journey:type_name -> service.PlayerJourney
-	67, // 52: service.SelfTurnOptions.win_preview:type_name -> service.ScoreResult
-	48, // 53: service.SelfTurnOptions.concealed_kongs:type_name -> service.TileIDSet
-	53, // 54: service.PlayerView.exposed:type_name -> service.Tile
-	56, // 55: service.PlayerView.melds:type_name -> service.MeldView
-	15, // 56: service.PlayerView.profile:type_name -> service.CosmeticProfile
-	53, // 57: service.Meld.tiles:type_name -> service.Tile
-	53, // 58: service.MeldView.tiles:type_name -> service.Tile
-	53, // 59: service.WaitTileView.tile:type_name -> service.Tile
-	53, // 60: service.Discard.tile:type_name -> service.Tile
-	59, // 61: service.ClaimView.discard:type_name -> service.Discard
-	61, // 62: service.ClaimView.own_response:type_name -> service.ClaimResponse
-	63, // 63: service.ClaimView.options:type_name -> service.ClaimOptionsView
-	62, // 64: service.ClaimOptionsView.chow_sets:type_name -> service.ChowSet
-	67, // 65: service.ClaimOptionsView.win_preview:type_name -> service.ScoreResult
-	53, // 66: service.HandShape.pair:type_name -> service.Tile
-	55, // 67: service.HandShape.melds:type_name -> service.Meld
-	65, // 68: service.ScoreResult.patterns:type_name -> service.PatternScore
-	66, // 69: service.ScoreResult.shape:type_name -> service.HandShape
-	64, // 70: service.HandWinner.context:type_name -> service.ScoreContext
-	67, // 71: service.HandWinner.score:type_name -> service.ScoreResult
-	57, // 72: service.DrawSeatAnalysis.waits:type_name -> service.WaitTileView
-	68, // 73: service.HandResult.winners:type_name -> service.HandWinner
-	69, // 74: service.HandResult.draw_analysis:type_name -> service.DrawSeatAnalysis
-	73, // 75: service.Transfer.calculation:type_name -> service.PaymentCalculation
-	72, // 76: service.PaymentCalculation.components:type_name -> service.PaymentComponent
-	71, // 77: service.Settlement.transfers:type_name -> service.Transfer
-	77, // 78: service.Settlement.net:type_name -> service.Settlement.NetEntry
-	74, // 79: service.Settlement.method:type_name -> service.SettlementMethod
-	18, // 80: service.Service.GetJadeAccount:input_type -> service.GetJadeAccountRequest
-	20, // 81: service.Service.ReserveJade:input_type -> service.ReserveJadeRequest
-	22, // 82: service.Service.ReleaseJade:input_type -> service.ReleaseJadeRequest
-	28, // 83: service.Service.ClaimJadeWelfare:input_type -> service.ClaimJadeWelfareRequest
-	24, // 84: service.Service.GetProgression:input_type -> service.GetProgressionRequest
-	26, // 85: service.Service.AwardOnboardingXP:input_type -> service.AwardOnboardingXPRequest
-	2,  // 86: service.Service.GetPlayerStatistics:input_type -> service.GetPlayerStatisticsRequest
-	5,  // 87: service.Service.GetMatchHistory:input_type -> service.GetMatchHistoryRequest
-	8,  // 88: service.Service.GetPlayerAchievements:input_type -> service.GetPlayerAchievementsRequest
-	11, // 89: service.Service.ListBotPersonas:input_type -> service.ListBotPersonasRequest
-	16, // 90: service.Service.JoinMatch:input_type -> service.JoinMatchRequest
-	30, // 91: service.Service.GetMatchState:input_type -> service.GetMatchStateRequest
-	32, // 92: service.Service.SubmitMatchCommand:input_type -> service.SubmitMatchCommandRequest
-	19, // 93: service.Service.GetJadeAccount:output_type -> service.GetJadeAccountResponse
-	21, // 94: service.Service.ReserveJade:output_type -> service.ReserveJadeResponse
-	23, // 95: service.Service.ReleaseJade:output_type -> service.ReleaseJadeResponse
-	29, // 96: service.Service.ClaimJadeWelfare:output_type -> service.ClaimJadeWelfareResponse
-	25, // 97: service.Service.GetProgression:output_type -> service.GetProgressionResponse
-	27, // 98: service.Service.AwardOnboardingXP:output_type -> service.AwardOnboardingXPResponse
-	4,  // 99: service.Service.GetPlayerStatistics:output_type -> service.GetPlayerStatisticsResponse
-	7,  // 100: service.Service.GetMatchHistory:output_type -> service.GetMatchHistoryResponse
-	10, // 101: service.Service.GetPlayerAchievements:output_type -> service.GetPlayerAchievementsResponse
-	14, // 102: service.Service.ListBotPersonas:output_type -> service.ListBotPersonasResponse
-	17, // 103: service.Service.JoinMatch:output_type -> service.JoinMatchResponse
-	31, // 104: service.Service.GetMatchState:output_type -> service.GetMatchStateResponse
-	34, // 105: service.Service.SubmitMatchCommand:output_type -> service.SubmitMatchCommandResponse
-	93, // [93:106] is the sub-list for method output_type
-	80, // [80:93] is the sub-list for method input_type
-	80, // [80:80] is the sub-list for extension type_name
-	80, // [80:80] is the sub-list for extension extendee
-	0,  // [0:80] is the sub-list for field type_name
+	45, // 48: service.PlayerJourney.rotation_prestige:type_name -> service.JourneyPrestigeStep
+	41, // 49: service.PlayerProgression.earned:type_name -> service.LevelReward
+	41, // 50: service.PlayerProgression.next:type_name -> service.LevelReward
+	43, // 51: service.PlayerProgression.onboarding:type_name -> service.OnboardingState
+	46, // 52: service.PlayerProgression.journey:type_name -> service.PlayerJourney
+	67, // 53: service.SelfTurnOptions.win_preview:type_name -> service.ScoreResult
+	48, // 54: service.SelfTurnOptions.concealed_kongs:type_name -> service.TileIDSet
+	53, // 55: service.PlayerView.exposed:type_name -> service.Tile
+	56, // 56: service.PlayerView.melds:type_name -> service.MeldView
+	15, // 57: service.PlayerView.profile:type_name -> service.CosmeticProfile
+	53, // 58: service.Meld.tiles:type_name -> service.Tile
+	53, // 59: service.MeldView.tiles:type_name -> service.Tile
+	53, // 60: service.WaitTileView.tile:type_name -> service.Tile
+	53, // 61: service.Discard.tile:type_name -> service.Tile
+	59, // 62: service.ClaimView.discard:type_name -> service.Discard
+	61, // 63: service.ClaimView.own_response:type_name -> service.ClaimResponse
+	63, // 64: service.ClaimView.options:type_name -> service.ClaimOptionsView
+	62, // 65: service.ClaimOptionsView.chow_sets:type_name -> service.ChowSet
+	67, // 66: service.ClaimOptionsView.win_preview:type_name -> service.ScoreResult
+	53, // 67: service.HandShape.pair:type_name -> service.Tile
+	55, // 68: service.HandShape.melds:type_name -> service.Meld
+	65, // 69: service.ScoreResult.patterns:type_name -> service.PatternScore
+	66, // 70: service.ScoreResult.shape:type_name -> service.HandShape
+	64, // 71: service.HandWinner.context:type_name -> service.ScoreContext
+	67, // 72: service.HandWinner.score:type_name -> service.ScoreResult
+	57, // 73: service.DrawSeatAnalysis.waits:type_name -> service.WaitTileView
+	68, // 74: service.HandResult.winners:type_name -> service.HandWinner
+	69, // 75: service.HandResult.draw_analysis:type_name -> service.DrawSeatAnalysis
+	73, // 76: service.Transfer.calculation:type_name -> service.PaymentCalculation
+	72, // 77: service.PaymentCalculation.components:type_name -> service.PaymentComponent
+	71, // 78: service.Settlement.transfers:type_name -> service.Transfer
+	77, // 79: service.Settlement.net:type_name -> service.Settlement.NetEntry
+	74, // 80: service.Settlement.method:type_name -> service.SettlementMethod
+	18, // 81: service.Service.GetJadeAccount:input_type -> service.GetJadeAccountRequest
+	20, // 82: service.Service.ReserveJade:input_type -> service.ReserveJadeRequest
+	22, // 83: service.Service.ReleaseJade:input_type -> service.ReleaseJadeRequest
+	28, // 84: service.Service.ClaimJadeWelfare:input_type -> service.ClaimJadeWelfareRequest
+	24, // 85: service.Service.GetProgression:input_type -> service.GetProgressionRequest
+	26, // 86: service.Service.AwardOnboardingXP:input_type -> service.AwardOnboardingXPRequest
+	2,  // 87: service.Service.GetPlayerStatistics:input_type -> service.GetPlayerStatisticsRequest
+	5,  // 88: service.Service.GetMatchHistory:input_type -> service.GetMatchHistoryRequest
+	8,  // 89: service.Service.GetPlayerAchievements:input_type -> service.GetPlayerAchievementsRequest
+	11, // 90: service.Service.ListBotPersonas:input_type -> service.ListBotPersonasRequest
+	16, // 91: service.Service.JoinMatch:input_type -> service.JoinMatchRequest
+	30, // 92: service.Service.GetMatchState:input_type -> service.GetMatchStateRequest
+	32, // 93: service.Service.SubmitMatchCommand:input_type -> service.SubmitMatchCommandRequest
+	19, // 94: service.Service.GetJadeAccount:output_type -> service.GetJadeAccountResponse
+	21, // 95: service.Service.ReserveJade:output_type -> service.ReserveJadeResponse
+	23, // 96: service.Service.ReleaseJade:output_type -> service.ReleaseJadeResponse
+	29, // 97: service.Service.ClaimJadeWelfare:output_type -> service.ClaimJadeWelfareResponse
+	25, // 98: service.Service.GetProgression:output_type -> service.GetProgressionResponse
+	27, // 99: service.Service.AwardOnboardingXP:output_type -> service.AwardOnboardingXPResponse
+	4,  // 100: service.Service.GetPlayerStatistics:output_type -> service.GetPlayerStatisticsResponse
+	7,  // 101: service.Service.GetMatchHistory:output_type -> service.GetMatchHistoryResponse
+	10, // 102: service.Service.GetPlayerAchievements:output_type -> service.GetPlayerAchievementsResponse
+	14, // 103: service.Service.ListBotPersonas:output_type -> service.ListBotPersonasResponse
+	17, // 104: service.Service.JoinMatch:output_type -> service.JoinMatchResponse
+	31, // 105: service.Service.GetMatchState:output_type -> service.GetMatchStateResponse
+	34, // 106: service.Service.SubmitMatchCommand:output_type -> service.SubmitMatchCommandResponse
+	94, // [94:107] is the sub-list for method output_type
+	81, // [81:94] is the sub-list for method input_type
+	81, // [81:81] is the sub-list for extension type_name
+	81, // [81:81] is the sub-list for extension extendee
+	0,  // [0:81] is the sub-list for field type_name
 }
 
 func init() { file_service_proto_init() }

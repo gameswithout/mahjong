@@ -16,7 +16,7 @@ it("simulates both modes, unlocks and equips tiles, and restores account present
   const click = (label: string) => { const button = [...node.querySelectorAll("button")].find((button) => button.textContent === label || button.getAttribute("aria-label") === label)!; expect(button).toBeTruthy(); act(() => button.click()); };
   click("Simulate Casual Loss");
   expect(node.textContent).toContain("0 Wins / 1 Games Played · Simulation");
-  expect(node.querySelector(".journey-score-legacy .journey-score-kpi strong")?.textContent).toBe("1");
+  expect(node.querySelector(".journey-score-legacy .journey-score-kpi strong")?.textContent).toBe("4");
   expect(node.querySelector(".journey-score-skill .journey-score-kpi strong")?.textContent).toBe("1,200");
   click("Equip Newcomer in slot 1");
   expect(node.querySelector(".player-profile-badge .achievement-tile-face")?.textContent).toBe("Newcomer");

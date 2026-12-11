@@ -657,5 +657,13 @@ func (c *Coordinator) PlayerStatistics(
 		values[StatPublicHandsCompleted] = ledgerValues[StatPublicHandsCompleted]
 		values[StatPublicHandsWon] = ledgerValues[StatPublicHandsWon]
 	}
+	if repository, ok := c.repository.(JourneyRepository); ok {
+		journey, err := repository.PlayerJourney(ctx, userID)
+		if err != nil {
+			return nil, err
+		}
+		values["completed-full-rotations"] = float64(journey.CompletedRotations)
+	}
+
 	return values, nil
 }

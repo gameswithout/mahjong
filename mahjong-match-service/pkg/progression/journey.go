@@ -6,11 +6,14 @@ import (
 	"time"
 )
 
-// Journey is independent of XP, Elo, and hand counts. Its source is committed
-// full-rotation records, including bot-supported and private rotations.
+// Journey tracks completed hands as the primary metric and full rotations
+// separately. Neither counter depends on wins, XP amount, or bot participation.
 type Journey struct {
 	Prestige           []PrestigeStep
 	CompletedRotations int64
+	CompletedHands     int64
+	RotationPrestige   []PrestigeStep
+	FirstRotationAt    string
 	FirstCompletedAt   string
 	Anniversaries      []Anniversary
 }
@@ -78,6 +81,30 @@ func JourneyFromRotations(count int64, first, now time.Time) Journey {
 		journey.Anniversaries = append(journey.Anniversaries, Anniversary{
 			Year: year, EarnedAt: date.Format("2006-01-02"), Material: material, CosmeticCode: code,
 		})
+	}
+	return journey
+}
+
+// JourneyFromCompletions keeps the existing rotation count while making hands
+// the source of Prestige and the anniversary clock.
+func JourneyFromCompletions(hands, rotations int64, firstHand, firstRotation, now time.Time) Journey {
+	journey := JourneyFromRotations(hands, firstHand, now)
+	journey.CompletedHands = max(0, hands)
+	// Database and application clocks can differ slightly. A recorded
+	// completion remains counted even when its timestamp is ahead of now.
+	if hands > 0 && !firstHand.IsZero() {
+		journey.FirstCompletedAt = firstHand.UTC().Format(time.RFC3339)
+	}
+	journey.CompletedRotations = rotations
+	if !firstRotation.IsZero() {
+		journey.FirstRotationAt = firstRotation.UTC().Format(time.RFC3339)
+	}
+	for _, step := range PrestigeCatalog() {
+		title := fmt.Sprintf("%d Full Rotations", step.Games)
+		if step.Games == 1 {
+			title = "First Full Rotation"
+		}
+		journey.RotationPrestige = append(journey.RotationPrestige, PrestigeStep{Games: step.Games, Title: title, Chapter: "Full rotations"})
 	}
 	return journey
 }

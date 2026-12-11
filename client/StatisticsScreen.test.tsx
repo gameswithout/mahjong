@@ -32,6 +32,15 @@ describe("StatisticsScreen", () => {
       ),
     );
 
+  it("shows independent completed-hand and full-rotation totals", () => {
+    render({ [STAT_HANDS]: 17, [STAT_WINS]: 3, "completed-full-rotations": 2 });
+    const totals = container.querySelector('[aria-label="Completed play"]')!;
+    expect(totals.textContent).toContain("Completed hands17");
+    expect(totals.textContent).toContain("Completed full rotations2");
+    render({ [STAT_HANDS]: 17 });
+    expect(container.querySelector('[aria-label="Completed play"]')?.textContent).toContain("Completed full rotations—");
+  });
+
   it("shows completed sessions newest-first with result summaries", () => {
     render({ [STAT_HANDS]: 2, [STAT_WINS]: 1 }, undefined, [{
       matchId: "match-1",

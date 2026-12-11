@@ -117,6 +117,7 @@ export interface SeatSplit {
 
 export interface PlayerStatSummary {
   handsPlayed: number;
+  completedFullRotations?: number;
   wins: number;
   winRate: StatRate;
   zimoShare: StatRate;
@@ -211,6 +212,7 @@ export function summarisePlayerStats(values: Record<string, number>): PlayerStat
 
   return {
     handsPlayed,
+    completedFullRotations: values["completed-full-rotations"] === undefined ? undefined : read("completed-full-rotations"),
     wins,
     winRate: rate(wins, handsPlayed, "hands played"),
     zimoShare: rate(read(STAT_ZIMO), wins, "wins"),

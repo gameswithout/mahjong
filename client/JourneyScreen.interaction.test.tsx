@@ -71,6 +71,6 @@ it("routes dimension actions to their collections and omits XP-based Legacy leve
   expect(host.querySelector(".journey-score-highlights .journey-score-kpi strong")?.textContent).toBe("—");
   click("Next: First Ranked Victory");
   expect(host.querySelector<HTMLElement>("#journey-collection-panel-skill")!.hidden).toBe(false);
-  click("Next: Familiar Face · 38 rotations to go");
+  click("Next: Familiar Face · 38 hands to go");
   expect(host.querySelector<HTMLElement>("#journey-collection-panel-legacy")!.hidden).toBe(false);
 });

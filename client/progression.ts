@@ -132,6 +132,13 @@ export function normalizeJourney(value: unknown): PlayerJourney | undefined {
   const string = (value: unknown) => typeof value === "string" ? value : undefined;
   return {
     completed_rotations: Math.max(0, Math.floor(numericValue(field(raw, "completed_rotations", "completedRotations")))),
+    completed_hands: field(raw, "completed_hands", "completedHands") === undefined && field(raw, "rotation_prestige", "rotationPrestige") === undefined ? undefined : Math.max(0, Math.floor(numericValue(field(raw, "completed_hands", "completedHands")))),
+    first_rotation_at: string(field(raw, "first_rotation_at", "firstRotationAt")),
+    rotation_prestige: rows(field(raw, "rotation_prestige", "rotationPrestige")).flatMap((row) => {
+      const games = numericValue(row.games);
+      return games > 0 && typeof row.title === "string" && typeof row.chapter === "string"
+        ? [{ games, title: row.title, chapter: row.chapter }] : [];
+    }),
     first_completed_at: string(field(raw, "first_completed_at", "firstCompletedAt")),
     anniversaries: rows(raw.anniversaries).flatMap((row) => {
       const year = numericValue(row.year);

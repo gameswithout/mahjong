@@ -1614,6 +1614,20 @@
             "type": "object",
             "$ref": "#/definitions/serviceJourneyPrestigeStep"
           }
+        },
+        "completedHands": {
+          "type": "string",
+          "format": "int64"
+        },
+        "rotationPrestige": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/serviceJourneyPrestigeStep"
+          }
+        },
+        "firstRotationAt": {
+          "type": "string"
         }
       }
     },

@@ -9,16 +9,16 @@ import (
 	"github.com/gameswithout/mahjong/mahjong-match-service/pkg/progression"
 )
 
-// Read each rotation container once, never its hand rows or XP awards. The
-// natural completion reason excludes time limits even when complete is true.
-// There is no mode, placement, or bot filter: all completed rotations qualify.
+// Completed hands come from idempotent hand awards, including zero-XP bot
+// hands. Rotation placement and onboarding awards never count as hands.
+// A full rotation still requires natural completion, excluding time limits.
 func (p *PostgreSQLStorage) PlayerJourney(ctx context.Context, userID string) (progression.Journey, error) {
 	userID = strings.TrimSpace(userID)
 	if p == nil || p.pool == nil || userID == "" {
 		return progression.Journey{}, progression.ErrNotInitialized
 	}
-	var count int64
-	var first *time.Time
+	var count, hands int64
+	var first, firstHand *time.Time
 	err := p.pool.QueryRow(ctx, `
   SELECT COUNT(*), MIN(r.completed_at)
   FROM rotation_matches r
@@ -28,8 +28,20 @@ func (p *PostgreSQLStorage) PlayerJourney(ctx context.Context, userID string) (p
 	if err != nil {
 		return progression.Journey{}, fmt.Errorf("read player journey: %w", err)
 	}
-	if first == nil {
-		return progression.JourneyFromRotations(0, time.Time{}, p.progressionNow()), nil
+	err = p.pool.QueryRow(ctx, `
+ SELECT COUNT(DISTINCT runtime_id), MIN(created_at)
+ FROM xp_awards
+ WHERE user_id = $1 AND runtime_id IS NOT NULL AND source IN ($2, $3, $4)
+ `, userID, progression.SourcePublicHand, progression.SourcePractice, progression.SourceRotationHand).Scan(&hands, &firstHand)
+	if err != nil {
+		return progression.Journey{}, fmt.Errorf("read completed hands: %w", err)
 	}
-	return progression.JourneyFromRotations(count, *first, p.progressionNow()), nil
+	var handTime, rotationTime time.Time
+	if firstHand != nil {
+		handTime = *firstHand
+	}
+	if first != nil {
+		rotationTime = *first
+	}
+	return progression.JourneyFromCompletions(hands, count, handTime, rotationTime, p.progressionNow()), nil
 }

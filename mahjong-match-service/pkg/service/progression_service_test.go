@@ -301,7 +301,7 @@ func (f *journeyServiceRepository) PlayerJourney(context.Context, string) (progr
 
 func TestGetProgressionIncludesAuthoritativeJourney(t *testing.T) {
 	repository := &journeyServiceRepository{journey: progression.Journey{
-		CompletedRotations: 12, FirstCompletedAt: "2020-07-01T12:00:00Z",
+		CompletedHands: 48, CompletedRotations: 12, FirstCompletedAt: "2020-07-01T12:00:00Z",
 		Prestige:      progression.PrestigeCatalog(),
 		Anniversaries: []progression.Anniversary{{Year: 5, EarnedAt: "2025-07-01", Material: "Wood", CosmeticCode: "anniversary-5"}},
 	}}
@@ -313,7 +313,7 @@ func TestGetProgressionIncludesAuthoritativeJourney(t *testing.T) {
 		t.Fatal(err)
 	}
 	journey := response.GetProgression().GetJourney()
-	if journey.GetCompletedRotations() != 12 || journey.GetFirstCompletedAt() != "2020-07-01T12:00:00Z" || len(journey.GetPrestige()) != 7 {
+	if journey.GetCompletedHands() != 48 || journey.GetCompletedRotations() != 12 || journey.GetFirstCompletedAt() != "2020-07-01T12:00:00Z" || len(journey.GetPrestige()) != 7 {
 		t.Fatalf("journey = %+v", journey)
 	}
 	if len(journey.GetAnniversaries()) != 1 || journey.GetAnniversaries()[0].GetCosmeticCode() != "anniversary-5" {

@@ -56,6 +56,10 @@ export function StatisticsScreen({
         <button type="button" className="statistics-close" onClick={onClose}>{t("common.close")}</button>
       </header>
 
+      <dl className="journey-records" aria-label="Completed play">
+        <div><dt>{translateSource("Completed hands")}</dt><dd>{formatNumber(summary.handsPlayed)}</dd></div>
+        <div><dt>{translateSource("Completed full rotations")}</dt><dd>{summary.completedFullRotations === undefined ? "—" : formatNumber(summary.completedFullRotations)}</dd></div>
+      </dl>
       {history.length === 0 ? (
         <div className="statistics-empty">
           <p>{t("statistics.empty")}</p>

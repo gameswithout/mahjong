@@ -20,9 +20,11 @@ describe("focused Journey sections", () => {
       expect(card.querySelector(".journey-score-explanation")).not.toBeNull();
     }
     expect(node.querySelector(".player-profile-badge")).toBeNull();
-    expect(node.textContent).toContain("12 completed rotations");
+    expect(node.textContent).toContain("12 completed hands");
+    expect(node.textContent).toContain("3 completed full rotations");
+    expect(node.textContent).toContain("First Full Rotation");
     expect(node.textContent).toContain("Table Regular");
-    expect(node.textContent).toContain("38 rotations to go");
+    expect(node.textContent).toContain("38 hands to go");
     expect(node.querySelector(".journey-score-skill .journey-score-kpi strong")?.textContent).toBe("—");
     expect(node.querySelector("#journey-chronicle-title")).toBeNull();
     expect(node.querySelector("#journey-cosmetics-title")).toBeNull();

@@ -26,7 +26,7 @@ describe("LobbyHeader", () => {
     expect(markup).not.toContain("Rules");
   });
 
-  it("shows rotation Prestige as the route to My Mahjong Journey", () => {
+  it("shows hand Prestige as the route to My Mahjong Journey", () => {
     const markup = renderToStaticMarkup(
       <LobbyHeader
         guest={false}
@@ -36,7 +36,7 @@ describe("LobbyHeader", () => {
         progressionStatus="ready"
         progression={{
           level: 3,
-          journey: { completed_rotations: 12, anniversaries: [], prestige: [{ games: 10, title: "Table Regular", chapter: "Familiar Table" }, { games: 50, title: "Familiar Face", chapter: "A Place of Your Own" }] },
+          journey: { completed_hands: 12, completed_rotations: 2, anniversaries: [], prestige: [{ games: 10, title: "Table Regular", chapter: "Familiar Table" }, { games: 50, title: "Familiar Face", chapter: "A Place of Your Own" }] },
           lifetime_xp: 1_400,
           xp_into_level: 300,
           xp_for_next_level: 700,
@@ -45,7 +45,7 @@ describe("LobbyHeader", () => {
     );
 
     expect(markup).toContain("Table Regular");
-    expect(markup).toContain("12 completed games");
+    expect(markup).toContain("12 completed hands");
     expect(markup).not.toContain("XP");
     expect(markup).toContain('role="progressbar"');
     expect(markup).toContain('aria-label="Open My Mahjong Journey"');

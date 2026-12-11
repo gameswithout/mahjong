@@ -203,11 +203,11 @@ describe("App social feature access", () => {
     await vi.waitFor(() => expect(container.textContent).not.toContain("Party invitation from"));
   });
 
-  it("shows verified rotation progress in the default Journey tab", async () => {
+  it("shows verified hand and rotation progress in the default Journey tab", async () => {
     dependencies.createProgressionClient.mockReturnValue({
       get: vi.fn().mockResolvedValue({
         progression: {
-          journey: { completed_rotations: 12, anniversaries: [], prestige: [
+          journey: { completed_hands: 12, completed_rotations: 2, anniversaries: [], prestige: [
             { games: 10, title: "Table Regular", chapter: "Familiar Table" },
             { games: 50, title: "Familiar Face", chapter: "A Place of Your Own" },
           ] },
@@ -216,11 +216,11 @@ describe("App social feature access", () => {
       }),
     });
     await enterLobby(false);
-    await vi.waitFor(() => expect(container.textContent).toContain("12 completed rotations"));
+    await vi.waitFor(() => expect(container.textContent).toContain("12 completed hands"));
     expect(container.querySelector('#menu-tab-journey[aria-selected="true"]')?.textContent).toContain("Journey");
     expect(container.querySelector("#journey-title")?.textContent).toBe("My Mahjong Journey");
     expect(container.textContent).toContain("Table Regular");
-    expect(container.textContent).toContain("38 rotations to go");
+    expect(container.textContent).toContain("38 hands to go");
     expect(container.querySelectorAll(".journey-chapters button:disabled")).toHaveLength(1);
     expect(container.querySelector(".journey-header button")).toBeNull();
     expect(container.querySelector("#menu-tab-social")).toBeNull();

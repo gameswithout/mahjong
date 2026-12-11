@@ -4,7 +4,7 @@ import { anniversaryDate, chronicleStage, founderCosmetics, legacyAchievements, 
 
 const journey = journeyFixture(12).journey;
 describe("Journey projections and approval boundaries", () => {
-  it("uses rotations, not XP or hands, and measures progress from the last earned milestone", () => {
+  it("uses hands independently of rotations and XP, and measures progress from the last earned milestone", () => {
     const progress = prestigeProgress(journey);
     expect(progress.current?.title).toBe("Table Regular"); expect(progress.next?.games).toBe(50);
     expect(progress.percent).toBe(5);
@@ -68,4 +68,13 @@ describe("private showcase draft ownership", () => {
     const revoked = inventory.map((item) => ({ ...item, owned: false }));
     expect(publicProfilePreview(rawProfile, journey, revoked, ["shop"]).showcasedCosmetics).toEqual([]);
   });
+});
+
+it("keeps hand Prestige and rotation achievements independent", () => {
+  const source = { ...journey, completed_hands: 10, completed_rotations: 0,
+    rotation_prestige: [{ games: 1, title: "First Full Rotation", chapter: "Full rotations" }] };
+  const achievements = legacyAchievements(source);
+  expect(achievements.find(item => item.id === "prestige-10")?.unlocked).toBe(true);
+  expect(achievements.find(item => item.id === "rotation-1")?.unlocked).toBe(false);
+  expect(prestigeProgress({ ...source, completed_hands: undefined }).earned).toHaveLength(0);
 });

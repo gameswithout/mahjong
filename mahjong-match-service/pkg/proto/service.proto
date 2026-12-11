@@ -619,6 +619,9 @@ message PlayerJourney {
  string first_completed_at = 2;
  repeated JourneyAnniversary anniversaries = 3;
  repeated JourneyPrestigeStep prestige = 4;
+ int64 completed_hands = 5;
+ repeated JourneyPrestigeStep rotation_prestige = 6;
+ string first_rotation_at = 7;
 }
 
 message PlayerProgression {

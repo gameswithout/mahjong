@@ -42,7 +42,7 @@ export function LobbyHeader({
   founderTileUnlocked = false,
 }: LobbyHeaderProps) {
   const journey = progression?.journey;
-  const games = journey?.completed_rotations ?? 0;
+  const games = journey?.completed_hands ?? 0;
   const prestige = journey?.prestige.filter((step) => step.games <= games).at(-1);
   const next = journey?.prestige.find((step) => step.games > games);
 
@@ -126,8 +126,8 @@ export function LobbyHeader({
             <button type="button" className="lobby-progress-trigger" onClick={onOpenProgress}
               disabled={progressionStatus === "loading"} aria-label={tr("Open My Mahjong Journey")}>
               <strong>{progressionStatus === "loading" ? t("common.loading") : tr(prestige?.title ?? "Your first seat awaits")} <span aria-hidden="true">›</span></strong>
-              <span className="lobby-fact-note">{journey ? `${formatNumber(games)} ${tr("completed games")}` : tr("View your Journey")}</span>
-              {journey && next && <span className="lobby-progress-bar" role="progressbar" aria-label={tr("Completed rotations toward next Prestige")} aria-valuemin={0} aria-valuemax={next.games} aria-valuenow={games}>
+              <span className="lobby-fact-note">{journey ? `${formatNumber(games)} ${tr("completed hands")}` : tr("View your Journey")}</span>
+              {journey && next && <span className="lobby-progress-bar" role="progressbar" aria-label={tr("Completed hands toward next Prestige")} aria-valuemin={0} aria-valuemax={next.games} aria-valuenow={games}>
                 <span style={{ width: `${Math.min(100, games / next.games * 100)}%` }} />
               </span>}
             </button>

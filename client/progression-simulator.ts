@@ -45,10 +45,10 @@ export function useProgressionSimulation() {
   return useSyncExternalStore((listener) => { listeners.add(listener); return () => { listeners.delete(listener); }; }, () => snapshot, () => undefined);
 }
 export function simulationJourney(state: Simulation): PlayerJourney {
-  return { completed_rotations: state.rotations, prestige: previewPrestige, anniversaries: [] };
+  return { completed_hands: state.rotations * 4, completed_rotations: state.rotations, rotation_prestige: previewPrestige.map((step) => ({ ...step, title: `${step.games} Full Rotations` })), prestige: previewPrestige, anniversaries: [] };
 }
 export function simulationTiles(state: Simulation) {
-  const names = previewPrestige.filter((step) => state.rotations >= step.games).map((step) => step.title);
+  const names = previewPrestige.filter((step) => state.rotations * 4 >= step.games).map((step) => step.title);
   if (state.rankedWins > 0) names.push("First Ranked Victory");
   names.push(...SIMULATED_HIGHLIGHTS.filter((definition) => state.highlights.some((event) => event.id === definition.id)).map((definition) => definition.name));
   return names.map((label) => ({ id: `preview-achievement:${label}`, label }));

@@ -88,3 +88,28 @@ func TestJourneyPrestigeDefaultsCannotBeMutatedAcrossPlayers(t *testing.T) {
 		t.Fatalf("shared mutable defaults: %+v", other)
 	}
 }
+
+func TestJourneyHandsAndRotationsAreIndependent(t *testing.T) {
+	first := time.Date(2020, 1, 1, 0, 0, 0, 0, time.UTC)
+	rotation := first.Add(24 * time.Hour)
+	got := JourneyFromCompletions(12, 2, first, rotation, rotation)
+	if got.CompletedHands != 12 || got.CompletedRotations != 2 || got.FirstCompletedAt != first.Format(time.RFC3339) || got.FirstRotationAt != rotation.Format(time.RFC3339) {
+		t.Fatalf("journey = %+v", got)
+	}
+	if len(got.RotationPrestige) != 7 || got.RotationPrestige[0].Title != "First Full Rotation" {
+		t.Fatalf("rotation milestones = %+v", got.RotationPrestige)
+	}
+	solo := JourneyFromCompletions(10, 0, first, time.Time{}, rotation)
+	if solo.CompletedHands != 10 || solo.CompletedRotations != 0 || solo.FirstRotationAt != "" {
+		t.Fatalf("solo = %+v", solo)
+	}
+}
+
+func TestJourneyCountSurvivesSmallDatabaseClockSkew(t *testing.T) {
+	now := time.Date(2026, 12, 10, 12, 0, 0, 0, time.UTC)
+	first := now.Add(time.Second)
+	got := JourneyFromCompletions(1, 0, first, time.Time{}, now)
+	if got.CompletedHands != 1 || got.FirstCompletedAt != first.Format(time.RFC3339) {
+		t.Fatalf("journey = %+v", got)
+	}
+}
