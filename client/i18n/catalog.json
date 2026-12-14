@@ -618,7 +618,7 @@
   "store.futureBenefits": { "context": "Undefined future founder benefits disclosure", "en": "Additional founder benefits may be announced later", "zh-CN": "未来可能公布更多创始人权益", "zh-TW": "未來可能公布更多創始人權益", "status": "ai_draft" },
   "store.loading": { "context": "Store loading status", "en": "Checking availability…", "zh-CN": "正在检查可用性…", "zh-TW": "正在檢查可用性…", "status": "ai_draft" },
   "store.owned": { "context": "Purchased founder pack state", "en": "Owned — your Founder tile is unlocked", "zh-CN": "已拥有——创始人牌已解锁", "zh-TW": "已擁有——創始人牌已解鎖", "status": "ai_draft" },
-  "store.buy": { "context": "Founder pack buy action", "en": "Buy with Xsolla", "zh-CN": "使用 Xsolla 购买", "zh-TW": "使用 Xsolla 購買", "status": "ai_draft" },
+  "store.buy": { "context": "Founder pack buy action", "en": "Buy", "zh-CN": "购买", "zh-TW": "購買", "status": "ai_draft" },
   "store.openingCheckout": { "context": "Checkout launching status", "en": "Opening checkout…", "zh-CN": "正在打开结账页面…", "zh-TW": "正在開啟結帳頁面…", "status": "ai_draft" },
   "store.notConfigured": { "context": "Store unavailable before Xsolla setup", "en": "Checkout not configured", "zh-CN": "结账尚未配置", "zh-TW": "結帳尚未設定", "status": "ai_draft" },
   "store.sandbox": { "context": "Xsolla sandbox disclosure", "en": "Sandbox checkout — no real charge", "zh-CN": "沙盒结账——不会产生真实扣款", "zh-TW": "沙盒結帳——不會產生真實扣款", "status": "ai_draft" },

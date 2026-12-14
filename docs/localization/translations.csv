@@ -597,7 +597,7 @@
 "store.futureBenefits","Undefined future founder benefits disclosure","Additional founder benefits may be announced later","未来可能公布更多创始人权益","未來可能公布更多創始人權益","ai_draft"
 "store.loading","Store loading status","Checking availability…","正在检查可用性…","正在檢查可用性…","ai_draft"
 "store.owned","Purchased founder pack state","Owned — your Founder tile is unlocked","已拥有——创始人牌已解锁","已擁有——創始人牌已解鎖","ai_draft"
-"store.buy","Founder pack buy action","Buy with Xsolla","使用 Xsolla 购买","使用 Xsolla 購買","ai_draft"
+"store.buy","Founder pack buy action","Buy","购买","購買","ai_draft"
 "store.openingCheckout","Checkout launching status","Opening checkout…","正在打开结账页面…","正在開啟結帳頁面…","ai_draft"
 "store.notConfigured","Store unavailable before Xsolla setup","Checkout not configured","结账尚未配置","結帳尚未設定","ai_draft"
 "store.sandbox","Xsolla sandbox disclosure","Sandbox checkout — no real charge","沙盒结账——不会产生真实扣款","沙盒結帳——不會產生真實扣款","ai_draft"

@@ -6,6 +6,7 @@ import type { BrowserIam } from "./iam";
 
 const dependencies = vi.hoisted(() => ({
   createFriendsClient: vi.fn(),
+  createStoreClient: vi.fn(),
   createJadeClient: vi.fn(),
   createLobbyConnection: vi.fn(),
   createPartyClient: vi.fn(),
@@ -57,6 +58,12 @@ vi.mock("./progression", async () => {
   };
 });
 
+vi.mock("./store", async () => {
+  const actual = await vi.importActual<typeof import("./store")>("./store");
+  return { ...actual, createStoreClient: dependencies.createStoreClient };
+});
+
+import { StoreError } from "./store";
 import { App } from "./App";
 
 function button(container: HTMLElement, label: string): HTMLButtonElement {
@@ -92,6 +99,9 @@ describe("App social feature access", () => {
     document.body.append(container);
     root = createRoot(container);
 
+    dependencies.createStoreClient.mockReturnValue({
+      status: vi.fn().mockResolvedValue({ sku: "og_founder_pack", owned: false, checkout_available: true, sandbox: false }),
+    });
     dependencies.createJadeClient.mockReturnValue({
       getAccount: vi.fn().mockResolvedValue({
         balance: 5000,
@@ -174,6 +184,19 @@ describe("App social feature access", () => {
     expect(dependencies.createPartyClient).not.toHaveBeenCalled();
     expect(friendsClient.list).not.toHaveBeenCalled();
     expect(partyClient.current).not.toHaveBeenCalled();
+  });
+
+  it("shows Store errors in the signed-in Store without a guest-login message", async () => {
+    dependencies.createStoreClient.mockReturnValue({
+      status: vi.fn().mockRejectedValue(new StoreError("unavailable", "Checkout is not configured.")),
+    });
+    await enterLobby(false);
+    await act(async () => { button(container, "Store").click(); });
+    await vi.waitFor(() => expect(container.querySelector(".store-screen")?.textContent).toContain("Checkout is not configured."));
+    expect(container.querySelector(".store-screen")?.textContent).not.toContain("Guest sign-in failed");
+    const options = dependencies.createStoreClient.mock.calls.at(-1)?.[3];
+    expect(options.getAccessToken()).toBe("player-token");
+    expect(options.refreshAccessToken).toBeTypeOf("function");
   });
 
   it("keeps friends and party available to a full account", async () => {

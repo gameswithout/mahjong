@@ -134,7 +134,7 @@ import {
 } from "./settings";
 import { FeedbackScreen } from "./FeedbackScreen";
 import { StoreScreen, type StoreScreenState } from "./StoreScreen";
-import { createStoreClient } from "./store";
+import { createStoreClient, storeErrorMessage } from "./store";
 import { createFeedbackClient, type PlayerFeedback } from "./feedback";
 import { displayCountryName, formatNumber, t, translateSource } from "./i18n";
 import { useLocale } from "./i18n/useLocale";
@@ -863,10 +863,14 @@ export function App(
         stableIam.getAccessToken(),
         accelByteConfig.matchServiceURL ?? "",
         accelByteConfig.namespace,
+        {
+          getAccessToken: () => stableIam.getAccessToken(),
+          refreshAccessToken: () => stableIam.refreshAccessToken(),
+        },
       );
       setStoreState({ status: "ready", pack: await client.status() });
     } catch (error) {
-      setStoreState({ status: "error", message: errorView(error).message });
+      setStoreState({ status: "error", message: storeErrorMessage(error) });
     }
   }
 
@@ -878,12 +882,16 @@ export function App(
         stableIam.getAccessToken(),
         accelByteConfig.matchServiceURL ?? "",
         accelByteConfig.namespace,
+        {
+          getAccessToken: () => stableIam.getAccessToken(),
+          refreshAccessToken: () => stableIam.refreshAccessToken(),
+        },
       );
       const { checkout_url: checkoutURL } = await client.checkout();
       const checkout = window.open(checkoutURL, "xsolla-checkout", "popup,width=920,height=760");
       if (!checkout) window.location.assign(checkoutURL);
     } catch (error) {
-      setStoreState({ status: "error", message: errorView(error).message });
+      setStoreState({ status: "error", message: storeErrorMessage(error) });
     } finally {
       setStorePurchasing(false);
     }
