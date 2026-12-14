@@ -229,3 +229,26 @@ it("reads the AGS REST userID and named availability fields", async () => {
  const friends = await createFriendsClient("token",{...OPTIONS,fetchImpl}).list();
  expect(Object.fromEntries(friends.map(f=>[f.userId,f.presence]))).toEqual({alice:"online",bob:"away",carol:"offline",dave:"unknown"});
 });
+
+it("publishes only the caller nickname and reads server-shared friend names", async () => {
+  const calls: { url: string; body?: string | null }[] = [];
+  const fetchImpl = vi.fn(async (url: string, init: RequestInit) => {
+    calls.push({ url: String(url), body: init.body as string | undefined });
+    if (String(url).endsWith("/friends/profile")) return new Response(null, { status: 204 });
+    if (String(url).includes("/presence/")) return jsonResponse({ data: [] });
+    return jsonResponse({ friendIDs: ["friend-id"], displayNames: { "friend-id": "Games Without" } });
+  }) as unknown as typeof fetch;
+  const client = createFriendsClient("token", { ...OPTIONS, displayName: "Train", fetchImpl });
+  expect((await client.list())[0].displayName).toBe("Games Without");
+  expect(calls[0]).toEqual({ url: "https://ags.test/friends/profile", body: '{"displayName":"Train"}' });
+});
+
+it("retains friend names from rich provider records and tolerates older servers", async () => {
+  const fetchImpl = vi.fn(async (url: string) => {
+    if (String(url).endsWith("/friends/profile")) return jsonResponse({}, 404);
+    if (String(url).includes("/presence/")) return jsonResponse({ data: [] });
+    return jsonResponse({ friends: [{ userId: "friend-id", displayName: "Alice" }] });
+  }) as unknown as typeof fetch;
+  const friends = await createFriendsClient("token", { ...OPTIONS, displayName: "Train", fetchImpl }).list();
+  expect(friends[0]).toEqual({ userId: "friend-id", displayName: "Alice", presence: "unknown" });
+});

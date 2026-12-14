@@ -382,6 +382,16 @@ func main() {
 			configRepo.GetJusticeBaseUrl(),
 			http.DefaultClient,
 		)
+		sessionProxy.namespace = common.GetEnv("AB_NAMESPACE", "")
+		sessionProxy.displayName = social.DisplayNameHandler{
+			Authenticate: storeHandler.Authenticate,
+			Save: func(ctx context.Context, user, name string) error {
+				return postgresStorage.SaveDisplayName(ctx, sessionProxy.namespace, user, name)
+			},
+		}
+		sessionProxy.friendNames = func(ctx context.Context, ids []string) (map[string]string, error) {
+			return postgresStorage.FriendDisplayNames(ctx, sessionProxy.namespace, ids)
+		}
 		directory := &social.Directory{
 			AGSBaseURL: configRepo.GetJusticeBaseUrl(), Namespace: common.GetEnv("AB_NAMESPACE", ""),
 			ProjectID:    common.GetEnv("XSOLLA_LOGIN_PROJECT_ID", ""),
@@ -554,6 +564,9 @@ func agsAPIBaseURL(raw string) string {
 // allowed; the relay forwards the caller's bearer token, never service credentials.
 type agsSessionProxy struct {
 	emailLookup http.Handler
+	displayName http.Handler
+	friendNames func(context.Context, []string) (map[string]string, error)
+	namespace   string
 
 	prefix  string
 	baseURL string
@@ -573,7 +586,7 @@ func (p *agsSessionProxy) matches(path string) bool {
 	if p == nil {
 		return false
 	}
-	if path == p.prefix+"friends/find" {
+	if path == p.prefix+"friends/find" || path == p.prefix+"friends/profile" {
 		return true
 	}
 	if strings.HasPrefix(path, p.prefix+"friends/namespaces/") || strings.HasPrefix(path, p.prefix+"lobby/v1/public/presence/namespaces/") {
@@ -612,6 +625,14 @@ func (p *agsSessionProxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if r.URL.Path == p.prefix+"friends/profile" {
+		if p.displayName == nil {
+			http.Error(w, "profile unavailable", 503)
+			return
+		}
+		p.displayName.ServeHTTP(w, r)
+		return
+	}
 	if r.URL.Path == p.prefix+"friends/find" {
 		if p.emailLookup == nil {
 			http.Error(w, "Friend lookup unavailable", 503)
@@ -645,6 +666,30 @@ func (p *agsSessionProxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	defer response.Body.Close()
 	if value := response.Header.Get("Content-Type"); value != "" {
 		w.Header().Set("Content-Type", value)
+	}
+	// Enrich only successful authenticated graph reads in this namespace.
+	// Profile lookup failure must never hide friendships or break mutations.
+	if p.friendNames != nil && r.Method == http.MethodGet && response.StatusCode == 200 &&
+		strings.HasPrefix(suffix, "friends/namespaces/"+p.namespace+"/me") {
+		data, err := io.ReadAll(io.LimitReader(response.Body, 4<<20))
+		if err != nil {
+			http.Error(w, "invalid friends response", 502)
+			return
+		}
+		var body map[string]interface{}
+		if json.Unmarshal(data, &body) == nil {
+			if ids := social.FriendIDs(body); len(ids) > 0 && len(ids) <= 1000 {
+				if names, err := p.friendNames(r.Context(), ids); err == nil {
+					body["displayNames"] = names
+					if enriched, err := json.Marshal(body); err == nil {
+						data = enriched
+					}
+				}
+			}
+		}
+		w.WriteHeader(response.StatusCode)
+		_, _ = w.Write(data)
+		return
 	}
 	w.WriteHeader(response.StatusCode)
 	_, _ = io.Copy(w, io.LimitReader(response.Body, 4<<20))

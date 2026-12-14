@@ -17,7 +17,7 @@ export type FriendsState =
   | { status: "error"; code: string; message: string };
 
 const PRESENCE_LABEL: Record<PresenceState, MessageKey> = {
-  unknown: "friends.presenceUnknown",
+  unknown: "friends.offline",
   away: "friends.away",
   online: "friends.online",
   busy: "friends.inMatch",
@@ -103,7 +103,7 @@ export function FriendsPanel({
               <ul className="friends-list">
                 {state.incoming.map((request) => (
                   <li key={request.userId} className="friend-row">
-                    <span className="friend-name">{shortId(request.userId)}</span>
+                    <span className={`friend-name${request.displayName ? " friend-display-name" : ""}`}>{request.displayName || shortId(request.userId)}</span>
                     <span className="friend-actions">
                       <button
                         className="secondary-action friend-action"
@@ -138,10 +138,10 @@ export function FriendsPanel({
               <ul className="friends-list">
                 {state.friends.map((friend) => (
                   <li key={friend.userId} className="friend-row">
-                    <span className="friend-name">
-                      {shortId(friend.userId)}
+                    <span className={`friend-name${friend.displayName ? " friend-display-name" : ""}`}>
+                      {friend.displayName || shortId(friend.userId)}
                       {/* Presence is text, never a coloured dot alone. */}
-                      <span className={`friend-presence friend-presence-${friend.presence}`}>
+                      <span className={`friend-presence friend-presence-${friend.presence === "unknown" ? "offline" : friend.presence}`}>
                         {t(PRESENCE_LABEL[friend.presence])}
                       </span>
                     </span>
@@ -181,7 +181,7 @@ export function FriendsPanel({
               <ul className="friends-list">
                 {state.outgoing.map((request) => (
                   <li key={request.userId} className="friend-row">
-                    <span className="friend-name">{shortId(request.userId)}</span>
+                    <span className={`friend-name${request.displayName ? " friend-display-name" : ""}`}>{request.displayName || shortId(request.userId)}</span>
                     <button
                       className="secondary-action friend-action"
                       type="button"

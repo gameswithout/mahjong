@@ -278,3 +278,21 @@ profiles are ignored; bot identities remain controlled by the runtime.
 
 Deploy the backend image before checking the new table badges. Each participant
 must refresh the client and join/reconnect so its browser-saved profile is shared.
+
+
+### Friend display names
+
+The friend graph relay enriches successful, authenticated friend-list and
+request-list responses with public nicknames. It looks up only the IDs returned
+by AGS for that caller, scoped to the configured namespace. No new IAM
+permission is required.
+
+The client publishes its current nickname to `POST /ags/friends/profile`;
+the service binds it to the bearer token's caller rather than a supplied user
+ID. Migration 010 stores names separately from private account details.
+Previously shared match nicknames are a fallback until users revisit the lobby.
+Name publication/lookup failures preserve the AGS friend graph.
+
+The UI displays unknown presence as Offline while retaining the underlying
+unknown state. This label is a presentation choice, not a verified presence
+signal.

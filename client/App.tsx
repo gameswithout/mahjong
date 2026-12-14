@@ -2171,6 +2171,7 @@ export function App(
 
   function createAuthenticatedFriendsClient() {
     return createFriendsClient(stableIam.getAccessToken(), {
+      displayName: playerProfile.nickname,
       url: accelByteConfig.sessionURL || accelByteConfig.baseURL,
       getAccessToken: () => stableIam.getAccessToken(),
       refreshAccessToken: () => stableIam.refreshAccessToken(),
@@ -2403,7 +2404,7 @@ export function App(
     };
     timer = setTimeout(() => { void refresh(); }, 5_000);
     return () => { stopped = true; clearTimeout(timer); };
-  }, [state.status, state.status === "signed_in" ? state.userId : null, isGuestAccount]);
+  }, [state.status, state.status === "signed_in" ? state.userId : null, isGuestAccount, playerProfile.nickname]);
 
   // Every mutation re-reads the list rather than patching it locally: AGS owns
   // the relationship, and a local guess about what a request did to it is a

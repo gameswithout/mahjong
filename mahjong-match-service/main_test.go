@@ -1,6 +1,8 @@
 package main
 
 import (
+	"context"
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -260,5 +262,32 @@ func TestSocialProxyAllowlist(t *testing.T) {
 		if p.matches("/ext-app/ags/" + path) {
 			t.Errorf("accepted %s", path)
 		}
+	}
+}
+
+func TestFriendNamesOnlyEnrichSuccessfulOwnGraphReads(t *testing.T) {
+	for _, status := range []int{200, 401, 403} {
+		t.Run(fmt.Sprint(status), func(t *testing.T) {
+			proxy := newAGSSessionProxy("/app", "https://ags.test", &http.Client{Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
+				return &http.Response{StatusCode: status, Header: http.Header{"Content-Type": []string{"application/json"}}, Body: io.NopCloser(strings.NewReader(`{"friendIDs":["friend"]}`))}, nil
+			})})
+			proxy.namespace = "ns"
+			called := false
+			proxy.friendNames = func(_ context.Context, ids []string) (map[string]string, error) {
+				called = true
+				if len(ids) != 1 || ids[0] != "friend" {
+					t.Fatalf("lookup IDs = %v", ids)
+				}
+				return map[string]string{"friend": "Train"}, nil
+			}
+			w := httptest.NewRecorder()
+			proxy.ServeHTTP(w, httptest.NewRequest("GET", "/app/ags/friends/namespaces/ns/me?userIds=victim", nil))
+			if called != (status == 200) {
+				t.Fatalf("lookup invoked for %d: %v", status, called)
+			}
+			if status == 200 && !strings.Contains(w.Body.String(), `"friend":"Train"`) {
+				t.Fatal(w.Body.String())
+			}
+		})
 	}
 }

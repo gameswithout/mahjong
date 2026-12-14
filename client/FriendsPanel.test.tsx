@@ -180,3 +180,13 @@ describe("PartyPanel", () => {
     expect(markup).toContain("1 of 4 seats taken");
   });
 });
+
+it("shows shared display names and presents unknown presence as Offline", () => {
+  const markup = renderToStaticMarkup(<FriendsPanel state={{ status: "ready",
+    friends: [{ userId: "opaque-player-id-123456", displayName: "Train", presence: "unknown" }],
+    incoming: [], outgoing: [] }} {...handlers} />);
+  expect(markup).toContain("Train");
+  expect(markup).toContain("Offline");
+  expect(markup).not.toContain("opaque-p");
+  expect(markup).not.toContain("Status unavailable");
+});

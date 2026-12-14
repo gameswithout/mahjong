@@ -33,6 +33,7 @@ export type PresenceState = "offline" | "online" | "busy" | "invisible" | "unkno
 
 export interface Friend {
   userId: string;
+  displayName?: string;
   presence: PresenceState;
   // Free-text activity AGS carries alongside presence. Present only when the
   // player's own client has set it.
@@ -41,6 +42,7 @@ export interface Friend {
 
 export interface FriendRequest {
   userId: string;
+  displayName?: string;
   // AGS returns request time on the *WithTime variants; absent otherwise.
   requestedAt?: string;
 }
@@ -60,6 +62,7 @@ export interface FriendsClient {
 }
 
 export interface FriendsClientOptions {
+  displayName?: string;
   url: string;
   namespace: string;
   timeoutMs?: number;
@@ -125,25 +128,36 @@ function readIdList(value: unknown): string[] {
     return [];
   }
   const raw = value as Record<string, unknown>;
-  const ids = raw.friendIDs ?? raw.friendIds ?? raw.data;
-  if (Array.isArray(ids)) {
-    const direct = ids.filter((id): id is string => typeof id === "string" && id.length > 0);
-    if (direct.length > 0 || ids.length === 0) {
-      return direct;
-    }
-  }
-  // The richer array AGS also returns, each entry carrying a userId.
-  const friends = raw.friends;
-  if (Array.isArray(friends)) {
-    return friends
-      .map((entry) =>
-        entry && typeof entry === "object"
-          ? (entry as Record<string, unknown>).userId
-          : undefined,
-      )
-      .filter((id): id is string => typeof id === "string" && id.length > 0);
+  const entries = raw.friendIDs ?? raw.friendIds ?? raw.data ?? raw.friends;
+  if (Array.isArray(entries)) {
+    return entries.flatMap((entry) => {
+      if (typeof entry === "string" && entry) return [entry];
+      if (!entry || typeof entry !== "object") return [];
+      const record = entry as Record<string, unknown>;
+      const id = record.userId ?? record.userID ?? record.friendId ?? record.id;
+      return typeof id === "string" && id ? [id] : [];
+    });
   }
   return [];
+}
+
+function readDisplayNames(value: unknown): Map<string, string> {
+  const raw = value && typeof value === "object" ? value as Record<string, unknown> : {};
+  const names = new Map<string, string>();
+  if (raw.displayNames && typeof raw.displayNames === "object") {
+    for (const [id, name] of Object.entries(raw.displayNames)) if (typeof name === "string" && name.trim()) names.set(id, name.trim());
+  }
+  for (const key of ["friends", "data", "friendIDs", "friendIds"]) {
+    if (!Array.isArray(raw[key])) continue;
+    for (const row of raw[key]) {
+      if (!row || typeof row !== "object") continue;
+      const record = row as Record<string, unknown>;
+      const id = record.userId ?? record.userID ?? record.friendId ?? record.id;
+      const name = record.displayName ?? record.display_name ?? record.nickname ?? record.username;
+      if (typeof id === "string" && typeof name === "string" && name.trim() && !names.has(id)) names.set(id, name.trim());
+    }
+  }
+  return names;
 }
 
 function readRequests(value: unknown): FriendRequest[] {
@@ -151,6 +165,7 @@ function readRequests(value: unknown): FriendRequest[] {
     return [];
   }
   const raw = value as Record<string, unknown>;
+  const names = readDisplayNames(value);
   const entries = raw.friendIDs ?? raw.friendIds ?? raw.data;
   if (!Array.isArray(entries)) {
     return [];
@@ -158,7 +173,7 @@ function readRequests(value: unknown): FriendRequest[] {
   return entries
     .map((entry): FriendRequest | null => {
       if (typeof entry === "string") {
-        return { userId: entry };
+        return { userId: entry, ...(names.has(entry) ? { displayName: names.get(entry) } : {}) };
       }
       if (!entry || typeof entry !== "object") {
         return null;
@@ -171,6 +186,7 @@ function readRequests(value: unknown): FriendRequest[] {
       const requestedAt = record.requestedAt;
       return {
         userId,
+        ...(names.has(userId) ? { displayName: names.get(userId) } : {}),
         requestedAt: typeof requestedAt === "string" ? requestedAt : undefined,
       };
     })
@@ -290,13 +306,19 @@ export function createFriendsClient(
       return { userId: result.userId as string, displayName: typeof result.displayName === "string" ? result.displayName : "" };
     },
     async list() {
+      // Older servers can still return friends while this optional publication
+      // endpoint is rolling out. No failed name request hides the graph.
+      if (options.displayName) {
+        try { await request("POST", `${options.url}/friends/profile`, { displayName: options.displayName }); } catch { /* Names retry on the next poll. */ }
+      }
       const body = await request("GET", `${friendsBase}?limit=100`);
       const ids = readIdList(body);
+      const names = readDisplayNames(body);
       const withPresence = await presenceFor(ids);
       // Online first, then by id so the order is stable between polls — a list
       // that reshuffles under the cursor is worse than one that is not sorted.
       return ids
-        .map((id) => withPresence.get(id) ?? { userId: id, presence: "unknown" as const })
+        .map((id) => ({ ...(withPresence.get(id) ?? { userId: id, presence: "unknown" as const }), ...(names.has(id) ? { displayName: names.get(id) } : {}) }))
         .sort((a, b) => {
           const rank = (f: Friend) => (["online", "busy", "away"].includes(f.presence) ? 0 : 1);
           return rank(a) - rank(b) || a.userId.localeCompare(b.userId);
