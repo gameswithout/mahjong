@@ -7,6 +7,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
 	"strconv"
 	"strings"
@@ -42,7 +43,7 @@ type XsollaClient struct {
 	BaseURL string
 }
 
-func (x XsollaClient) Checkout(ctx context.Context, userID, locale string) (string, error) {
+func (x XsollaClient) Checkout(ctx context.Context, userID, locale, userIP string) (string, error) {
 	if !x.Config.Configured() {
 		return "", fmt.Errorf("Xsolla checkout is not configured")
 	}
@@ -67,6 +68,9 @@ func (x XsollaClient) Checkout(ctx context.Context, userID, locale string) (stri
 	}
 	req.SetBasicAuth(strconv.Itoa(x.Config.MerchantID), x.Config.APIKey)
 	req.Header.Set("Content-Type", "application/json")
+	if userIP != "" {
+		req.Header.Set("X-User-Ip", userIP)
+	}
 	client := x.HTTP
 	if client == nil {
 		client = &http.Client{Timeout: 8 * time.Second}
@@ -77,6 +81,13 @@ func (x XsollaClient) Checkout(ctx context.Context, userID, locale string) (stri
 	}
 	defer res.Body.Close()
 	if res.StatusCode < 200 || res.StatusCode >= 300 {
+		var failure struct {
+			ErrorCode int `json:"errorCode"`
+		}
+		_ = json.NewDecoder(io.LimitReader(res.Body, 16384)).Decode(&failure)
+		if failure.ErrorCode != 0 {
+			return "", fmt.Errorf("Xsolla checkout returned HTTP %d (code %d)", res.StatusCode, failure.ErrorCode)
+		}
 		return "", fmt.Errorf("Xsolla checkout returned HTTP %d", res.StatusCode)
 	}
 	var payload struct {

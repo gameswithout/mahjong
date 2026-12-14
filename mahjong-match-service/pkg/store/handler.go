@@ -7,6 +7,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"io"
+	"net"
 	"net/http"
 	"strings"
 )
@@ -49,7 +50,7 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			Locale string `json:"locale"`
 		}
 		_ = json.NewDecoder(r.Body).Decode(&input)
-		url, err := h.Client.Checkout(r.Context(), userID, input.Locale)
+		url, err := h.Client.Checkout(r.Context(), userID, input.Locale, checkoutIPv4(r))
 		if err != nil {
 			writeError(w, http.StatusServiceUnavailable, err.Error())
 			return
@@ -157,4 +158,21 @@ func writeJSON(w http.ResponseWriter, status int, body any) {
 }
 func writeError(w http.ResponseWriter, status int, message string) {
 	writeJSON(w, status, map[string]string{"message": message})
+}
+
+// Forwarded addresses are used only for payment geography, never authentication.
+// Extend terminates the public connection before forwarding it to this service.
+func checkoutIPv4(r *http.Request) string {
+	candidates := strings.Split(r.Header.Get("X-Forwarded-For"), ",")
+	host, _, err := net.SplitHostPort(r.RemoteAddr)
+	if err == nil {
+		candidates = append(candidates, host)
+	}
+	for _, candidate := range candidates {
+		ip := net.ParseIP(strings.TrimSpace(candidate))
+		if ip != nil && ip.To4() != nil && !ip.IsPrivate() && !ip.IsLoopback() && !ip.IsUnspecified() && !ip.IsLinkLocalUnicast() {
+			return ip.To4().String()
+		}
+	}
+	return ""
 }
