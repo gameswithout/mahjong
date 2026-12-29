@@ -9,6 +9,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"github.com/gameswithout/mahjong/mahjong-match-service/pkg/referrals"
 	"io"
 	"log"
 	"log/slog"
@@ -402,10 +403,18 @@ func main() {
 			Authenticate: storeHandler.Authenticate, IsGuest: directory.IsGuest, Lookup: directory.Lookup,
 		}
 
+		referralHandler := referrals.Handler{Namespace: common.GetEnv("AB_NAMESPACE", ""), Repo: postgresStorage, Authenticate: storeHandler.Authenticate, Profile: referrals.IAMProfile(configRepo.GetJusticeBaseUrl(), nil)}
+		commerceHandler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if strings.Contains(r.URL.Path, "/referrals/") {
+				referralHandler.ServeHTTP(w, r)
+				return
+			}
+			storeHandler.ServeHTTP(w, r)
+		})
 		grpcGatewayHTTPServer := newGRPCGatewayHTTPServer(
 			fmt.Sprintf(":%d", grpcGatewayHTTPPort),
 			grpcGateway,
-			storeHandler,
+			commerceHandler,
 			sessionProxy,
 			logger,
 			swaggerDir,
@@ -490,7 +499,7 @@ func newGRPCGatewayHTTPServer(
 			sessionProxy.ServeHTTP(w, r)
 			return
 		}
-		if strings.HasSuffix(r.URL.Path, "/webhooks/xsolla") || strings.Contains(r.URL.Path, "/store/founder-pack") {
+		if strings.HasSuffix(r.URL.Path, "/webhooks/xsolla") || strings.Contains(r.URL.Path, "/store/founder-pack") || strings.Contains(r.URL.Path, "/referrals/") {
 			storeHandler.ServeHTTP(w, r)
 			return
 		}

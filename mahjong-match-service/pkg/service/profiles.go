@@ -36,9 +36,29 @@ func sanitizeProfile(profile *pb.CosmeticProfile) (storage.CosmeticProfile, bool
 		return storage.CosmeticProfile{}, false
 	}
 	for _, tile := range profile.TileSlotIds {
-		if !profileTilePattern.MatchString(tile) {
+		if tile != "friend-of-mahjong" && !profileTilePattern.MatchString(tile) {
 			return storage.CosmeticProfile{}, false
 		}
 	}
 	return storage.CosmeticProfile{Nickname: nickname, TileSlotIDs: append([]string(nil), profile.TileSlotIds...)}, true
+}
+
+// Cosmetic ownership is checked on the server before sharing special tiles.
+func (s *MatchService) ownsSpecialProfileTiles(ctx context.Context, user string, profile storage.CosmeticProfile) bool {
+	for _, tile := range profile.TileSlotIDs {
+		if tile != "friend-of-mahjong" {
+			continue
+		}
+		repo, ok := s.profiles.(interface {
+			HasReferralTile(context.Context, string) (bool, error)
+		})
+		if !ok {
+			return false
+		}
+		owned, err := repo.HasReferralTile(ctx, user)
+		if err != nil || !owned {
+			return false
+		}
+	}
+	return true
 }

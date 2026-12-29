@@ -11,12 +11,13 @@ const menuTabs: { id: MenuTab; label: string }[] = [
   { id: "store", label: "Store" },
 ];
 
-export function MainMenuTabs({ journey, inventory, chronicle, social, store, onSelect }: {
+export function MainMenuTabs({ journey, inventory, chronicle, social, store, invites, onSelect }: {
   journey: ReactNode;
   inventory?: ReactNode;
   chronicle?: ReactNode;
   social?: ReactNode;
   store: ReactNode;
+  invites?: ReactNode;
   onSelect?: (tab: MenuTab) => void;
 }) {
   const tabs = menuTabs.filter((tab) => tab.id !== "social" || social !== undefined);
@@ -37,7 +38,7 @@ export function MainMenuTabs({ journey, inventory, chronicle, social, store, onS
     </div>
     {tabs.map((tab) => <div key={tab.id} role="tabpanel" id={`menu-panel-${tab.id}`} aria-labelledby={`menu-tab-${tab.id}`}
       hidden={selected !== tab.id} tabIndex={0} className="main-menu-tab-content">
-      {{ journey, inventory, chronicle, social, invites: <InviteFriendsPlaceholder />, store }[tab.id]}
+      {{ journey, inventory, chronicle, social, invites: invites ?? <InviteFriendsPlaceholder />, store }[tab.id]}
     </div>)}
   </section></JourneyPreviewProvider>;
 }

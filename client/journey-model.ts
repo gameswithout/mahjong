@@ -65,7 +65,7 @@ export function anniversaryDate(firstCompletedAt: string, year: number): string 
   return new Date(Date.UTC(targetYear, month, Math.min(first.getUTCDate(), lastDay))).toISOString().slice(0, 10);
 }
 
-export function legacyAchievements(journey: PlayerJourney): JourneyAchievement[] {
+export function legacyAchievements(journey: PlayerJourney, referral?: { count: number; unlocked: boolean; unlocked_at?: string }): JourneyAchievement[] {
   const { steps } = prestigeProgress(journey);
   const prestige: JourneyAchievement[] = steps.map((step) => ({
     id: `prestige-${step.games}`, collection: "legacy", category: "Completed Hands",
@@ -91,9 +91,9 @@ export function legacyAchievements(journey: PlayerJourney): JourneyAchievement[]
   }));
   return [...prestige, ...rotations, ...anniversaries, {
     id: "friend-of-mahjong", collection: "legacy", category: "Community", name: "Friend of Mahjong",
-    description: "Invite three unique new players who verify full accounts through email sign-in. No gameplay requirement.",
-    status: "approved", unlocked: false, target: 3, reward: "Exclusive permanent Friend Tile",
-    unavailableReason: "Verified referral tracking is not connected yet.",
+    description: "Invite 8 unique new players who verify full accounts through email sign-in. No gameplay requirement.",
+    status: "approved", unlocked: referral?.unlocked ?? false, current: referral?.count, unlockedAt: referral?.unlocked_at, target: 8, reward: "Exclusive permanent Friend Tile",
+    unavailableReason: referral ? undefined : "Verified referral tracking is not connected yet.",
   }];
 }
 

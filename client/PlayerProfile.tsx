@@ -5,6 +5,7 @@ import { TileFace } from "./TileFace";
 import {
   MAX_PROFILE_NICKNAME_LENGTH,
   FOUNDER_PROFILE_TILE_OPTION,
+  FRIEND_PROFILE_TILE_OPTION,
   PROFILE_TILE_OPTIONS,
   type PlayerProfileConfig,
 } from "./player-profile";
@@ -57,11 +58,13 @@ export function PlayerProfileEditor({
   guest,
   onChange,
   founderTileUnlocked = false,
+  friendTileUnlocked = false,
 }: {
   profile: PlayerProfileConfig;
   guest: boolean;
   onChange: (profile: PlayerProfileConfig) => void;
   founderTileUnlocked?: boolean;
+  friendTileUnlocked?: boolean;
 }) {
   const simulation = useProgressionSimulation();
   const [activeSlot, setActiveSlot] = useState<ProfileSlot>(0);
@@ -112,7 +115,7 @@ export function PlayerProfileEditor({
       {simulation && <button className="text-action" onClick={() => clearSimulationSlot(activeSlot)}>Restore saved tile in slot {activeSlot + 1}</button>}
       {simulation && <div className="profile-tile-picker" aria-label="Unlocked achievement tiles">{simulationTiles(simulation).map((tile) => <button key={tile.id} aria-label={`Equip ${tile.label} in slot ${activeSlot + 1}`} onClick={() => equipSimulationTile(activeSlot, tile.id)}><ProfileTile id={tile.id} /></button>)}</div>}
       <div className="profile-tile-picker" aria-label={t("profile.chooseTile", { slot: activeSlot + 1 })}>
-        {(founderTileUnlocked ? [...PROFILE_TILE_OPTIONS, FOUNDER_PROFILE_TILE_OPTION] : PROFILE_TILE_OPTIONS).map((option) => {
+        {[...PROFILE_TILE_OPTIONS, ...(founderTileUnlocked ? [FOUNDER_PROFILE_TILE_OPTION] : []), ...(friendTileUnlocked ? [FRIEND_PROFILE_TILE_OPTION] : [])].map((option) => {
           const selected = tileForSlot(profile, activeSlot) === option.id;
           return (
             <button
@@ -124,7 +127,7 @@ export function PlayerProfileEditor({
               title={option.label}
               onClick={() => onChange(updateSlot(profile, activeSlot, option.id))}
             >
-              <TileFace id={option.id} size="sm" />
+              <ProfileTile id={option.id} />
             </button>
           );
         })}
@@ -134,6 +137,7 @@ export function PlayerProfileEditor({
 }
 
 export function ProfileTile({ id }: { id: string }) {
+  if (id === "friend-of-mahjong") return <span className="friend-cosmetic-tile" role="img" aria-label="Friend of Mahjong tile"><span>友</span><small>8</small></span>;
   const label = simulationTileLabel(id);
   return label ? <span className="achievement-tile-face" role="img" aria-label={label}>{label}</span> : <TileFace id={id} size="sm" />;
 }

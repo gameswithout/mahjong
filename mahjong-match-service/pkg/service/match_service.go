@@ -150,7 +150,7 @@ func (s *MatchService) JoinMatch(
 		return nil, rpcError(err)
 	}
 	if s.profiles != nil {
-		if profile, valid := sanitizeProfile(req.GetProfile()); valid {
+		if profile, valid := sanitizeProfile(req.GetProfile()); valid && s.ownsSpecialProfileTiles(ctx, principal.UserID, profile) {
 			if err := s.profiles.SaveMatchProfile(ctx, key, string(view.Seat), profile); err != nil {
 				return nil, status.Error(codes.Unavailable, "Player profile could not be shared.")
 			}

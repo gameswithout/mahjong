@@ -59,13 +59,15 @@ export const DEFAULT_PLAYER_PROFILE: PlayerProfileConfig = {
   tileSlotIds: ["dragon-red-1", "wind-east-1", "dots-1-1"],
 };
 
+export const FRIEND_PROFILE_TILE_OPTION: ProfileTileOption = { id: "friend-of-mahjong", label: "Friend of Mahjong tile" };
+
 const STORAGE_PREFIX = "mahjong-player-profile:";
 
-function isTileOption(value: unknown, founderTileUnlocked: boolean): value is string {
+function isTileOption(value: unknown, founderTileUnlocked: boolean, friendTileUnlocked = false): value is string {
   return (
     typeof value === "string" &&
     (PROFILE_TILE_OPTIONS.some((option) => option.id === value) ||
-      (founderTileUnlocked && value === FOUNDER_PROFILE_TILE_OPTION.id))
+      (founderTileUnlocked && value === FOUNDER_PROFILE_TILE_OPTION.id) || (friendTileUnlocked && value === FRIEND_PROFILE_TILE_OPTION.id))
   );
 }
 
@@ -83,7 +85,7 @@ export function defaultPlayerProfile(guest: boolean): PlayerProfileConfig {
   };
 }
 
-export function loadPlayerProfile(userId: string, guest: boolean, founderTileUnlocked = false): PlayerProfileConfig {
+export function loadPlayerProfile(userId: string, guest: boolean, founderTileUnlocked = false, friendTileUnlocked = false): PlayerProfileConfig {
   const fallback = defaultPlayerProfile(guest);
   try {
     const raw = localStorage.getItem(`${STORAGE_PREFIX}${userId}`);
@@ -103,9 +105,9 @@ export function loadPlayerProfile(userId: string, guest: boolean, founderTileUnl
     return {
       nickname: safeNickname(parsed.nickname, fallback.nickname),
       tileSlotIds: [
-        isTileOption(savedSlots[0], founderTileUnlocked) ? savedSlots[0] : fallback.tileSlotIds[0],
-        isTileOption(savedSlots[1], founderTileUnlocked) ? savedSlots[1] : fallback.tileSlotIds[1],
-        isTileOption(savedSlots[2], founderTileUnlocked) ? savedSlots[2] : fallback.tileSlotIds[2],
+        isTileOption(savedSlots[0], founderTileUnlocked, friendTileUnlocked) ? savedSlots[0] : fallback.tileSlotIds[0],
+        isTileOption(savedSlots[1], founderTileUnlocked, friendTileUnlocked) ? savedSlots[1] : fallback.tileSlotIds[1],
+        isTileOption(savedSlots[2], founderTileUnlocked, friendTileUnlocked) ? savedSlots[2] : fallback.tileSlotIds[2],
       ],
     };
   } catch {
@@ -132,7 +134,7 @@ export function readMatchProfile(value: unknown): PlayerProfileConfig | undefine
     typeof profile.nickname !== "string" ||
     !Array.isArray(profile.tile_slot_ids) ||
     profile.tile_slot_ids.length !== 3 ||
-    !profile.tile_slot_ids.every((tile) => isTileOption(tile, false))
+    !profile.tile_slot_ids.every((tile) => isTileOption(tile, false, true))
   ) return undefined;
   return {
     nickname: safeNickname(profile.nickname, "Player"),

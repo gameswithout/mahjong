@@ -1,0 +1,123 @@
+package referrals
+
+import (
+	"context"
+	"encoding/json"
+	"net/http"
+	"regexp"
+	"strings"
+	"time"
+)
+
+const Target = 8
+const TileID = "friend-of-mahjong"
+
+type Status struct {
+	Code       string     `json:"code"`
+	Count      int        `json:"count"`
+	Target     int        `json:"target"`
+	Unlocked   bool       `json:"unlocked"`
+	UnlockedAt *time.Time `json:"unlocked_at,omitempty"`
+	TileID     string     `json:"tile_id"`
+}
+type Repository interface {
+	ReferralStatus(context.Context, string) (Status, error)
+	CaptureReferral(context.Context, string) (string, error)
+	ClaimReferral(context.Context, string, string, time.Time) (string, error)
+}
+type Profile struct {
+	UserID    string    `json:"userId"`
+	Email     string    `json:"emailAddress"`
+	Verified  bool      `json:"emailVerified"`
+	CreatedAt time.Time `json:"createdAt"`
+}
+type Handler struct {
+	Namespace    string
+	Repo         Repository
+	Authenticate func(*http.Request) (string, error)
+	Profile      func(*http.Request) (Profile, error)
+}
+
+var opaque = regexp.MustCompile(`^[a-f0-9]{32}$`)
+
+func (h Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Cache-Control", "no-store")
+	path := "/v1/namespaces/" + h.Namespace + "/referrals/"
+	at := strings.Index(r.URL.Path, path)
+	if at < 0 {
+		http.NotFound(w, r)
+		return
+	}
+	action := strings.TrimPrefix(r.URL.Path[at:], path)
+	if action != "capture" && action != "status" && action != "claim" {
+		http.NotFound(w, r)
+		return
+	}
+	if (action == "status" && r.Method != "GET") || (action != "status" && r.Method != "POST") {
+		w.WriteHeader(405)
+		return
+	}
+	var input struct {
+		Code   string `json:"code"`
+		Ticket string `json:"ticket"`
+	}
+	if action != "status" && json.NewDecoder(http.MaxBytesReader(w, r.Body, 2048)).Decode(&input) != nil {
+		fail(w, 400, "Invalid invite request.")
+		return
+	}
+	if action == "capture" {
+		if !opaque.MatchString(input.Code) {
+			fail(w, 400, "Invalid invite link.")
+			return
+		}
+		ticket, err := h.Repo.CaptureReferral(r.Context(), input.Code)
+		if err != nil {
+			fail(w, 400, "This invite link is unavailable.")
+			return
+		}
+		respond(w, map[string]string{"ticket": ticket})
+		return
+	}
+	user, err := h.Authenticate(r)
+	if err != nil || user == "" {
+		fail(w, 401, "Sign in to use friend invites.")
+		return
+	}
+	profile, err := h.Profile(r)
+	if err != nil || profile.UserID != user {
+		fail(w, 503, "Account verification is temporarily unavailable.")
+		return
+	}
+	if strings.TrimSpace(profile.Email) == "" || !profile.Verified {
+		fail(w, 403, "A verified full account is required.")
+		return
+	}
+	if action == "claim" {
+		if !opaque.MatchString(input.Ticket) || profile.CreatedAt.IsZero() {
+			fail(w, 400, "Account creation could not be verified.")
+			return
+		}
+		outcome, err := h.Repo.ClaimReferral(r.Context(), user, input.Ticket, profile.CreatedAt)
+		if err != nil {
+			fail(w, 503, "Invite credit could not be saved. Please retry.")
+			return
+		}
+		respond(w, map[string]string{"outcome": outcome})
+		return
+	}
+	result, err := h.Repo.ReferralStatus(r.Context(), user)
+	if err != nil {
+		fail(w, 503, "Invite progress is temporarily unavailable.")
+		return
+	}
+	respond(w, result)
+}
+func respond(w http.ResponseWriter, value any) {
+	w.Header().Set("Content-Type", "application/json")
+	_ = json.NewEncoder(w).Encode(value)
+}
+func fail(w http.ResponseWriter, status int, message string) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(status)
+	_ = json.NewEncoder(w).Encode(map[string]string{"message": message})
+}

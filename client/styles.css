@@ -5892,4 +5892,31 @@ h1 {
 .journey-score-secondary { font-size: 11px; color: #bdcec6; margin: -2px 0 6px; }
 .journey-filter-empty { padding: 20px 10px; font-size: 13px; color: #bdcec6; }
 .journey-screen .journey-collection-tabs button { min-height: 40px; padding: 10px 14px; font-size: 13px; }
-.journey-scroll-top-hint { padding: 6px 12px; text-align: right; border-bottom: 1px solid #ffffff20; background: #0b292366; color: #d0dbd5; font-size: 11px; }
+.journey-scroll-controls { justify-content: flex-end; }
+.friend-invites header h2 { font: 700 28px Georgia, serif; margin: 0 0 8px; }
+.friend-invites header p { max-width: 700px; color: #bdcec6; line-height: 1.6; font-size: 14px; }
+.friend-invites-layout { display: grid; grid-template-columns: minmax(0,1.5fr) minmax(250px,1fr); gap: 28px; margin-top: 22px; }
+.friend-invite-link { display: flex; gap: 8px; margin-top: 8px; }
+.friend-invite-link input { min-width: 0; flex: 1; font-size: 12px; }
+.friend-invite-link button, .friend-invite-share button, .friend-invite-reward button { border-radius: 7px; min-height: 40px; font-size: 12px; padding: 8px 14px; }
+.friend-invite-share { display: flex; gap: 12px; align-items: center; margin-top: 12px; }
+.friend-invite-share .text-action { background: transparent; color: var(--mahjong-gold); }
+.friend-invite-rules { color: #bdcec6; font-size: 12px; line-height: 1.6; margin-top: 20px; max-width: 680px; }
+.friend-invite-notice { font-size: 12px; color: var(--mahjong-gold); min-height: 18px; }
+.friend-invite-reward { display: flex; align-items: center; gap: 18px; border: 1px solid #f2c66d55; border-radius: 12px; padding: 20px; }
+.friend-invite-reward p, .friend-invite-reward span, .friend-invite-reward small { font-size: 12px; color: #c5d1ca; }
+.friend-invite-reward progress { display: block; appearance: none; -webkit-appearance: none; height: 8px; width: 100%; border: 1px solid white; border-radius: 8px; overflow: hidden; background: transparent; margin: 10px 0; }
+.friend-invite-reward progress::-webkit-progress-bar { background: transparent; }
+.friend-invite-reward progress::-webkit-progress-value { background: var(--mahjong-gold); }
+.friend-invite-reward progress::-moz-progress-bar { background: var(--mahjong-gold); }
+.friend-invite-reward button { display: block; margin-top: 12px; }
+.friend-tile-preview { display: inline-flex; flex-shrink: 0; width: 64px; height: 90px; }
+.friend-cosmetic-tile { display: flex; flex-direction: column; justify-content: center; align-items: center; width: 100%; height: 100%; border: 2px solid #b38a37; border-radius: 6px; background: #f8efd6; box-shadow: inset 0 0 0 2px #f2c66d; color: #9b3437; }
+.friend-cosmetic-tile > span { font: 700 30px Georgia, serif; color: #9b3437; }
+.friend-cosmetic-tile > small { font-size: 10px; color: #886a29; }
+.profile-tile-icon .friend-cosmetic-tile > span { font-size: 20px; }
+.profile-tile-icon .friend-cosmetic-tile > small { font-size: 7px; }
+.profile-tile-picker .friend-cosmetic-tile { width: 40px; height: 58px; }
+@media (max-width: 680px) { .friend-invites-layout { grid-template-columns: 1fr; gap: 18px; } .friend-invite-link { flex-wrap: wrap; } .friend-invite-link input { flex-basis: 100%; } }
+.friend-invite-link input { width: 100%; padding: 10px 12px; border: 1px solid #64708c; border-radius: 7px; background: #171c2c; color: #f6f2e7; }
+.friend-invite-link .primary-action { width: auto; flex: 0 0 auto; }

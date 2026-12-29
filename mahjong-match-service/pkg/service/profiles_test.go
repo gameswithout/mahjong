@@ -48,3 +48,25 @@ func TestProfileValidation(t *testing.T) {
 		}
 	}
 }
+
+type referralProfileRepo struct {
+	fakeProfiles
+	owned bool
+}
+
+func (r *referralProfileRepo) HasReferralTile(context.Context, string) (bool, error) {
+	return r.owned, nil
+}
+func TestReferralCosmeticRequiresServerEntitlement(t *testing.T) {
+	repo := &referralProfileRepo{}
+	s := &MatchService{}
+	s.SetProfiles(repo)
+	profile := storage.CosmeticProfile{Nickname: "Player", TileSlotIDs: []string{"friend-of-mahjong", "wind-east-1", "dots-1-1"}}
+	if s.ownsSpecialProfileTiles(context.Background(), "caller", profile) {
+		t.Fatal("unearned tile was accepted")
+	}
+	repo.owned = true
+	if !s.ownsSpecialProfileTiles(context.Background(), "caller", profile) {
+		t.Fatal("earned tile was rejected")
+	}
+}

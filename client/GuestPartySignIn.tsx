@@ -5,7 +5,11 @@ import { t, translateSource as tr } from "./i18n";
 export function GuestPartySignIn({
   onRequestCode,
   onConfirm,
+  title,
+  description,
 }: {
+  title?: string;
+  description?: string;
   onRequestCode: (email: string) => Promise<string>;
   onConfirm: (
     email: string,
@@ -61,9 +65,9 @@ export function GuestPartySignIn({
         </>
       ) : (
         <>
-          <h2>{t("party.title")}</h2>
+          <h2>{title ?? t("party.title")}</h2>
           <span className="guest-account-label">{t("auth.guestSession")}</span>
-          <p>{tr("Sign in to add friends and play Casual as a party.")}</p>
+          <p>{tr(description ?? "Sign in to add friends and play Casual as a party.")}</p>
           <button
             ref={trigger}
             className="secondary-action"

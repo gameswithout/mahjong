@@ -71,3 +71,9 @@ it("rejects unrecognised remote cosmetic tiles", async () => {
  const {readMatchProfile}=await import("./player-profile");
  expect(readMatchProfile({nickname:"Train",tile_slot_ids:["unknown","dots-1-1","dots-2-1"]})).toBeUndefined();
 });
+
+it("restores the friend tile only after the server confirms ownership", () => {
+  savePlayerProfile("referral-player", { nickname: "Inviter", tileSlotIds: ["friend-of-mahjong", "wind-east-1", "dots-1-1"] });
+  expect(loadPlayerProfile("referral-player", false, false, false).tileSlotIds[0]).not.toBe("friend-of-mahjong");
+  expect(loadPlayerProfile("referral-player", false, false, true).tileSlotIds[0]).toBe("friend-of-mahjong");
+});

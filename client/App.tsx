@@ -1,3 +1,5 @@
+import { InviteFriends } from "./InviteFriends";
+import { referralClient, type ReferralState } from "./referrals";
 import { restoreAnalyticsChoice } from "./settings";
 import { pollRankedTicket, RANKED_TIMEOUT_MESSAGE } from "./ranked-matchmaking";
 import { casualPartySessionId, isCasualBotTable, newCasualPartyMatch } from "./casual-party";
@@ -533,6 +535,10 @@ export function App(
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [storeOpen, setStoreOpen] = useState(false);
   const [storeState, setStoreState] = useState<StoreScreenState>({ status: "loading" });
+  const [referralState, setReferralState] = useState<ReferralState>({ status: "loading" });
+  const referralLoadRef = useRef(0);
+  const invitesClient = useMemo(() => referralClient(accelByteConfig.matchServiceURL ?? "", accelByteConfig.namespace, () => stableIam.getAccessToken(), fetch, () => stableIam.refreshAccessToken()), [stableIam]);
+  useEffect(() => { void invitesClient.capture().catch(() => undefined); }, [invitesClient]);
   const [storePurchasing, setStorePurchasing] = useState(false);
   const [accountUpgradeOpen, setAccountUpgradeOpen] = useState(false);
   const [sessionRestoreNotice, setSessionRestoreNotice] = useState(false);
@@ -701,8 +707,8 @@ export function App(
   useEffect(() => {
     if (state.status !== "signed_in") return;
     const founderTileUnlocked = storeState.status === "ready" && storeState.pack.owned;
-    setPlayerProfile(loadPlayerProfile(state.userId, isGuestAccount, founderTileUnlocked));
-  }, [state.status, state.status === "signed_in" ? state.userId : null, isGuestAccount, storeState]);
+    setPlayerProfile(loadPlayerProfile(state.userId, isGuestAccount, founderTileUnlocked, referralState.status === "ready" && referralState.data.unlocked));
+  }, [state.status, state.status === "signed_in" ? state.userId : null, isGuestAccount, storeState, referralState]);
 
   const settingsRequestRef = useRef(0);
   const statisticsRequestRef = useRef(0);
@@ -857,6 +863,22 @@ export function App(
       state.userId,
     ).submit(feedback);
   }
+
+  async function loadReferrals() {
+    if (state.status !== "signed_in" || isGuestAccount) return;
+    const request = ++referralLoadRef.current;
+    try {
+      const data = await invitesClient.sync();
+      if (referralLoadRef.current === request) setReferralState({ status: "ready", data });
+    } catch (error) {
+      if (referralLoadRef.current === request) setReferralState({ status: "error", message: error instanceof Error ? error.message : "Friend invites are unavailable." });
+    }
+  }
+  useEffect(() => {
+    setReferralState({ status: "loading" });
+    void loadReferrals();
+    return () => { referralLoadRef.current++; };
+  }, [state.status, state.status === "signed_in" ? state.userId : null, isGuestAccount]);
 
   async function loadStore() {
     if (state.status !== "signed_in") return;
@@ -1918,6 +1940,8 @@ export function App(
     // A new sign-in supersedes any match the previous identity was in, so its
     // resume pointer must not survive to be replayed under a different user.
     browserMatchResumeStore.clear();
+    referralLoadRef.current += 1;
+    setReferralState({ status: "loading" });
     sessionRequestRef.current += 1;
     matchmakingRequestRef.current += 1;
     jadeRequestRef.current += 1;
@@ -3848,6 +3872,7 @@ export function App(
     return (
       <div className="game-screen">
         <JourneyScreen
+          referral={referralState.status === "ready" ? referralState.data : undefined}
           journey={progressionState.snapshot.progression.journey}
           progression={progressionState.snapshot.progression}
           profile={playerProfile}
@@ -3855,7 +3880,7 @@ export function App(
     matches={statisticsState.status === "ready" ? statisticsState.history : []}
     historyStatus={statisticsState.status === "idle" ? "loading" : statisticsState.status}
     onRetryHistory={() => void loadStatistics()}
-          inventory={storeState.status === "ready" ? founderCosmetics(storeState.pack.owned) : undefined}
+          inventory={storeState.status === "ready" ? [...founderCosmetics(storeState.pack.owned), ...(referralState.status === "ready" && referralState.data.unlocked ? [{ id: "friend-of-mahjong", name: "Friend of Mahjong tile", type: "profile_tile" as const, source: "8 verified friend sign-ups", owned: true, compatibleDisplays: ["showcase" as const] }] : [])] : undefined}
           inventoryStatus={storeState.status}
           onRefreshInventory={() => void loadStore()}
           onCustomize={() => { setProgressionOpen(false); setProfileEditorOpen(true); }}
@@ -4269,8 +4294,14 @@ export function App(
     );
   }
 
+  async function requestEmailSignInCode(email: string) {
+    await invitesClient.capture();
+    return stableIam.requestEmailCode(email);
+  }
+
   async function completeEmailSignIn(email: string, code: string, operationId: string, keepLoggedIn: boolean) {
     stableIam.setKeepLoggedIn(keepLoggedIn);
+    await invitesClient.capture();
     const identity = await stableIam.loginWithEmailCode(email, code, operationId);
     resetForNewSignIn();
     setIsGuestAccount(false);
@@ -4281,6 +4312,7 @@ export function App(
   const menuJourney = (view: "journey" | "inventory" | "chronicle") => <JourneyScreen
     view={view}
     embedded
+    referral={referralState.status === "ready" ? referralState.data : undefined}
     journey={progressionState.status === "ready" ? progressionState.snapshot.progression.journey : undefined}
     progression={progressionState.status === "ready" ? progressionState.snapshot.progression : undefined}
     profile={playerProfile}
@@ -4288,7 +4320,7 @@ export function App(
     matches={statisticsState.status === "ready" ? statisticsState.history : []}
     historyStatus={statisticsState.status === "idle" ? "loading" : statisticsState.status}
     onRetryHistory={() => void loadStatistics()}
-    inventory={storeState.status === "ready" ? founderCosmetics(storeState.pack.owned) : undefined}
+    inventory={storeState.status === "ready" ? [...founderCosmetics(storeState.pack.owned), ...(referralState.status === "ready" && referralState.data.unlocked ? [{ id: "friend-of-mahjong", name: "Friend of Mahjong tile", type: "profile_tile" as const, source: "8 verified friend sign-ups", owned: true, compatibleDisplays: ["showcase" as const] }] : [])] : undefined}
     inventoryStatus={storeState.status}
     loadState={progressionState.status === "idle" ? "loading" : progressionState.status}
     onRetry={() => void loadProgression()}
@@ -4310,7 +4342,7 @@ export function App(
           <>
             {sessionExpiredNotice && <p role="status">Your session expired. Please sign in again to continue.</p>}
             {sessionRestoreNotice && <p role="status">{t("auth.restoreFailed")}</p>}
-            <EmailCodeSignIn onRequestCode={(email) => stableIam.requestEmailCode(email)} onConfirm={completeEmailSignIn} />
+            <EmailCodeSignIn onRequestCode={requestEmailSignInCode} onConfirm={completeEmailSignIn} />
             <div className="auth-guest-option"><span>Just looking around?</span><button className="auth-guest-button" type="button" onClick={signInAsGuest}>{t("auth.continueGuest")}</button></div>
             <details className="auth-privacy"><summary>Privacy &amp; preferences</summary><div className="analytics-consent">
               <label className="email-auth-checkbox-label"><input type="checkbox" checked={optionalAnalyticsConsent} onChange={(event) => updateOptionalAnalyticsConsent(event.target.checked)} />{t("auth.analyticsConsent")}</label>
@@ -4340,6 +4372,7 @@ export function App(
                       guest={isGuestAccount}
                       onChange={updatePlayerProfile}
                       founderTileUnlocked={storeState.status === "ready" && storeState.pack.owned}
+                      friendTileUnlocked={referralState.status === "ready" && referralState.data.unlocked}
                     />
                     {isGuestAccount && <button className="secondary-action" onClick={() => setAccountUpgradeOpen(true)}>{t("header.createAccount")}</button>}
                   </>} />
@@ -4387,7 +4420,7 @@ export function App(
                   <div className="main-menu-play-heading"><h2>{translateSource("Play Mahjong")}</h2></div>
                 <GameModeMenu
                   partyComplete={partyState.status === "ready" && partyHasFullRoster(partyState.party)}
-                  partyPanel={<>{isGuestAccount && <GuestPartySignIn onRequestCode={(email) => stableIam.requestEmailCode(email)} onConfirm={completeEmailSignIn} />}
+                  partyPanel={<>{isGuestAccount && <GuestPartySignIn onRequestCode={requestEmailSignInCode} onConfirm={completeEmailSignIn} />}
                 {!isGuestAccount && (
                   <>
                     <PartyPanel
@@ -4614,12 +4647,13 @@ export function App(
 
 
                 <MainMenuTabs
-                  onSelect={(tab) => { if (tab === "store" || tab === "inventory") void loadStore(); }}
+                  onSelect={(tab) => { if (tab === "store" || tab === "inventory") void loadStore(); if (tab === "invites" || tab === "inventory") void loadReferrals(); }}
                   journey={<>
                     {menuJourney("journey")}
                     <MatchHistorySummaryButton onClick={() => { setStatisticsOpen(true); void loadStatistics(); }}>{statisticsState.status === "ready" && statisticsState.summary.hasPlayed ? t("header.winsGames", { wins: formatNumber(statisticsState.summary.wins), games: formatNumber(statisticsState.summary.handsPlayed) }) : t("header.matchHistory")}</MatchHistorySummaryButton>
                   </>}
                   inventory={menuJourney("inventory")}
+                  invites={<InviteFriends state={referralState} guest={isGuestAccount} onRetry={() => void loadReferrals()} onEquip={() => setProfileEditorOpen(true)} signIn={<GuestPartySignIn title="Sign in to invite friends" description="Use your email account to get a personal invite link and track verified sign-ups." onRequestCode={requestEmailSignInCode} onConfirm={completeEmailSignIn} />} />}
                   chronicle={menuJourney("chronicle")}
                   store={<StoreScreen embedded state={storeState} purchasing={storePurchasing} onPurchase={() => void purchaseFounderPack()} onRefresh={() => void loadStore()} onClose={() => undefined} />}
                 />

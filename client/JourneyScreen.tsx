@@ -18,6 +18,7 @@ import {
 
 export interface JourneyScreenProps {
   journey?: PlayerJourney;
+  referral?: { count: number; unlocked: boolean; unlocked_at?: string };
   matches?: readonly MatchHistoryEntry[];
   historyStatus?: "loading" | "ready" | "error";
   onRetryHistory?: () => void;
@@ -37,7 +38,7 @@ export interface JourneyScreenProps {
 
 const number = (value: number | undefined) => typeof value === "number" && Number.isFinite(value) ? formatNumber(value) : "—";
 
-export function JourneyScreen({ view = "journey", journey, matches = [], historyStatus = "ready", onRetryHistory, profile, statistics, inventory, inventoryStatus = "ready", loadState = "ready", onRetry, onRefreshInventory, onCustomize, onClose, embedded = false }: JourneyScreenProps) {
+export function JourneyScreen({ view = "journey", journey, referral, matches = [], historyStatus = "ready", onRetryHistory, profile, statistics, inventory, inventoryStatus = "ready", loadState = "ready", onRetry, onRefreshInventory, onCustomize, onClose, embedded = false }: JourneyScreenProps) {
   const simulation = useProgressionSimulation();
   if (simulation) {
     journey = simulationJourney(simulation);
@@ -74,7 +75,7 @@ export function JourneyScreen({ view = "journey", journey, matches = [], history
   const selectedStage = chronicleStage(selected ? steps.indexOf(selected) : -1);
   const currentStage = chronicleStage(earned.length - 1);
   const upcomingStage = CHRONICLE_STAGES.find((stage) => stage.milestoneIndex > earned.length - 1 && steps[stage.milestoneIndex]);
-  const achievements = journey ? legacyAchievements(journey) : [];
+  const achievements = journey ? legacyAchievements(journey, simulation ? undefined : referral) : [];
   const visibleLegacy = achievements.filter((item) => item.category !== "Anniversaries" && matchesCompletion(item.unlocked));
   const preview = journey ? publicProfilePreview(profile, journey, inventory ?? [], showcased) : undefined;
   const owned = (inventory ?? []).filter((item) => item.owned === true);
@@ -285,10 +286,8 @@ function AchievementListPanel({ id, labelledBy, active, resetKey, children }: {
   }, [active, resetKey]);
   const scroll = (direction: number) => scroller.current?.scrollBy({ top: direction * scroller.current.clientHeight * .75, behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   return <div id={id} role="tabpanel" aria-labelledby={labelledBy} hidden={!active} className="journey-list-panel">
-    {bounds.overflow && <div className="journey-scroll-top-hint">{tr("Scrollable list ↕")}</div>}
-    <div ref={scroller} className="journey-collection-scroll" tabIndex={0} role="region" aria-labelledby={labelledBy} aria-describedby={`${id}-scroll-hint`} onScroll={measure}><div>{children}</div></div>
+    <div ref={scroller} className="journey-collection-scroll" tabIndex={0} role="region" aria-labelledby={labelledBy} onScroll={measure}><div>{children}</div></div>
     <div className="journey-scroll-controls">
-      <span id={`${id}-scroll-hint`}>{tr(bounds.down ? "Scroll for more achievements ↓" : bounds.overflow ? "End of achievement list" : "All matching achievements shown")}</span>
       <div><button type="button" aria-label={tr("Scroll achievements up")} disabled={!bounds.up} onClick={() => scroll(-1)}>↑</button><button type="button" aria-label={tr("Scroll achievements down")} disabled={!bounds.down} onClick={() => scroll(1)}>↓</button></div>
     </div>
   </div>;

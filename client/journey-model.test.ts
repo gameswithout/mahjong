@@ -78,3 +78,10 @@ it("keeps hand Prestige and rotation achievements independent", () => {
   expect(achievements.find(item => item.id === "rotation-1")?.unlocked).toBe(false);
   expect(prestigeProgress({ ...source, completed_hands: undefined }).earned).toHaveLength(0);
 });
+
+it("projects the eight-referral achievement only from server-verified conversion status", () => {
+  const pending = legacyAchievements(journey, { count: 7, unlocked: false }).find(item => item.id === "friend-of-mahjong")!;
+  expect(pending.target).toBe(8); expect(pending.current).toBe(7); expect(pending.unlocked).toBe(false);
+  const awarded = legacyAchievements(journey, { count: 8, unlocked: true, unlocked_at: "2026-12-29T00:00:00Z" }).find(item => item.id === "friend-of-mahjong")!;
+  expect(awarded.unlocked).toBe(true); expect(awarded.unlockedAt).toBe("2026-12-29T00:00:00Z");
+});
