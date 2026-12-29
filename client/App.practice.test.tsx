@@ -13,6 +13,9 @@ import { ProgressionError } from "./progression";
 import type { MatchRuntimeConnection, MatchRuntimeConnectionOptions } from "./match-runtime";
 import { SessionLookupError, type SessionClient } from "./session";
 
+import { browserMatchResumeStore } from "./match-resume";
+import { saveRememberedSession } from "./remembered-session";
+
 const dependencies = vi.hoisted(() => ({
   createJadeClient: vi.fn(),
   createMatchmakingClient: vi.fn(),
@@ -371,6 +374,50 @@ describe("App Practice journey", () => {
     await clickAndFlush(container, "Sign out of this browser");
     expect(clearSession).toHaveBeenCalledOnce();
     expect(container.querySelector("#email-code-address")).not.toBeNull();
+  });
+
+  it("restores a remembered email identity before an old guest match pointer", async () => {
+    saveRememberedSession({ refreshToken: "saved-refresh", kind: "full", expiresAt: Date.now() + 60000 });
+    browserMatchResumeStore.save({ sessionId: "old-guest-match", userId: "old-guest" });
+    const loginAsGuest = vi.fn();
+    const iam = {
+      restoreRememberedSession: vi.fn().mockResolvedValue({ userId: "email-player", isGuest: false }),
+      loginAsGuest, getAuthenticatedSdk: vi.fn().mockReturnValue({}), getAccessToken: vi.fn().mockReturnValue("email-token"),
+    } as unknown as BrowserIam;
+    act(() => root.render(<App iam={iam} />));
+    await vi.waitFor(() => expect(container.textContent).toContain("Play Casual"));
+    expect(loginAsGuest).not.toHaveBeenCalled();
+    expect(container.querySelector(".guest-party-signin")).toBeNull();
+    expect(browserMatchResumeStore.load()).toBeNull();
+    expect(sessionClient.getSession).not.toHaveBeenCalledWith("old-guest-match");
+  });
+
+  it.each(["missing", "network"])("does not silently become a guest when saved email restoration fails: %s", async (failure) => {
+    saveRememberedSession({ refreshToken: "saved-refresh", kind: "full", expiresAt: Date.now() + 60000 });
+    browserMatchResumeStore.save({ sessionId: "old-guest-match", userId: "old-guest" });
+    const loginAsGuest = vi.fn();
+    const restoreRememberedSession = failure === "missing" ? vi.fn().mockResolvedValue(null) : vi.fn().mockRejectedValue(new Error("offline"));
+    const iam = { restoreRememberedSession, loginAsGuest } as unknown as BrowserIam;
+    act(() => root.render(<App iam={iam} />));
+    await vi.waitFor(() => expect(container.textContent).toContain("Your saved sign-in could not be restored"));
+    expect(container.querySelector("#email-code-address")).not.toBeNull();
+    expect(loginAsGuest).not.toHaveBeenCalled();
+    expect(browserMatchResumeStore.load()).toBeNull();
+    expect(container.textContent).not.toContain("Play Casual");
+  });
+
+  it("reuses a restored identity to resume its own match without another device login", async () => {
+    browserMatchResumeStore.save({ sessionId: "old-guest-match", userId: "restored-player" });
+    vi.mocked(sessionClient.getSession).mockRejectedValueOnce(new Error("match ended"));
+    const loginAsGuest = vi.fn();
+    const iam = {
+      restoreRememberedSession: vi.fn().mockResolvedValue({ userId: "restored-player", isGuest: true }),
+      loginAsGuest, getAuthenticatedSdk: vi.fn().mockReturnValue({}), getAccessToken: vi.fn().mockReturnValue("restored-token"),
+    } as unknown as BrowserIam;
+    act(() => root.render(<App iam={iam} />));
+    await vi.waitFor(() => expect(container.textContent).toContain("Play Casual"));
+    expect(loginAsGuest).not.toHaveBeenCalled();
+    expect(sessionClient.getSession).toHaveBeenCalledWith("old-guest-match");
   });
 
   it("joins a service-assigned Casual table with two humans without creating a private Bot table", async () => {

@@ -1073,5 +1073,7 @@
   "party.tableTogether": {"context": "Full party table celebration", "en": "Four seats. One table.", "zh-CN": "四人齐聚，同享一桌。", "zh-TW": "四人齊聚，同享一桌。", "status": "ai_draft"},
   "party.completeRoster": {"context": "Full party table celebration", "en": "Full party players", "zh-CN": "完整队伍成员", "zh-TW": "完整隊伍成員", "status": "ai_draft"},
   "party.joinedLabel": {"context": "Full party table celebration", "en": "Joined", "zh-CN": "已加入", "zh-TW": "已加入", "status": "ai_draft"},
-  "party.removeNamed": {"context": "Full party table celebration", "en": "Remove {name} from party", "zh-CN": "将 {name} 移出队伍", "zh-TW": "將 {name} 移出隊伍", "status": "ai_draft"}
+  "party.removeNamed": {"context": "Full party table celebration", "en": "Remove {name} from party", "zh-CN": "将 {name} 移出队伍", "zh-TW": "將 {name} 移出隊伍", "status": "ai_draft"},
+  "auth.restoreFailed": {"context": "Guest versus saved account sign-in", "en": "Your saved sign-in could not be restored. Sign in with email to continue.", "zh-CN": "无法恢复已保存的登录状态。请使用电子邮箱重新登录。", "zh-TW": "無法恢復已儲存的登入狀態。請使用電子郵件重新登入。", "status": "ai_draft"},
+  "auth.guestSession": {"context": "Guest versus saved account sign-in", "en": "Guest session", "zh-CN": "访客会话", "zh-TW": "訪客工作階段", "status": "ai_draft"}
 }

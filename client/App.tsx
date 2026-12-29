@@ -2,6 +2,8 @@ import { restoreAnalyticsChoice } from "./settings";
 import { pollRankedTicket, RANKED_TIMEOUT_MESSAGE } from "./ranked-matchmaking";
 import { casualPartySessionId, isCasualBotTable, newCasualPartyMatch } from "./casual-party";
 import { EmailCodeSignIn } from "./EmailCodeSignIn";
+import { GuestPartySignIn } from "./GuestPartySignIn";
+import { readRememberedSession } from "./remembered-session";
 import { MatchHistorySummaryButton } from "./MatchHistoryTable";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
@@ -533,6 +535,7 @@ export function App(
   const [storeState, setStoreState] = useState<StoreScreenState>({ status: "loading" });
   const [storePurchasing, setStorePurchasing] = useState(false);
   const [accountUpgradeOpen, setAccountUpgradeOpen] = useState(false);
+  const [sessionRestoreNotice, setSessionRestoreNotice] = useState(false);
   // undefined = closed, null = general lobby feedback, string = result report.
   const [feedbackSessionId, setFeedbackSessionId] =
     useState<string | null | undefined>(undefined);
@@ -1062,28 +1065,42 @@ export function App(
     };
   }, []);
 
-  // One-shot on mount: if a fresh guest resume pointer survives from a prior
-  // page load, rejoin that match instead of showing the sign-in screen. The
-  // ref guard keeps React StrictMode's double effect invocation from starting
-  // two resumes.
+  // A remembered sign-in owns the identity. A guest match pointer may only
+  // resume under that same identity, never replace it through device login.
   useEffect(() => {
-    if (resumeStartedRef.current) {
-      return;
-    }
+    if (resumeStartedRef.current) return;
     resumeStartedRef.current = true;
     const pointer = browserMatchResumeStore.load();
-    if (pointer) {
-      void resumeMatch(pointer);
-    } else if (stableIam.restoreRememberedSession) {
-      setState({ status: "signing_in" });
-      void stableIam.restoreRememberedSession().then((identity) => {
-        if (!identity) { setState({ status: "idle" }); return; }
+    const remembered = readRememberedSession();
+    if (!pointer && !stableIam.restoreRememberedSession) return;
+    setState({ status: "signing_in" });
+    void (async () => {
+      let identity: { userId: string; isGuest: boolean } | null = null;
+      if (stableIam.restoreRememberedSession) {
+        try { identity = await stableIam.restoreRememberedSession(); }
+        catch { /* A known email session must not fall back to guest login. */ }
+      }
+      if (identity) {
         setIsGuestAccount(identity.isGuest);
         authMethodRef.current = identity.isGuest ? "guest" : "email";
-        connectLobbyAfterSignIn(identity.userId);
-      }).catch(() => setState({ status: "idle" }));
-    }
-    // resumeMatch is a stable component-scoped closure; this runs once.
+        if (pointer?.userId === identity.userId) {
+          await resumeMatch(pointer, identity);
+        } else {
+          if (pointer) browserMatchResumeStore.clear();
+          connectLobbyAfterSignIn(identity.userId);
+        }
+        return;
+      }
+      if (remembered?.kind === "full") {
+        browserMatchResumeStore.clear();
+        setSessionRestoreNotice(true);
+        setState({ status: "idle" });
+        return;
+      }
+      if (pointer) await resumeMatch(pointer);
+      else setState({ status: "idle" });
+    })();
+    // One startup attempt; the ref also guards StrictMode's mount replay.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -1944,6 +1961,7 @@ export function App(
   // care how the player authenticated.
   function connectLobbyAfterSignIn(userId: string) {
     setSessionExpiredNotice(false);
+    setSessionRestoreNotice(false);
     setState({ status: "signed_in", userId, lobbyStatus: "connecting" });
     void loadJadeAccount();
     void loadProgression();
@@ -2035,15 +2053,14 @@ export function App(
   // fails, a different guest now owns the device, the session is gone) drops
   // the pointer and falls back to a normal signed-in lobby or the sign-in
   // screen, never an error panel the player cannot act on.
-  async function resumeMatch(pointer: MatchResumePointer) {
+  async function resumeMatch(pointer: MatchResumePointer, restoredIdentity?: Pick<GuestIdentity, "userId" | "isGuest">) {
     setMatchRuntimeState({ status: "preparing", message: "Resuming your match…" });
     setState({ status: "signing_in" });
-    authMethodRef.current = "guest";
-
-    let identity: GuestIdentity;
+    let identity: Pick<GuestIdentity, "userId" | "isGuest">;
     try {
-      identity = await stableIam.loginAsGuest();
+      identity = restoredIdentity ?? await stableIam.loginAsGuest();
       setIsGuestAccount(identity.isGuest);
+      authMethodRef.current = identity.isGuest ? "guest" : "email";
     } catch (error) {
       browserMatchResumeStore.clear();
       setMatchRuntimeState({ status: "idle" });
@@ -4252,6 +4269,15 @@ export function App(
     );
   }
 
+  async function completeEmailSignIn(email: string, code: string, operationId: string, keepLoggedIn: boolean) {
+    stableIam.setKeepLoggedIn(keepLoggedIn);
+    const identity = await stableIam.loginWithEmailCode(email, code, operationId);
+    resetForNewSignIn();
+    setIsGuestAccount(false);
+    authMethodRef.current = "email";
+    connectLobbyAfterSignIn(identity.userId);
+  }
+
   const menuJourney = (view: "journey" | "inventory" | "chronicle") => <JourneyScreen
     view={view}
     embedded
@@ -4283,14 +4309,8 @@ export function App(
         {state.status === "idle" && (
           <>
             {sessionExpiredNotice && <p role="status">Your session expired. Please sign in again to continue.</p>}
-            <EmailCodeSignIn onRequestCode={(email) => stableIam.requestEmailCode(email)} onConfirm={async (email, code, operationId, keepLoggedIn) => {
-              stableIam.setKeepLoggedIn(keepLoggedIn);
-              const identity = await stableIam.loginWithEmailCode(email, code, operationId);
-              resetForNewSignIn();
-              setIsGuestAccount(false);
-              authMethodRef.current = "email";
-              connectLobbyAfterSignIn(identity.userId);
-            }} />
+            {sessionRestoreNotice && <p role="status">{t("auth.restoreFailed")}</p>}
+            <EmailCodeSignIn onRequestCode={(email) => stableIam.requestEmailCode(email)} onConfirm={completeEmailSignIn} />
             <div className="auth-guest-option"><span>Just looking around?</span><button className="auth-guest-button" type="button" onClick={signInAsGuest}>{t("auth.continueGuest")}</button></div>
             <details className="auth-privacy"><summary>Privacy &amp; preferences</summary><div className="analytics-consent">
               <label className="email-auth-checkbox-label"><input type="checkbox" checked={optionalAnalyticsConsent} onChange={(event) => updateOptionalAnalyticsConsent(event.target.checked)} />{t("auth.analyticsConsent")}</label>
@@ -4367,7 +4387,7 @@ export function App(
                   <div className="main-menu-play-heading"><h2>{translateSource("Play Mahjong")}</h2></div>
                 <GameModeMenu
                   partyComplete={partyState.status === "ready" && partyHasFullRoster(partyState.party)}
-                  partyPanel={<>{isGuestAccount && <p>{translateSource("Sign in to add friends and play Casual as a party.")}</p>}
+                  partyPanel={<>{isGuestAccount && <GuestPartySignIn onRequestCode={(email) => stableIam.requestEmailCode(email)} onConfirm={completeEmailSignIn} />}
                 {!isGuestAccount && (
                   <>
                     <PartyPanel

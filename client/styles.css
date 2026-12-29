@@ -5724,3 +5724,11 @@ h1 {
   .is-full-party .party-actions > .secondary-action { width: auto; flex: 0 0 auto; }
   .is-full-party .party-code-share { min-width: 0; flex: 1 1 200px; }
 }
+
+.guest-party-signin h2 { margin: 0 0 12px; font-family: inherit; font-size: 20px; }
+.guest-party-signin > p { color: #c3cecc; font-size: 14px; line-height: 1.6; margin: 0 0 18px; max-width: 360px; }
+.guest-party-signin > .secondary-action { min-height: 44px; border-radius: 8px; font-size: 13px; margin-top: 0; }
+.guest-party-signin .email-auth-panel { margin: 0; padding: 0; border: 0; }
+.guest-party-signin .email-auth-panel h2 { font-size: 23px; }
+.guest-party-cancel { min-height: 44px; margin-top: 10px; padding: 8px 0; background: transparent; color: #e7d4a4; font-size: 12px; text-decoration: underline; text-underline-offset: 3px; }
+.guest-account-label { display: inline-block; padding: 4px 7px; border: 1px solid #ffffff25; border-radius: 5px; color: #c3cecc; font-size: 10px; margin-bottom: 12px; }

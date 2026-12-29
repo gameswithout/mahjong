@@ -152,7 +152,7 @@ describe("App social feature access", () => {
     vi.clearAllMocks();
   });
 
-  async function enterLobby(isGuest: boolean): Promise<void> {
+  async function enterLobby(isGuest: boolean): Promise<BrowserIam> {
     const iam = {
       loginAsGuest: vi.fn().mockResolvedValue({
         userId: "player-1",
@@ -161,6 +161,9 @@ describe("App social feature access", () => {
       }),
       getAuthenticatedSdk: vi.fn().mockReturnValue({}),
       getAccessToken: vi.fn().mockReturnValue("player-token"),
+      requestEmailCode: vi.fn().mockResolvedValue("email-operation"),
+      loginWithEmailCode: vi.fn().mockResolvedValue({ userId: "email-player", isGuest: false }),
+      setKeepLoggedIn: vi.fn(),
     } as unknown as BrowserIam;
 
     act(() => root.render(<App iam={iam} />));
@@ -172,6 +175,7 @@ describe("App social feature access", () => {
       await Promise.resolve();
     });
     await vi.waitFor(() => expect(container.textContent).toContain("Play Casual"));
+    return iam;
   }
 
   it("does not render or request friends and party features for a guest", async () => {
@@ -184,6 +188,35 @@ describe("App social feature access", () => {
     expect(dependencies.createPartyClient).not.toHaveBeenCalled();
     expect(friendsClient.list).not.toHaveBeenCalled();
     expect(partyClient.current).not.toHaveBeenCalled();
+  });
+
+  it("lets a guest sign in with an email code directly from the Casual card", async () => {
+    const iam = await enterLobby(true);
+    await act(async () => { button(container, "Sign in with email").click(); });
+    const email = container.querySelector<HTMLInputElement>('#email-code-address')!;
+    expect(document.activeElement).toBe(email);
+    function input(element: HTMLInputElement, value: string) {
+      act(() => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(element, value); element.dispatchEvent(new Event("input", { bubbles: true })); });
+    }
+    input(email, "player@example.com");
+    await act(async () => { email.closest("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })); });
+    expect(iam.requestEmailCode).toHaveBeenCalledWith("player@example.com");
+    const code = container.querySelector<HTMLInputElement>('#email-one-time-code')!;
+    input(code, "1234");
+    await act(async () => { code.closest("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })); });
+    expect(iam.loginWithEmailCode).toHaveBeenCalledWith("player@example.com", "1234", "email-operation");
+    await vi.waitFor(() => expect(container.querySelector(".friends-panel")).not.toBeNull());
+    expect(container.querySelector(".guest-party-signin")).toBeNull();
+  });
+
+  it("can dismiss Casual sign-in and keep playing as a guest", async () => {
+    const iam = await enterLobby(true);
+    await act(async () => { button(container, "Sign in with email").click(); });
+    await act(async () => { button(container, "Cancel").click(); });
+    expect(container.querySelector('#email-code-address')).toBeNull();
+    expect(document.activeElement?.textContent).toBe("Sign in with email");
+    expect(iam.loginWithEmailCode).not.toHaveBeenCalled();
+    expect(container.textContent).toContain("Play Casual");
   });
 
   it("shows Store errors in the signed-in Store without a guest-login message", async () => {

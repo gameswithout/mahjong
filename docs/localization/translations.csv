@@ -916,3 +916,5 @@
 "party.completeRoster","Full party table celebration","Full party players","完整队伍成员","完整隊伍成員","ai_draft"
 "party.joinedLabel","Full party table celebration","Joined","已加入","已加入","ai_draft"
 "party.removeNamed","Full party table celebration","Remove {name} from party","将 {name} 移出队伍","將 {name} 移出隊伍","ai_draft"
+"auth.restoreFailed","Guest versus saved account sign-in","Your saved sign-in could not be restored. Sign in with email to continue.","无法恢复已保存的登录状态。请使用电子邮箱重新登录。","無法恢復已儲存的登入狀態。請使用電子郵件重新登入。","ai_draft"
+"auth.guestSession","Guest versus saved account sign-in","Guest session","访客会话","訪客工作階段","ai_draft"
