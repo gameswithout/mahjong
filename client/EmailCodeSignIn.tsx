@@ -63,10 +63,7 @@ export function EmailCodeSignIn({ onRequestCode, onConfirm }: {
   }
 
   return <section className="email-auth-panel" aria-labelledby="email-code-title">
-    <div className="email-auth-step" aria-label={operationId ? "Step 2 of 2" : "Step 1 of 2"}>
-      <span className="email-auth-step-active" /><span className={operationId ? "email-auth-step-active" : ""} />
-      <span>{operationId ? "02 / VERIFY EMAIL" : "01 / YOUR EMAIL"}</span>
-    </div>
+    <span className="sr-only">Step {operationId ? "2" : "1"} of 2</span>
     <h2 id="email-code-title">{operationId ? "Check your email" : "Your seat is waiting"}</h2>
     <p className="email-auth-intro">{operationId ? "Enter the one-time code sent to" : "Sign in or create an account with your email. No password to remember."}</p>
     {operationId && <div className="email-auth-destination"><strong>{email}</strong><button className="email-auth-link" type="button" disabled={busy} aria-label="Use another email" onClick={() => {
@@ -80,13 +77,13 @@ export function EmailCodeSignIn({ onRequestCode, onConfirm }: {
       </> : <>
         <label htmlFor="email-one-time-code">Verification code</label>
         <input ref={codeInput} className="session-input email-auth-code" id="email-one-time-code" name="verification-code" type="text" inputMode="numeric" autoComplete="one-time-code" autoCapitalize="none" spellCheck={false} pattern="[0-9]*" enterKeyHint="go" placeholder="Enter code" required disabled={busy} value={code} onChange={(event) => { setCode(event.target.value.replace(/\s/g, "")); setError(""); }} aria-invalid={error ? true : undefined} aria-describedby={`email-code-hint${error ? " email-auth-error" : ""}`} />
-        <p id="email-code-hint" className="email-auth-hint">You can paste the code directly from your email.</p>
+        <p id="email-code-hint" className="sr-only">You can paste the code directly from your email.</p>
       </>}
       {error && <p id="email-auth-error" className="session-error" role="alert">{error}</p>}
-      {operationId && <div className="email-auth-remember"><label className="email-auth-checkbox-label"><input type="checkbox" checked={keepLoggedIn} disabled={busy} onChange={(event) => setKeepLoggedIn(event.target.checked)} /> Keep me logged in</label><p>On this browser for up to 30 days. Use on a personal device.</p></div>}
+      {operationId && <div className="email-auth-remember"><label className="email-auth-checkbox-label"><input type="checkbox" checked={keepLoggedIn} disabled={busy} onChange={(event) => setKeepLoggedIn(event.target.checked)} title="Use on a personal device" /> Keep me logged in <span>Up to 30 days</span></label></div>}
       <button className="primary-action email-auth-submit" type="submit" disabled={busy}>{busy ? (pendingAction === "verify" ? "Verifying…" : "Sending code…") : operationId ? "Verify and continue" : "Send email code"}<span aria-hidden="true"> →</span></button>
       <p className="sr-only" role="status">{notice}</p>
-      {operationId && <div className="email-auth-resend"><span>Didn’t get an email?</span><button className="email-auth-link" type="button" disabled={busy || secondsLeft > 0} onClick={() => { void submit(true); }}>{secondsLeft > 0 ? `Resend in ${secondsLeft}s` : "Request a new code"}</button><p>Check your spam folder, or use Change above to check your address.</p></div>}
+      {operationId && <div className="email-auth-resend"><span>Didn’t get an email?</span><button className="email-auth-link" type="button" disabled={busy || secondsLeft > 0} onClick={() => { void submit(true); }}>{secondsLeft > 0 ? `Resend in ${secondsLeft}s` : "Request a new code"}</button><p>Check your spam folder.</p></div>}
     </form>
   </section>;
 }
