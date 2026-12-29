@@ -129,6 +129,11 @@ export function activeMembers(party: Party): PartyMember[] {
   );
 }
 
+// Reserved invitations and disconnected seats do not complete a joined party.
+export function partyHasFullRoster(party: Party): boolean {
+  return new Set(activeMembers(party).map(member => member.userId)).size === PARTY_MAX_PLAYERS;
+}
+
 function readParty(value: unknown): Party | null {
   if (!value || typeof value !== "object") {
     return null;

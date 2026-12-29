@@ -15,7 +15,8 @@ function QueueTimer({ active, ranked = false }: { active: boolean; ranked?: bool
   return <p className="game-mode-timer" aria-label={active ? "Matchmaking duration" : undefined}>{active ? `${duration} elapsed${ranked ? " · 2:00 maximum" : ""}` : "\u00a0"}</p>;
 }
 
-export function GameModeMenu({ partyPanel, friendsPanel, onPlayRanked, rankedBusy = false, rankedUnavailable = false, rankedStatus, rankedBalance, onCancelRanked, onPlayUnranked, unrankedBusy = false, unrankedUnavailable = false, unrankedStatus, onCancelUnranked }: {
+export function GameModeMenu({ partyPanel, friendsPanel, partyComplete = false, onPlayRanked, rankedBusy = false, rankedUnavailable = false, rankedStatus, rankedBalance, onCancelRanked, onPlayUnranked, unrankedBusy = false, unrankedUnavailable = false, unrankedStatus, onCancelUnranked }: {
+  partyComplete?: boolean;
   partyPanel?: ReactNode;
   friendsPanel?: ReactNode;
   onPlayRanked: () => void;
@@ -35,7 +36,7 @@ export function GameModeMenu({ partyPanel, friendsPanel, onPlayRanked, rankedBus
   return (
     <section className="game-mode-menu" aria-label={tr("Choose your game mode")}>
       <div className="game-mode-grid">
-        <section className="game-mode-card game-mode-direct casual-party-card" aria-labelledby="unranked-title">
+        <section className={`game-mode-card game-mode-direct casual-party-card${partyComplete ? " is-full-party" : ""}`} aria-labelledby="unranked-title">
         <div className="casual-party-layout mode-card-layout">
         <div className="casual-play-pane mode-play-pane">
           <span className="status-label">{tr("Play your way")}</span>
@@ -50,9 +51,9 @@ export function GameModeMenu({ partyPanel, friendsPanel, onPlayRanked, rankedBus
           <div className="game-mode-cancel-slot">{unrankedBusy && onCancelUnranked && <button className="text-action game-mode-cancel" type="button" onClick={onCancelUnranked}>{tr("Cancel")}</button>}</div>
           </div>
         </div>
-        {partyPanel && friendsPanel && <div className="casual-social-switch" role="group" aria-label={t("social.views")}><button type="button" aria-pressed={socialView === "party"} onClick={() => setSocialView("party")}>{tr("Party")}</button><button type="button" aria-pressed={socialView === "friends"} onClick={() => setSocialView("friends")}>{tr("Friends")}</button></div>}
-        {partyPanel && <div data-social-active={socialView === "party"} className="casual-party-pane" aria-label={tr("Party")}>{partyPanel}</div>}
-        {friendsPanel && <div data-social-active={socialView === "friends"} className="casual-friends-pane">{friendsPanel}</div>}
+        {partyPanel && friendsPanel && !partyComplete && <div className="casual-social-switch" role="group" aria-label={t("social.views")}><button type="button" aria-pressed={socialView === "party"} onClick={() => setSocialView("party")}>{tr("Party")}</button><button type="button" aria-pressed={socialView === "friends"} onClick={() => setSocialView("friends")}>{tr("Friends")}</button></div>}
+        {partyPanel && <div data-social-active={partyComplete || socialView === "party"} className="casual-party-pane" aria-label={tr("Party")}>{partyPanel}</div>}
+        {friendsPanel && !partyComplete && <div data-social-active={socialView === "friends"} className="casual-friends-pane">{friendsPanel}</div>}
         </div>
         </section>
         <section className="game-mode-card game-mode-direct ranked-leaderboard-card" aria-labelledby="ranked-title">

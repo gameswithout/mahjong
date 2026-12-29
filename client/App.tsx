@@ -49,7 +49,7 @@ import { queueElapsedLabel, queueHealth, queueHealthMessage } from "./queue-heal
 import { TutorialScreen } from "./tutorial/TutorialScreen";
 import { createFriendsClient, FriendsError, type Friend, type FriendRequest } from "./friends";
 import { FriendsPanel, type FriendsState } from "./FriendsPanel";
-import { createPartyClient, PartyError, partyIsFull, type Party } from "./party";
+import { createPartyClient, PartyError, partyIsFull, partyHasFullRoster, type Party } from "./party";
 import { PartyPanel, type PartyState } from "./PartyPanel";
 import type { TutorialEvent } from "./tutorial/analytics";
 import {
@@ -4366,10 +4366,12 @@ export function App(
                 <div className="main-menu-play">
                   <div className="main-menu-play-heading"><h2>{translateSource("Play Mahjong")}</h2></div>
                 <GameModeMenu
+                  partyComplete={partyState.status === "ready" && partyHasFullRoster(partyState.party)}
                   partyPanel={<>{isGuestAccount && <p>{translateSource("Sign in to add friends and play Casual as a party.")}</p>}
                 {!isGuestAccount && (
                   <>
                     <PartyPanel
+                      profiles={{ [state.userId]: playerProfile }}
                       displayNames={friendsState.status === "ready" ? Object.fromEntries(friendsState.friends.filter(friend => friend.displayName).map(friend => [friend.userId, friend.displayName!])) : undefined}
                       state={partyState}
                       ownUserId={state.userId}

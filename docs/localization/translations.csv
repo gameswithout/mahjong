@@ -911,3 +911,8 @@
 "friends.copiedShort","Copy action success","Copied","已复制","已複製","ai_draft"
 "social.views","Social panel accessibility label","Party and friends","队伍与好友","隊伍與好友","ai_draft"
 "party.invitationsLabel","Social panel accessibility label","Party invitations","队伍邀请","隊伍邀請","ai_draft"
+"party.tableComplete","Full party table celebration","Your table is complete","你们的牌桌已齐","你們的牌桌已齊","ai_draft"
+"party.tableTogether","Full party table celebration","Four seats. One table.","四人齐聚，同享一桌。","四人齊聚，同享一桌。","ai_draft"
+"party.completeRoster","Full party table celebration","Full party players","完整队伍成员","完整隊伍成員","ai_draft"
+"party.joinedLabel","Full party table celebration","Joined","已加入","已加入","ai_draft"
+"party.removeNamed","Full party table celebration","Remove {name} from party","将 {name} 移出队伍","將 {name} 移出隊伍","ai_draft"

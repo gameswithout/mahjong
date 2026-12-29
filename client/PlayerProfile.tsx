@@ -133,7 +133,7 @@ export function PlayerProfileEditor({
   );
 }
 
-function ProfileTile({ id }: { id: string }) {
+export function ProfileTile({ id }: { id: string }) {
   const label = simulationTileLabel(id);
   return label ? <span className="achievement-tile-face" role="img" aria-label={label}>{label}</span> : <TileFace id={id} size="sm" />;
 }
