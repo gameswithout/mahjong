@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { resetSimulation, simulateRotation, useProgressionSimulation } from "./progression-simulator";
-import { translateSource as tr } from "./i18n";
+import { t, translateSource as tr } from "./i18n";
 
 function QueueTimer({ active, ranked = false }: { active: boolean; ranked?: boolean }) {
   const [elapsed, setElapsed] = useState(0);
@@ -31,6 +31,7 @@ export function GameModeMenu({ partyPanel, friendsPanel, onPlayRanked, rankedBus
   onCancelUnranked?: () => void;
 }) {
   const simulation = useProgressionSimulation();
+  const [socialView, setSocialView] = useState<"party" | "friends">("party");
   return (
     <section className="game-mode-menu" aria-label={tr("Choose your game mode")}>
       <div className="game-mode-grid">
@@ -49,8 +50,9 @@ export function GameModeMenu({ partyPanel, friendsPanel, onPlayRanked, rankedBus
           <div className="game-mode-cancel-slot">{unrankedBusy && onCancelUnranked && <button className="text-action game-mode-cancel" type="button" onClick={onCancelUnranked}>{tr("Cancel")}</button>}</div>
           </div>
         </div>
-        {partyPanel && <div className="casual-party-pane" aria-label={tr("Party")}>{partyPanel}</div>}
-        {friendsPanel && <div className="casual-friends-pane">{friendsPanel}</div>}
+        {partyPanel && friendsPanel && <div className="casual-social-switch" role="group" aria-label={t("social.views")}><button type="button" aria-pressed={socialView === "party"} onClick={() => setSocialView("party")}>{tr("Party")}</button><button type="button" aria-pressed={socialView === "friends"} onClick={() => setSocialView("friends")}>{tr("Friends")}</button></div>}
+        {partyPanel && <div data-social-active={socialView === "party"} className="casual-party-pane" aria-label={tr("Party")}>{partyPanel}</div>}
+        {friendsPanel && <div data-social-active={socialView === "friends"} className="casual-friends-pane">{friendsPanel}</div>}
         </div>
         </section>
         <section className="game-mode-card game-mode-direct ranked-leaderboard-card" aria-labelledby="ranked-title">

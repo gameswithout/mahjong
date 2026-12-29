@@ -1,9 +1,6 @@
 import { useState } from "react";
-
 import type { Friend, FriendRequest, PresenceState } from "./friends";
 import { t, type MessageKey } from "./i18n";
-
-// AGS owns friendships and request acceptance. Discovery uses player IDs.
 
 export type FriendsState =
   | { status: "idle" }
@@ -24,11 +21,11 @@ const PRESENCE_LABEL: Record<PresenceState, MessageKey> = {
   invisible: "friends.offline",
   offline: "friends.offline",
 };
-
-// Short enough to read aloud, long enough to be unambiguous in a list.
-function shortId(userId: string): string {
-  return userId.length <= 12 ? userId : `${userId.slice(0, 8)}…${userId.slice(-4)}`;
+function shortId(id: string) {
+  return id.length <= 12 ? id : `${id.slice(0, 8)}…${id.slice(-4)}`;
 }
+const available = (friend: Friend) =>
+  ["online", "away", "busy"].includes(friend.presence);
 
 export function FriendsPanel({
   state,
@@ -44,27 +41,47 @@ export function FriendsPanel({
 }: {
   state: FriendsState;
   ownUserId?: string;
-  onAdd: (userId: string) => void;
-  onAccept: (userId: string) => void;
-  onReject: (userId: string) => void;
-  onCancel: (userId: string) => void;
-  onUnfriend: (userId: string) => void;
+  onAdd: (id: string) => void;
+  onAccept: (id: string) => void;
+  onReject: (id: string) => void;
+  onCancel: (id: string) => void;
+  onUnfriend: (id: string) => void;
   onRetry: () => void;
-  onInviteToParty?: (userId: string) => void;
+  onInviteToParty?: (id: string) => void;
   canInviteToParty?: boolean;
 }) {
   const [addValue, setAddValue] = useState("");
   const [addError, setAddError] = useState<string | null>(null);
+  const [view, setView] = useState<"friends" | "requests">("friends");
+  const [query, setQuery] = useState("");
+  const [onlineOnly, setOnlineOnly] = useState(false);
+  const [removeId, setRemoveId] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState(false);
+  const friends = state.status === "ready" ? state.friends : [];
+  const incoming = state.status === "ready" ? state.incoming : [];
+  const outgoing = state.status === "ready" ? state.outgoing : [];
+  const filtered = friends
+    .filter(
+      (friend) =>
+        (!onlineOnly || available(friend)) &&
+        `${friend.displayName ?? ""} ${friend.userId}`
+          .toLocaleLowerCase()
+          .includes(query.trim().toLocaleLowerCase()),
+    )
+    .sort(
+      (a, b) =>
+        Number(available(b)) - Number(available(a)) ||
+        (a.displayName || a.userId).localeCompare(b.displayName || b.userId),
+    );
+  const name = (friend: Friend | FriendRequest) =>
+    friend.displayName || shortId(friend.userId);
 
   function submitAdd(event: React.FormEvent) {
     event.preventDefault();
     const target = addValue.trim();
-    if (!target) {
-      return;
-    }
-    // Catching this here rather than letting AGS answer it keeps a confusing
-    // server error off a mistake the player can see for themselves.
-    if (ownUserId && target === ownUserId) {
+    if (!target) return;
+    if (target === ownUserId) {
       setAddError(t("friends.ownIdError"));
       return;
     }
@@ -75,153 +92,301 @@ export function FriendsPanel({
 
   return (
     <section className="friends-panel" aria-labelledby="friends-title">
-      <p className="status-label">{t("friends.title")}</p>
-      <h2 id="friends-title">{t("friends.title")}</h2>
-
+      <div className="social-panel-heading">
+        <h2 id="friends-title">{t("friends.title")}</h2>
+        {state.status === "ready" && (
+          <span>
+            {t("friends.onlineCount", {
+              count: friends.filter(available).length,
+            })}
+          </span>
+        )}
+      </div>
       {state.status === "loading" && (
-        <p className="session-detail" role="status" aria-live="polite">
-          {t("friends.loading")}
-        </p>
+        <p role="status">{t("friends.loading")}</p>
       )}
-
       {state.status === "error" && (
         <div className="session-error" role="alert">
           <p>{state.message}</p>
-          <button className="secondary-action session-action" type="button" onClick={onRetry}>
+          <button className="secondary-action" onClick={onRetry}>
             {t("common.retry")}
           </button>
         </div>
       )}
-
       {state.status === "ready" && (
         <>
-          {state.incoming.length > 0 && (
-            <div className="friends-group">
-              <h3 className="friends-group-title">
-                {t("friends.requests", { count: state.incoming.length })}
-              </h3>
-              <ul className="friends-list">
-                {state.incoming.map((request) => (
-                  <li key={request.userId} className="friend-row">
-                    <span className={`friend-name${request.displayName ? " friend-display-name" : ""}`}>{request.displayName || shortId(request.userId)}</span>
-                    <span className="friend-actions">
-                      <button
-                        className="secondary-action friend-action"
-                        type="button"
-                        onClick={() => onAccept(request.userId)}
-                      >
-                        {t("friends.accept")}
-                      </button>
-                      <button
-                        className="secondary-action friend-action"
-                        type="button"
-                        onClick={() => onReject(request.userId)}
-                      >
-                        {t("friends.decline")}
-                      </button>
-                    </span>
-                  </li>
-                ))}
-              </ul>
+          <div
+            className="friends-view-switch"
+            role="group"
+            aria-label={t("friends.views")}
+          >
+            <button
+              type="button"
+              aria-pressed={view === "friends"}
+              onClick={() => setView("friends")}
+            >
+              {t("friends.yours", { count: friends.length })}
+            </button>
+            <button
+              type="button"
+              aria-pressed={view === "requests"}
+              onClick={() => setView("requests")}
+            >
+              {t("friends.requestsTab", {
+                count: incoming.length + outgoing.length,
+              })}
+              {incoming.length > 0 && (
+                <span
+                  className="friends-request-dot"
+                  aria-label={t("friends.newRequests")}
+                />
+              )}
+            </button>
+          </div>
+          {view === "friends" && (
+            <div className="friends-tools">
+              <input
+                className="session-input"
+                type="search"
+                aria-label={t("friends.searchExisting")}
+                placeholder={t("friends.searchExisting")}
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+              />
+              <label>
+                <input
+                  type="checkbox"
+                  checked={onlineOnly}
+                  onChange={(event) => setOnlineOnly(event.target.checked)}
+                />
+                {t("friends.onlineOnly")}
+              </label>
             </div>
           )}
-
-          <div className="friends-group">
-            <h3 className="friends-group-title">
-              {t("friends.yours", { count: state.friends.length })}
-            </h3>
-            {state.friends.length === 0 ? (
-              <p className="session-detail">
-                {t("friends.empty")}
-              </p>
+          <div
+            className="friends-scroll-region"
+            role="region"
+            aria-label={
+              view === "friends"
+                ? t("friends.listLabel")
+                : t("friends.requestsTab", {
+                    count: incoming.length + outgoing.length,
+                  })
+            }
+            tabIndex={0}
+          >
+            {view === "friends" ? (
+              <>
+                {filtered.length === 0 ? (
+                  <p className="social-empty">
+                    {friends.length === 0
+                      ? t("friends.empty")
+                      : t("friends.noMatches")}
+                  </p>
+                ) : (
+                  <ul className="friends-list">
+                    {filtered.map((friend) => (
+                      <li key={friend.userId} className="friend-row">
+                        <div className="friend-row-main">
+                          <span
+                            className={`friend-avatar${available(friend) ? " friend-avatar-online" : ""}`}
+                            aria-hidden="true"
+                          >
+                            {name(friend).slice(0, 1).toLocaleUpperCase()}
+                          </span>
+                          <span className="friend-name friend-display-name">
+                            <span
+                              className="friend-name-text"
+                              title={name(friend)}
+                            >
+                              {name(friend)}
+                            </span>
+                            <span
+                              className={`friend-presence friend-presence-${friend.presence === "unknown" ? "offline" : friend.presence}`}
+                            >
+                              {t(PRESENCE_LABEL[friend.presence])}
+                            </span>
+                          </span>
+                          <span className="friend-actions">
+                            {onInviteToParty && (
+                              <button
+                                className="secondary-action friend-action"
+                                type="button"
+                                aria-label={`${t("friends.invite")} ${name(friend)}`}
+                                disabled={!canInviteToParty}
+                                title={
+                                  !canInviteToParty
+                                    ? t("friends.inviteUnavailable")
+                                    : undefined
+                                }
+                                onClick={() => onInviteToParty(friend.userId)}
+                              >
+                                {t("friends.invite")}
+                              </button>
+                            )}
+                            <button
+                              className="friend-more"
+                              type="button"
+                              aria-label={`${t("common.remove")} ${name(friend)}`}
+                              aria-expanded={removeId === friend.userId}
+                              onClick={() =>
+                                setRemoveId(
+                                  removeId === friend.userId
+                                    ? null
+                                    : friend.userId,
+                                )
+                              }
+                            >
+                              ×
+                            </button>
+                          </span>
+                        </div>
+                        {removeId === friend.userId && (
+                          <div className="friend-remove-confirm">
+                            <p>
+                              {t("friends.removeConfirm", {
+                                name: name(friend),
+                              })}
+                            </p>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                onUnfriend(friend.userId);
+                                setRemoveId(null);
+                              }}
+                            >
+                              {t("common.remove")}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setRemoveId(null)}
+                            >
+                              {t("common.cancel")}
+                            </button>
+                          </div>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </>
             ) : (
-              <ul className="friends-list">
-                {state.friends.map((friend) => (
-                  <li key={friend.userId} className="friend-row">
-                    <span className={`friend-name${friend.displayName ? " friend-display-name" : ""}`}>
-                      {friend.displayName || shortId(friend.userId)}
-                      {/* Presence is text, never a coloured dot alone. */}
-                      <span className={`friend-presence friend-presence-${friend.presence === "unknown" ? "offline" : friend.presence}`}>
-                        {t(PRESENCE_LABEL[friend.presence])}
-                      </span>
-                    </span>
-                    <span className="friend-actions">
-                      {onInviteToParty && (
-                        <button
-                          className="secondary-action friend-action"
-                          type="button"
-                          disabled={!canInviteToParty}
-                          title={
-                            !canInviteToParty ? t("friends.partyFullTitle") : undefined
-                          }
-                          onClick={() => onInviteToParty(friend.userId)}
+              <>
+                {incoming.length + outgoing.length === 0 && (
+                  <p className="social-empty">{t("friends.noRequests")}</p>
+                )}
+                {incoming.length > 0 && (
+                  <div className="friends-group">
+                    <h3 className="friends-group-title">
+                      {t("friends.requests", { count: incoming.length })}
+                    </h3>
+                    <ul className="friends-list">
+                      {incoming.map((request) => (
+                        <li
+                          className="friend-row friend-request-row"
+                          key={request.userId}
                         >
-                          {t("friends.invite")}
-                        </button>
-                      )}
-                      <button
-                        className="secondary-action friend-action"
-                        type="button"
-                        onClick={() => onUnfriend(friend.userId)}
-                      >
-                        {t("common.remove")}
-                      </button>
-                    </span>
-                  </li>
-                ))}
-              </ul>
+                          <span className="friend-name friend-display-name">
+                            {name(request)}
+                          </span>
+                          <span className="friend-actions">
+                            <button
+                              className="secondary-action friend-action"
+                              onClick={() => onAccept(request.userId)}
+                            >
+                              {t("friends.accept")}
+                            </button>
+                            <button
+                              className="secondary-action friend-action"
+                              onClick={() => onReject(request.userId)}
+                            >
+                              {t("friends.decline")}
+                            </button>
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                {outgoing.length > 0 && (
+                  <div className="friends-group">
+                    <h3 className="friends-group-title">
+                      {t("friends.sent", { count: outgoing.length })}
+                    </h3>
+                    <ul className="friends-list">
+                      {outgoing.map((request) => (
+                        <li
+                          className="friend-row friend-request-row"
+                          key={request.userId}
+                        >
+                          <span className="friend-name friend-display-name">
+                            {name(request)}
+                          </span>
+                          <button
+                            className="secondary-action friend-action"
+                            onClick={() => onCancel(request.userId)}
+                          >
+                            {t("common.cancel")}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </>
             )}
           </div>
-
-          {state.outgoing.length > 0 && (
-            <div className="friends-group">
-              <h3 className="friends-group-title">
-                {t("friends.sent", { count: state.outgoing.length })}
-              </h3>
-              <ul className="friends-list">
-                {state.outgoing.map((request) => (
-                  <li key={request.userId} className="friend-row">
-                    <span className={`friend-name${request.displayName ? " friend-display-name" : ""}`}>{request.displayName || shortId(request.userId)}</span>
-                    <button
-                      className="secondary-action friend-action"
-                      type="button"
-                      onClick={() => onCancel(request.userId)}
-                    >
-                      {t("common.cancel")}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          <form className="friends-add" onSubmit={submitAdd}>
-            <label className="session-input-label" htmlFor="friend-add">
-              {t("friends.addById")}
-            </label>
-            <div className="session-join-row">
-              <input
-                id="friend-add"
-                className="session-input"
-                type="text"
-                value={addValue}
-                onChange={(event) => setAddValue(event.target.value)}
-                placeholder={t("friends.pasteId")}
-                autoComplete="off"
-              />
-              <button className="secondary-action session-join-action" type="submit">
-                {t("friends.add")}
-              </button>
-            </div>
-            {addError && (
-              <p className="practice-unavailable" role="alert">
-                {addError}
-              </p>
-            )}
-          </form>
-
+          <details className="friends-add-disclosure">
+            <summary>{t("friends.addById")}</summary>
+            <form className="friends-add" onSubmit={submitAdd}>
+              <label className="sr-only" htmlFor="friend-add">
+                {t("friends.addById")}
+              </label>
+              <div className="session-join-row">
+                <input
+                  id="friend-add"
+                  className="session-input"
+                  value={addValue}
+                  onChange={(event) => setAddValue(event.target.value)}
+                  placeholder={t("friends.pasteId")}
+                  autoComplete="off"
+                />
+                <button
+                  className="secondary-action session-join-action"
+                  type="submit"
+                >
+                  {t("friends.add")}
+                </button>
+              </div>
+              {addError && <p role="alert">{addError}</p>}
+            </form>
+          </details>
           {ownUserId && (
-            <p className="friends-own-id">{t("friends.yourId", { id: ownUserId })}</p>
+            <div className="friends-share-id">
+              <span title={ownUserId}>
+                {t("friends.yourId", { id: shortId(ownUserId) })}
+              </span>
+              <button
+                className="social-copy"
+                type="button"
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(ownUserId);
+                    setCopied(true);
+                    setCopyError(false);
+                  } catch {
+                    setCopied(false);
+                    setCopyError(true);
+                  }
+                }}
+              >
+                {copied ? t("friends.copiedShort") : t("friends.copyId")}
+              </button>
+              <span role="status" className="sr-only">
+                {copied ? t("friends.copied") : ""}
+              </span>
+              {copyError && <p className="social-copy-fallback">{ownUserId}</p>}
+            </div>
           )}
         </>
       )}

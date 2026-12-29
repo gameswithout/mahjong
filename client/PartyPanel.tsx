@@ -31,6 +31,7 @@ export function PartyPanel({
   onAcceptInvite,
   onDeclineInvite,
   busy,
+  displayNames = {},
 }: {
   state: PartyState;
   ownUserId?: string;
@@ -44,8 +45,11 @@ export function PartyPanel({
   onAcceptInvite?: (partyId: string) => void;
   onDeclineInvite?: (partyId: string) => void;
   busy?: boolean;
+  displayNames?: Record<string, string>;
 }) {
   const [codeValue, setCodeValue] = useState("");
+  const [copiedCode, setCopiedCode] = useState("");
+  const [copyFailed, setCopyFailed] = useState(false);
 
   function submitCode(event: React.FormEvent) {
     event.preventDefault();
@@ -59,8 +63,8 @@ export function PartyPanel({
 
   return (
     <section className="party-panel" aria-labelledby="party-title">
-      <p className="status-label">{t("party.eyebrow")}</p>
-      <h2 id="party-title">{t("party.title")}</h2>
+      <div className="social-panel-heading"><h2 id="party-title">{t("party.title")}</h2><span>{state.status === "ready" ? `${seatedCount(state.party)} / 4` : t("party.upToFour")}</span></div>
+      {(state.status === "ready" || state.status === "none" || state.status === "idle") && <div className="party-seat-strip" aria-hidden="true">{[0, 1, 2, 3].map(index => <span key={index} className={state.status === "ready" && index < seatedCount(state.party) ? "party-seat-filled" : ""}>{index + 1}</span>)}</div>}
 
       {state.status === "loading" && (
         <p className="session-detail" role="status" aria-live="polite">
@@ -104,7 +108,7 @@ export function PartyPanel({
                 autoComplete="off"
                 maxLength={12}
               />
-              <button className="secondary-action session-join-action" type="submit" disabled={busy}>
+              <button className="secondary-action session-join-action" type="submit" disabled={busy || !codeValue.trim()}>
                 {t("common.join")}
               </button>
             </div>
@@ -112,16 +116,16 @@ export function PartyPanel({
         </>
       )}
 
-      {invitations.map((party) => (
+      {invitations.length > 0 && <div className="party-invitations-scroll" role="region" aria-label={t("party.invitationsLabel")} tabIndex={0}>{invitations.map((party) => (
         <div key={party.partyId} className="party-invitation">
-          <p>{tr("Party invitation from")} {shortId(party.leaderId)}</p>
+          <p>{tr("Party invitation from")} {(displayNames[party.leaderId] || shortId(party.leaderId))}</p>
           <div className="party-actions">
           <button className="secondary-action session-action" disabled={busy || state.status === "ready"} onClick={() => onAcceptInvite?.(party.partyId)}>{t("friends.accept")}</button>
           <button className="secondary-action session-action" disabled={busy} onClick={() => onDeclineInvite?.(party.partyId)}>{t("friends.decline")}</button>
           </div>
           {state.status === "ready" && <p>{tr("Leave your current party before accepting another invitation.")}</p>}
         </div>
-      ))}
+      ))}</div>}
       {state.status === "ready" && (
         <>
           <p className="session-detail">
@@ -141,7 +145,7 @@ export function PartyPanel({
                 return (
                   <li key={member.userId} className="party-member">
                     <span className="party-member-name">
-                      {isSelf ? t("common.you") : shortId(member.userId)}
+                      {isSelf ? t("common.you") : (displayNames[member.userId] || shortId(member.userId))}
                       {isLeader && <span className="party-role">{t("party.leader")}</span>}
                       {/* An unanswered invite still holds a seat, so it has to
                           be visible or the seat count looks wrong. */}
@@ -168,9 +172,9 @@ export function PartyPanel({
 
           <div className="party-actions">
             {state.party.code ? (
-              <p className="party-code">
-                {t("party.inviteCode", { code: state.party.code })}
-              </p>
+              <div className="party-code-share"><p className="party-code">{t("party.inviteCode", { code: state.party.code })}</p><button className="social-copy" type="button" onClick={async () => {
+                try { await navigator.clipboard.writeText(state.party.code!); setCopiedCode(state.party.code!); setCopyFailed(false); } catch { setCopiedCode(""); setCopyFailed(true); }
+              }}>{copiedCode === state.party.code ? t("friends.copiedShort") : t("party.copyCode")}</button><span className="sr-only" role="status">{copiedCode === state.party.code ? t("friends.copied") : ""}</span>{copyFailed && <p>{t("party.copyFallback")}</p>}</div>
             ) : (
               <button
                 className="secondary-action session-action"

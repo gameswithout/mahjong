@@ -5552,3 +5552,107 @@ h1 {
   .email-auth-submit:hover:not(:disabled) { background: #ffda8f; }
   .email-auth-link:hover:not(:disabled), .auth-guest-button:hover { color: #ffe1a6; }
 }
+
+/* Casual is a fixed play surface with bounded social lists. */
+.casual-party-card { padding: 28px; }
+.casual-party-card .mode-card-layout { gap: 24px; }
+.casual-party-card .mode-play-pane > .status-label { min-height: 0; font-size: 11px; margin: 0 0 14px; }
+.casual-party-card .mode-play-pane h2 { font-size: clamp(32px, 3.5vw, 48px); line-height: 1.1; margin: 0; }
+.casual-party-card .mode-play-pane > p { font-size: 14px; line-height: 1.65; min-height: 0; margin: 16px 0 24px; }
+.casual-party-card .mode-play-pane > .primary-action { min-height: 48px; font-size: 14px; border-radius: 10px; padding: 12px; }
+.casual-party-card .game-mode-feedback { min-height: 0; }
+.casual-party-card .game-mode-feedback:has(.game-mode-status:empty):not(:has(.game-mode-cancel)) .game-mode-timer { display: none; }
+.casual-party-card .game-mode-status:empty, .casual-party-card .game-mode-cancel-slot:empty { display: none; }
+.social-panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.casual-party-card .social-panel-heading h2 { margin: 0; font-size: 20px; letter-spacing: -.4px; }
+.social-panel-heading > span { color: #bdcdbf; font-size: 11px; white-space: nowrap; }
+.casual-party-card .party-panel .practice-description { color: #c3cecc; font-size: 13px; line-height: 1.6; margin: 12px 0 16px; }
+.casual-party-card .party-panel .secondary-action { min-height: 42px; border-radius: 8px; font-size: 12px; margin-top: 0; padding: 9px 12px; }
+.casual-party-card .party-panel > .secondary-action { width: 100%; }
+.casual-party-card .party-panel .session-input-label { font-size: 12px; line-height: 1.5; margin-bottom: 8px; }
+.casual-party-card .session-join-row { gap: 8px; }
+.casual-party-card .session-input { min-width: 0; min-height: 42px; border-radius: 8px; padding: 9px 12px; font-size: 14px; }
+.casual-party-card .session-join-action { flex-shrink: 0; width: auto; min-width: 56px; }
+.party-seat-strip { display: flex; gap: 8px; }
+.party-seat-strip > span { display: grid; place-items: center; width: 36px; height: 36px; background: #ffffff04; border: 1px dashed #b8c9bc55; border-radius: 9px; color: #b7c7bb; font-size: 12px; }
+.party-seat-strip > .party-seat-filled { background: #f2c66d20; border: 1px solid #f2c66d80; color: #f2c66d; }
+.casual-party-card .party-panel .session-detail { font-size: 12px; line-height: 1.6; }
+.casual-party-card .party-member { min-height: 44px; padding: 8px; }
+.casual-party-card .party-member-name { min-width: 0; font-family: inherit; font-size: 12px; overflow-wrap: anywhere; }
+.party-code-share { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 10px; background: #081e1c66; border-radius: 8px; }
+.party-code-share .party-code { margin: 0; flex: 1; font-size: 12px; }
+.party-code-share > p:not(.party-code) { font-size: 11px; margin: 0; }
+.friends-view-switch { display: flex; gap: 4px; padding: 3px; background: #071f1b66; border-radius: 9px; margin-bottom: 12px; }
+.friends-view-switch button { flex: 1; min-height: 38px; background: transparent; color: #c4d0c9; border-radius: 6px; padding: 8px; font-size: 11px; font-weight: 600; }
+.friends-view-switch button[aria-pressed="true"] { background: #ffffff12; color: #fff3d4; box-shadow: 0 1px 3px #0002; }
+.friends-request-dot { display: inline-block; height: 6px; width: 6px; margin-left: 5px; border-radius: 50%; background: #f2c66d; }
+.friends-tools { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+.friends-tools .session-input { width: 100%; }
+.friends-tools label { display: flex; align-items: center; gap: 6px; color: #c3cecc; font-size: 11px; min-height: 24px; }
+.friends-tools input[type="checkbox"] { accent-color: #f2c66d; }
+.friends-scroll-region { min-height: 112px; max-height: 252px; overflow-y: auto; overflow-x: hidden; overscroll-behavior-y: contain; scrollbar-gutter: stable; scrollbar-width: thin; scrollbar-color: #869d8d66 #ffffff05; padding-right: 5px; border-radius: 8px; }
+.friends-scroll-region:focus-visible { outline: 2px solid #f2c66d; outline-offset: 3px; }
+.friends-scroll-region .friends-group { margin-top: 12px; padding-top: 12px; }
+.friends-scroll-region .friends-group:first-child { margin-top: 0; padding-top: 0; border: 0; }
+.friends-scroll-region .friend-row { display: block; padding: 8px; border-radius: 8px; }
+.friend-row-main { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 38px; }
+.friend-avatar { display: grid; place-items: center; flex-shrink: 0; width: 30px; height: 34px; border-radius: 7px; background: #d3d7bf14; border: 1px solid #d3d7bf22; color: #d4ded6; font-size: 12px; }
+.friend-avatar-online { border-color: #79cfa07a; color: #c4eed6; background: #79cfa019; }
+.friends-scroll-region .friend-name { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; font-family: inherit; font-size: 12px; overflow-wrap: anywhere; }
+.friend-name-text { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.friends-scroll-region .friend-presence { font-size: 9px; letter-spacing: 0; text-transform: none; background: transparent; padding: 0; }
+.friends-scroll-region .friend-actions { flex-shrink: 0; align-items: center; gap: 5px; }
+.friends-scroll-region .friend-action { min-height: 34px; font-size: 10px; line-height: 1.3; border-radius: 6px; margin: 0; padding: 6px 8px; white-space: nowrap; }
+.friend-more { display: grid; place-items: center; height: 34px; width: 28px; padding: 0; border-radius: 6px; background: transparent; color: #c8d6ce; font-size: 19px; font-weight: 400; }
+.friend-more:hover { background: #ffffff12; }
+.friend-remove-confirm { margin-top: 8px; padding-top: 8px; border-top: 1px solid #ffffff20; font-size: 11px; }
+.friend-remove-confirm p { margin: 0 0 8px; }
+.friend-remove-confirm button { background: #ffffff12; color: #fff1d2; font-size: 11px; min-height: 34px; padding: 6px 12px; border-radius: 6px; margin-right: 6px; }
+.friends-scroll-region .friend-request-row { display: flex; gap: 8px; }
+.social-empty { font-size: 12px; line-height: 1.7; color: #bdcdbf; padding: 16px 10px; margin: 0; }
+.friends-add-disclosure { border-top: 1px solid #ffffff20; margin-top: 12px; }
+.friends-add-disclosure summary { min-height: 40px; padding: 12px 0; color: #e6d5aa; font-size: 12px; cursor: pointer; }
+.friends-add-disclosure .friends-add { border: 0; margin: 0; padding: 0 0 10px; }
+.friends-share-id { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 10px; color: #bdcdbf; }
+.friends-share-id > span:first-child { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+.social-copy { background: #ffffff09; border: 1px solid #ffffff25; border-radius: 6px; color: #ead6a4; min-height: 34px; padding: 6px 9px; font-size: 10px; white-space: nowrap; }
+.social-copy-fallback { flex-basis: 100%; user-select: all; overflow-wrap: anywhere; }
+@media (min-width: 1100px) {
+  .casual-party-card .casual-party-layout { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 1099px) {
+  .casual-party-card .casual-friends-pane { margin-top: 8px; padding-top: 20px; }
+}
+@media (max-width: 680px) {
+  .casual-party-card { padding: 20px; }
+  .casual-party-card .casual-party-layout { gap: 20px; }
+  .casual-party-card .casual-party-pane { padding-top: 20px; }
+  .friends-scroll-region { max-height: 224px; }
+  .casual-party-card .session-input { font-size: 16px; }
+}
+/* Keep the existing equal Play-button widths and heights across both rows. */
+.game-mode-card .mode-play-pane > .primary-action { min-height: 48px; font-size: 14px; border-radius: 10px; padding: 12px; }
+.game-mode-card .mode-play-pane h2 { font-size: clamp(32px, 3.5vw, 48px); line-height: 1.1; margin: 0; }
+.casual-party-card .game-mode-feedback { display: block; }
+.casual-party-card .game-mode-feedback > * + * { margin-top: 8px; }
+.ranked-leaderboard-card { padding: 28px; }
+.ranked-leaderboard-card .mode-card-layout { gap: 24px; }
+.party-invitations-scroll { max-height: 180px; overflow-y: auto; overscroll-behavior-y: contain; margin: 12px 0; scrollbar-width: thin; }
+.party-invitations-scroll:focus-visible { outline: 2px solid #f2c66d; outline-offset: 3px; }
+.friends-scroll-region .friend-name { font-size: 13px; }
+.friends-scroll-region .friend-action { font-size: 11px; }
+.friends-scroll-region .friend-presence { font-size: 10px; }
+@media (max-width: 680px) { .ranked-leaderboard-card { padding: 20px; } }
+.casual-social-switch { display: none; }
+.casual-party-card button:disabled { opacity: .5; cursor: not-allowed; }
+@media (min-width: 681px) {
+  .casual-party-layout:not(:has(.casual-friends-pane)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .casual-party-layout:not(:has(.casual-party-pane)):not(:has(.casual-friends-pane)) { grid-template-columns: 1fr; }
+}
+@media (max-width: 680px) {
+  .casual-social-switch { display: flex; background: #071f1b66; border-radius: 9px; padding: 4px; gap: 4px; border-top: 1px solid #ffffff16; }
+  .casual-social-switch button { flex: 1; border-radius: 6px; min-height: 44px; color: #c4d0c9; background: transparent; font-size: 13px; padding: 10px; }
+  .casual-social-switch button[aria-pressed="true"] { color: #fff3d4; background: #ffffff12; }
+  .casual-party-layout:has(.casual-social-switch) > :is(.casual-party-pane,.casual-friends-pane)[data-social-active="false"] { display: none; }
+  .casual-party-card .casual-party-layout:has(.casual-social-switch) > :is(.casual-party-pane,.casual-friends-pane) { border: 0; padding: 0; margin: 0; }
+}

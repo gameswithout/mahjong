@@ -4370,6 +4370,7 @@ export function App(
                 {!isGuestAccount && (
                   <>
                     <PartyPanel
+                      displayNames={friendsState.status === "ready" ? Object.fromEntries(friendsState.friends.filter(friend => friend.displayName).map(friend => [friend.userId, friend.displayName!])) : undefined}
                       state={partyState}
                       ownUserId={state.userId}
                       busy={partyBusy || matchmakingBlocksSessionActions || unrankedState.busy || hasActiveOrStrandedSession}

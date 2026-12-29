@@ -52,22 +52,20 @@ describe("FriendsPanel", () => {
     };
     const markup = renderToStaticMarkup(<FriendsPanel state={state} {...handlers} />);
 
-    expect(markup).toContain("Friend requests (2)");
-    expect(markup).toContain("Sent (1)");
-    expect(markup).toContain("Accept");
-    expect(markup).toContain("Decline");
+    expect(markup).toContain("Requests (3)");
+    expect(markup).toContain("New friend requests");
   });
 
-  it("offers no search surface, only add-by-id", () => {
+  it("limits discovery to player IDs and filters only existing friends", () => {
     const state: FriendsState = { status: "ready", friends: [], incoming: [], outgoing: [] };
     const markup = renderToStaticMarkup(
       <FriendsPanel state={state} ownUserId="me-123" {...handlers} />,
     );
 
-    // §10.6's rate limits exist because unsolicited requests are the abuse
-    // vector; a search box over every account is exactly that surface.
+    // Search filters the supplied friends list; it never discovers accounts.
     expect(markup).toContain("Add a friend by player ID");
-    expect(markup).not.toMatch(/search/i);
+    expect(markup).toContain("Search your friends");
+    expect(markup).not.toContain("Find friend by email");
     // The player needs their own ID to hand out, or nobody can add them.
     expect(markup).toContain("me-123");
   });
@@ -99,7 +97,7 @@ describe("FriendsPanel", () => {
         canInviteToParty={false}
       />,
     );
-    expect(full).toContain("Your party is full");
+    expect(full).toContain("Invites are unavailable");
   });
 });
 
@@ -189,4 +187,12 @@ it("shows shared display names and presents unknown presence as Offline", () => 
   expect(markup).toContain("Offline");
   expect(markup).not.toContain("opaque-p");
   expect(markup).not.toContain("Status unavailable");
+});
+
+it("uses known display names in the party roster and offers a share-code copy action", () => {
+  const markup = renderToStaticMarkup(<PartyPanel state={{status:"ready",party:{partyId:"p",leaderId:"self",code:"JADE42",members:[{userId:"self",status:"CONNECTED"},{userId:"opaque-id",status:"INVITED"}]}}} ownUserId="self" displayNames={{"opaque-id":"Jade Sparrow"}} {...partyHandlers}/>);
+  expect(markup).toContain("Jade Sparrow");
+  expect(markup).not.toContain("opaque-id");
+  expect(markup).toContain("Copy code");
+  expect(markup).toContain("JADE42");
 });
