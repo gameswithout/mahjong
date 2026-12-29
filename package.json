@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "preview": "vite preview",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && node scripts/create-spa-fallback.mjs",
     "test": "vitest run",
     "test:practice": "vitest run client/App.practice.test.tsx client/practice-flow.test.ts client/PracticeLaunchCard.test.tsx client/HandResultScreen.test.tsx client/match-runtime.test.ts client/session.test.ts",
     "test:table-ux": "vitest run client/MatchTable.ux.test.tsx client/App.test.ts client/App.practice.test.tsx client/matchTableAdapter.test.ts",

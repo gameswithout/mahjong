@@ -75,9 +75,9 @@ export function FullPartyTable({
               </strong>
               <span className="full-party-player-role">
                 {member.userId === ownUserId
-                  ? t("common.you")
+                  ? t(member.userId === leaderId ? "party.youAreLeader" : "common.you")
                   : t("party.joinedLabel")}
-                {member.userId === leaderId ? ` · ${t("party.leader")}` : ""}
+                {member.userId === leaderId && member.userId !== ownUserId ? ` · ${t("party.leader")}` : ""}
               </span>
               {ownUserId === leaderId && member.userId !== ownUserId && (
                 <button

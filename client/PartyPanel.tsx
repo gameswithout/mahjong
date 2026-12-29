@@ -279,10 +279,10 @@ export function PartyPanel({
                       <li key={member.userId} className="party-member">
                         <span className="party-member-name">
                           {isSelf
-                            ? t("common.you")
+                            ? t(isLeader ? "party.youAreLeader" : "common.you")
                             : displayNames[member.userId] ||
                               shortId(member.userId)}
-                          {isLeader && (
+                          {isLeader && !isSelf && (
                             <span className="party-role">
                               {t("party.leader")}
                             </span>

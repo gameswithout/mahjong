@@ -132,7 +132,7 @@ describe("PartyPanel", () => {
     // panel contradicts what matchmaking will do.
     expect(markup).toContain("2 of 4 seats taken");
     expect(markup).toContain("Invited");
-    expect(markup).toContain("Leader");
+    expect(markup).toContain("You are the LEADER");
     expect(markup).toContain("You");
   });
 

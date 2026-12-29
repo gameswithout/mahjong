@@ -70,9 +70,12 @@ it("filters only existing friends, separates requests, and confirms removal", as
   expect(onInviteToParty).toHaveBeenCalledWith("alice");
   act(() =>
     node
-      .querySelector<HTMLButtonElement>('[aria-label="Remove Alice"]')!
+      .querySelector<HTMLButtonElement>('[aria-label="Actions for Alice"]')!
       .click(),
   );
+  expect(onUnfriend).not.toHaveBeenCalled();
+  expect(node.querySelector(".friend-context-menu a")?.getAttribute("href")).toBe("/Alice");
+  click("Remove");
   expect(onUnfriend).not.toHaveBeenCalled();
   click("Remove");
   expect(onUnfriend).toHaveBeenCalledWith("alice");

@@ -174,7 +174,7 @@
   "queue.minutes": { "context": "Elapsed matchmaking queue time in minutes and seconds", "en": "{minutes}m {seconds}s in queue", "zh-CN": "已排队 {minutes} 分 {seconds} 秒", "zh-TW": "已排隊 {minutes} 分 {seconds} 秒", "status": "ai_draft" },
 
   "party.eyebrow": { "context": "Party panel category", "en": "Party", "zh-CN": "队伍", "zh-TW": "隊伍", "status": "ai_draft" },
-  "party.title": { "context": "Party panel title", "en": "Play together", "zh-CN": "一起游玩", "zh-TW": "一起遊玩", "status": "ai_draft" },
+  "party.title": { "context": "Party panel title", "en": "Party", "zh-CN": "队伍", "zh-TW": "隊伍", "status": "ai_draft" },
   "party.loading": { "context": "Party loading status", "en": "Loading party…", "zh-CN": "正在加载队伍…", "zh-TW": "正在載入隊伍…", "status": "ai_draft" },
   "party.description": { "context": "Party purpose explanation", "en": "Stay seated at the same table. Invite friends or share a code, up to 4 players.", "zh-CN": "好友同桌，最多 4 人。邀请好友或分享邀请码即可加入。", "zh-TW": "好友同桌，最多 4 人。邀請好友或分享邀請碼即可加入。", "status": "ai_draft" },
   "party.starting": { "context": "Party creation progress", "en": "Starting…", "zh-CN": "正在创建…", "zh-TW": "正在建立…", "status": "ai_draft" },
@@ -1075,5 +1075,8 @@
   "party.joinedLabel": {"context": "Full party table celebration", "en": "Joined", "zh-CN": "已加入", "zh-TW": "已加入", "status": "ai_draft"},
   "party.removeNamed": {"context": "Full party table celebration", "en": "Remove {name} from party", "zh-CN": "将 {name} 移出队伍", "zh-TW": "將 {name} 移出隊伍", "status": "ai_draft"},
   "auth.restoreFailed": {"context": "Guest versus saved account sign-in", "en": "Your saved sign-in could not be restored. Sign in with email to continue.", "zh-CN": "无法恢复已保存的登录状态。请使用电子邮箱重新登录。", "zh-TW": "無法恢復已儲存的登入狀態。請使用電子郵件重新登入。", "status": "ai_draft"},
-  "auth.guestSession": {"context": "Guest versus saved account sign-in", "en": "Guest session", "zh-CN": "访客会话", "zh-TW": "訪客工作階段", "status": "ai_draft"}
+  "auth.guestSession": {"context": "Guest versus saved account sign-in", "en": "Guest session", "zh-CN": "访客会话", "zh-TW": "訪客工作階段", "status": "ai_draft"},
+  "party.youAreLeader": {"context": "Self party leader label", "en": "You are the LEADER", "zh-CN": "你是队长", "zh-TW": "你是隊長", "status": "ai_draft" },
+  "friends.actionsNamed": {"context": "Friend actions label", "en": "Actions for {name}", "zh-CN": "{name}的操作", "zh-TW": "{name}的操作", "status": "ai_draft" },
+  "friends.inspect": {"context": "View public profile", "en": "Inspect", "zh-CN": "查看资料", "zh-TW": "查看資料", "status": "ai_draft" }
 }
