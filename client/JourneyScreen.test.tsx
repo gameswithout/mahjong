@@ -85,3 +85,14 @@ it("keeps compact achievement progress accessible and leaves details collapsed",
   expect(row.querySelector("details")?.hasAttribute("open")).toBe(false);
   for (const info of node.querySelectorAll(".journey-score-info")) expect(info.hasAttribute("open")).toBe(false);
 });
+
+it("hides annual badge presentation while retaining the supplied anniversary data", () => {
+  const years = fixture.journey.anniversaries.length;
+  const node = render();
+  const list = node.querySelector("#journey-collection-panel-legacy")!;
+  expect(list.classList.contains("journey-collection-scroll")).toBe(true);
+  expect(list.getAttribute("tabindex")).toBe("0");
+  expect(list.textContent).not.toContain("Anniversaries");
+  expect(list.textContent).not.toContain("Year 6");
+  expect(fixture.journey.anniversaries).toHaveLength(years);
+});

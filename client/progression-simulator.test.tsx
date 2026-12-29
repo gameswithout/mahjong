@@ -23,7 +23,7 @@ it("simulates both modes, unlocks and equips tiles, and restores account present
   expect(change).not.toHaveBeenCalled();
   click("Simulate Ranked Win");
   expect(node.textContent).toContain("1 Wins / 2 Games Played · Simulation");
-  expect([...node.querySelectorAll("tbody tr")].every((row) => Number(row.querySelector("td:last-child")?.textContent) >= 1)).toBe(true);
+  expect([...node.querySelectorAll("tbody tr")].every((row) => parseFloat(row.querySelector(".history-tai")?.textContent ?? "") >= 1)).toBe(true);
   expect(node.textContent).toContain("First Ranked Victory");
   expect(node.querySelector(".journey-score-skill .journey-score-kpi strong")?.textContent).toBe("1,225");
   click("Simulate Ranked Loss");
