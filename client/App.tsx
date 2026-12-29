@@ -4274,7 +4274,7 @@ export function App(
   return (
     <main className="bootstrap-shell">
       <section
-        className={`bootstrap-card${state.status === "signed_in" ? " bootstrap-card-lobby" : ""}`}
+        className={`bootstrap-card${state.status === "signed_in" ? " bootstrap-card-lobby" : " bootstrap-card-auth"}`}
         aria-labelledby="bootstrap-title"
       >
         <h1 id="bootstrap-title" className={`mahjong-online-title${state.status === "signed_in" ? " sr-only" : ""}`}>
@@ -4282,22 +4282,6 @@ export function App(
         </h1>
         {state.status === "idle" && (
           <>
-            <button className="primary-action" type="button" onClick={signInAsGuest}>
-              {t("auth.continueGuest")}
-            </button>
-
-            <div className="analytics-consent">
-              <label className="email-auth-checkbox-label">
-                <input
-                  type="checkbox"
-                  checked={optionalAnalyticsConsent}
-                  onChange={(event) => updateOptionalAnalyticsConsent(event.target.checked)}
-                />
-                {t("auth.analyticsConsent")}
-              </label>
-              <p>{t("auth.analyticsDetail")}</p>
-            </div>
-
             {sessionExpiredNotice && <p role="status">Your session expired. Please sign in again to continue.</p>}
             <EmailCodeSignIn onRequestCode={(email) => stableIam.requestEmailCode(email)} onConfirm={async (email, code, operationId, keepLoggedIn) => {
               stableIam.setKeepLoggedIn(keepLoggedIn);
@@ -4307,6 +4291,11 @@ export function App(
               authMethodRef.current = "email";
               connectLobbyAfterSignIn(identity.userId);
             }} />
+            <div className="auth-guest-option"><span>Just looking around?</span><button className="auth-guest-button" type="button" onClick={signInAsGuest}>{t("auth.continueGuest")}</button></div>
+            <details className="auth-privacy"><summary>Privacy &amp; preferences</summary><div className="analytics-consent">
+              <label className="email-auth-checkbox-label"><input type="checkbox" checked={optionalAnalyticsConsent} onChange={(event) => updateOptionalAnalyticsConsent(event.target.checked)} />{t("auth.analyticsConsent")}</label>
+              <p>{t("auth.analyticsDetail")}</p>
+            </div></details>
           </>
         )}
 
