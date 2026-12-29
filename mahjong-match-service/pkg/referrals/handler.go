@@ -3,22 +3,26 @@ package referrals
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"regexp"
 	"strings"
 	"time"
 )
 
+var ErrIdentityConfiguration = errors.New("referral identity verification is not configured")
+
 const Target = 8
 const TileID = "friend-of-mahjong"
 
 type Status struct {
-	Code       string     `json:"code"`
-	Count      int        `json:"count"`
-	Target     int        `json:"target"`
-	Unlocked   bool       `json:"unlocked"`
-	UnlockedAt *time.Time `json:"unlocked_at,omitempty"`
-	TileID     string     `json:"tile_id"`
+	Code               string     `json:"code"`
+	Count              int        `json:"count"`
+	Target             int        `json:"target"`
+	Unlocked           bool       `json:"unlocked"`
+	UnlockedAt         *time.Time `json:"unlocked_at,omitempty"`
+	TileID             string     `json:"tile_id"`
+	FriendshipsPending int        `json:"friendships_pending"`
 }
 type Repository interface {
 	ReferralStatus(context.Context, string) (Status, error)
@@ -36,6 +40,7 @@ type Handler struct {
 	Repo         Repository
 	Authenticate func(*http.Request) (string, error)
 	Profile      func(*http.Request) (Profile, error)
+	AddFriend    func(*http.Request, string, string) error
 }
 
 var opaque = regexp.MustCompile(`^[a-f0-9]{32}$`)
@@ -84,6 +89,10 @@ func (h Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	profile, err := h.Profile(r)
+	if errors.Is(err, ErrIdentityConfiguration) {
+		fail(w, 503, "Friend invites need Xsolla Login server credentials configured on the server.")
+		return
+	}
 	if err != nil || profile.UserID != user {
 		fail(w, 503, "Account verification is temporarily unavailable.")
 		return
@@ -102,7 +111,8 @@ func (h Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			fail(w, 503, "Invite credit could not be saved. Please retry.")
 			return
 		}
-		respond(w, map[string]string{"outcome": outcome})
+		pending := h.syncFriends(r, user)
+		respond(w, map[string]any{"outcome": outcome, "friendships_pending": pending})
 		return
 	}
 	result, err := h.Repo.ReferralStatus(r.Context(), user)
@@ -110,6 +120,7 @@ func (h Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		fail(w, 503, "Invite progress is temporarily unavailable.")
 		return
 	}
+	result.FriendshipsPending = h.syncFriends(r, user)
 	respond(w, result)
 }
 func respond(w http.ResponseWriter, value any) {

@@ -85,6 +85,23 @@ func TestReferralConversionsAreUniqueAndAwardAtEight(t *testing.T) {
 		t.Fatalf("expired: %s %v", outcome, err)
 	}
 
+	pairs, err := p.PendingReferralFriends(ctx, owner)
+	if err != nil || len(pairs) != 9 {
+		t.Fatalf("pending friendships: %d %v", len(pairs), err)
+	}
+	pair := pairs[0]
+	if err = p.MarkReferralFriendAdded(ctx, pair); err != nil {
+		t.Fatal(err)
+	}
+	remaining, err := p.PendingReferralFriends(ctx, pair.Invitee)
+	if err != nil || len(remaining) != 0 {
+		t.Fatal("completed friendship remained pending")
+	}
+	unrelated, err := p.PendingReferralFriends(ctx, prefix+"unrelated")
+	if err != nil || len(unrelated) != 0 {
+		t.Fatal("friendship leaked to unrelated player")
+	}
+
 	restarted := &PostgreSQLStorage{pool: p.pool, now: time.Now}
 	owned, err := restarted.HasReferralTile(ctx, owner)
 	if err != nil || !owned {

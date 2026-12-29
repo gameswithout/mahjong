@@ -104,3 +104,24 @@ func (p *PostgreSQLStorage) HasReferralTile(ctx context.Context, user string) (b
 	err := p.pool.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM referral_rewards WHERE user_id=$1)`, user).Scan(&owned)
 	return owned, err
 }
+
+func (p *PostgreSQLStorage) PendingReferralFriends(ctx context.Context, user string) ([]referrals.Friendship, error) {
+	rows, err := p.pool.Query(ctx, `SELECT invitee,inviter FROM referral_conversions WHERE (invitee=$1 OR inviter=$1) AND friendship_added_at IS NULL ORDER BY converted_at LIMIT 50`, user)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	result := []referrals.Friendship{}
+	for rows.Next() {
+		var pair referrals.Friendship
+		if err := rows.Scan(&pair.Invitee, &pair.Inviter); err != nil {
+			return nil, err
+		}
+		result = append(result, pair)
+	}
+	return result, rows.Err()
+}
+func (p *PostgreSQLStorage) MarkReferralFriendAdded(ctx context.Context, pair referrals.Friendship) error {
+	_, err := p.pool.Exec(ctx, `UPDATE referral_conversions SET friendship_added_at=NOW() WHERE invitee=$1 AND inviter=$2 AND friendship_added_at IS NULL`, pair.Invitee, pair.Inviter)
+	return err
+}

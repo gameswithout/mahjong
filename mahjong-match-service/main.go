@@ -403,7 +403,13 @@ func main() {
 			Authenticate: storeHandler.Authenticate, IsGuest: directory.IsGuest, Lookup: directory.Lookup,
 		}
 
-		referralHandler := referrals.Handler{Namespace: common.GetEnv("AB_NAMESPACE", ""), Repo: postgresStorage, Authenticate: storeHandler.Authenticate, Profile: referrals.IAMProfile(configRepo.GetJusticeBaseUrl(), nil)}
+		referralHandler := referrals.Handler{Namespace: common.GetEnv("AB_NAMESPACE", ""), Repo: postgresStorage, Authenticate: storeHandler.Authenticate, AddFriend: referrals.BulkAddFriend(configRepo.GetJusticeBaseUrl(), common.GetEnv("AB_NAMESPACE", ""), nil), Profile: func(r *http.Request) (referrals.Profile, error) {
+			identity, err := directory.ReferralIdentity(r.Context(), strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer "))
+			if err == social.ErrDirectoryConfiguration {
+				err = referrals.ErrIdentityConfiguration
+			}
+			return referrals.Profile{UserID: identity.UserID, Email: identity.Email, Verified: identity.Verified, CreatedAt: identity.CreatedAt}, err
+		}}
 		commerceHandler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			if strings.Contains(r.URL.Path, "/referrals/") {
 				referralHandler.ServeHTTP(w, r)

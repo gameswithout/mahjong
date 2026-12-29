@@ -1,3 +1,4 @@
+import { pendingReferral } from "./referrals";
 import { useEffect, useRef, useState } from "react";
 import { EmailCodeSignIn } from "./EmailCodeSignIn";
 import { t, translateSource as tr } from "./i18n";
@@ -36,6 +37,7 @@ export function GuestPartySignIn({
     <section className="guest-party-signin" ref={panel}>
       {open ? (
         <>
+          {pendingReferral() && <p className="friend-invite-rules">Joining through this invite will connect you with your inviter as friends, ready for party invites.</p>}
           <EmailCodeSignIn
             onRequestCode={async (email) => {
               setBusy(true);

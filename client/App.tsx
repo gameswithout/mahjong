@@ -1,5 +1,5 @@
 import { InviteFriends } from "./InviteFriends";
-import { referralClient, type ReferralState } from "./referrals";
+import { referralClient, pendingReferral, type ReferralState } from "./referrals";
 import { restoreAnalyticsChoice } from "./settings";
 import { pollRankedTicket, RANKED_TIMEOUT_MESSAGE } from "./ranked-matchmaking";
 import { casualPartySessionId, isCasualBotTable, newCasualPartyMatch } from "./casual-party";
@@ -4342,6 +4342,7 @@ export function App(
           <>
             {sessionExpiredNotice && <p role="status">Your session expired. Please sign in again to continue.</p>}
             {sessionRestoreNotice && <p role="status">{t("auth.restoreFailed")}</p>}
+            {pendingReferral() && <p className="friend-invite-rules">Joining through this invite will connect you with your inviter as friends, ready for party invites.</p>}
             <EmailCodeSignIn onRequestCode={requestEmailSignInCode} onConfirm={completeEmailSignIn} />
             <div className="auth-guest-option"><span>Just looking around?</span><button className="auth-guest-button" type="button" onClick={signInAsGuest}>{t("auth.continueGuest")}</button></div>
             <details className="auth-privacy"><summary>Privacy &amp; preferences</summary><div className="analytics-consent">

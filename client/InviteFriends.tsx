@@ -18,8 +18,9 @@ export function InviteFriends({ state, guest, signIn, onRetry, onEquip }: { stat
           try { await navigator.share({ title: "Mahjong Online", text: "Join me at the Mahjong table.", url: link }); } catch (error) { if (!(error instanceof DOMException && error.name === "AbortError")) setNotice("Sharing is unavailable. Copy your link instead."); }
         }}>{tr("Share invite")}</button><button type="button" className="text-action" onClick={onRetry}>{tr("Refresh progress")}</button></div>
         <p className="friend-invite-notice" role="status">{tr(notice)}</p>
+        {data && data.friendships_pending !== undefined && data.friendships_pending !== 0 && <p className="friend-invite-rules" role="status">{tr("A friend connection is pending. Refresh progress to retry; your referral credit is saved.")}</p>}
       </>}
-      <p className="friend-invite-rules">{tr("Share your link in a message or group chat. Each new, email-verified full account counts once. Existing accounts and self-invites do not count. No gameplay required. Sign-ups must finish within 30 days of opening the link.")}</p>
+      <p className="friend-invite-rules">{tr("Share your link in a message or group chat. Each new, email-verified full account counts once. Existing accounts and self-invites do not count. Joining through your link also connects you as friends, ready for party invites. No gameplay required. Sign-ups must finish within 30 days of opening the link.")}</p>
     </div><aside className="friend-invite-reward"><span className="friend-tile-preview"><ProfileTile id="friend-of-mahjong" /></span><div><strong>{tr("Friend of Mahjong")}</strong><p>{tr("Special achievement + permanent profile tile")}</p><span>{data ? `${Math.min(data.count, 8)} / 8` : "— / 8"} {tr("verified sign-ups")}</span><progress max={8} value={Math.min(data?.count ?? 0, 8)} aria-label={tr("Verified friend sign-ups")} /><small>{data?.unlocked ? tr("Unlocked") : tr("Reward locked")}</small>{data?.unlocked && onEquip && <button type="button" className="secondary-action" onClick={onEquip}>{tr("Equip tile")}</button>}</div></aside></div>
   </section>;
 }

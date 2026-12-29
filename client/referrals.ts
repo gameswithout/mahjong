@@ -1,5 +1,5 @@
 export interface ReferralStatus {
-  code: string; count: number; target: number; unlocked: boolean; unlocked_at?: string; tile_id: string;
+  code: string; count: number; target: number; unlocked: boolean; unlocked_at?: string; tile_id: string; friendships_pending?: number;
 }
 export type ReferralState = { status: "loading" } | { status: "ready"; data: ReferralStatus } | { status: "error"; message: string };
 const KEY = "mahjong-pending-referral";
@@ -17,6 +17,7 @@ function pending(): Pending | undefined {
   } catch { /* Storage is optional. */ }
 }
 function save(value: Pending) { volatilePending = value; try { localStorage.setItem(KEY, JSON.stringify(value)); } catch { /* Continue without persistence. */ } }
+export function pendingReferral(): boolean { return !!pending() || opaque.test(new URLSearchParams(window.location.search).get("ref") ?? ""); }
 export function referralURL(code: string): string {
   const url = new URL(import.meta.env.BASE_URL, window.location.origin);
   url.searchParams.set("ref", code);
