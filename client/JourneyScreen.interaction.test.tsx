@@ -8,14 +8,14 @@ import { journeyFixture } from "./fixtures/journey";
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let cleanup = () => {};
 afterEach(() => cleanup());
-function mount() {
+function mount(includeChronicle = false) {
   const host = document.createElement("div"); document.body.append(host);
   const root = createRoot(host); const fixture = journeyFixture(12);
-  act(() => root.render(<MainMenuTabs
+  act(() => root.render(<><MainMenuTabs
     journey={<JourneyScreen embedded {...fixture} onClose={() => undefined} />}
     inventory={<JourneyScreen embedded view="inventory" {...fixture} onClose={() => undefined} />}
     chronicle={<JourneyScreen embedded view="chronicle" {...fixture} onClose={() => undefined} />}
-    social="Social" store="Store" />));
+    social="Social" store="Store" />{includeChronicle && <div id="retained-chronicle"><JourneyScreen embedded view="chronicle" {...fixture} onClose={() => undefined} /></div>}</>));
   cleanup = () => { act(() => root.unmount()); host.remove(); };
   const click = (text: string) => { const button = [...host.querySelectorAll("button")].find((item) => item.textContent === text)!; expect(button).toBeTruthy(); act(() => button.click()); };
   return { host, click, fixture };
@@ -31,14 +31,14 @@ it("switches collections and never renders proposed achievements as unlocked", (
   expect(host.querySelector("#journey-collection-panel-highlights")!.textContent).toContain("No verified Highlight records");
 });
 it("shows only owned cosmetics in a private preview without changing equipment", () => {
-  const { host, click, fixture } = mount();
+  const { host, click, fixture } = mount(true);
   const equipment = [...fixture.profile.tileSlotIds];
   click("Inventory");
   expect(host.querySelector("#menu-panel-inventory")?.textContent).toContain("OG Founder profile tile");
   expect(host.querySelector("#menu-panel-inventory")?.textContent).not.toContain("Showcase in preview");
-  click("Chronicle"); click("Showcase in preview");
-  click("Inventory"); click("Chronicle");
-  expect(host.querySelector("#menu-panel-chronicle")?.textContent).toContain("Remove from preview");
+  click("Showcase in preview");
+  click("Inventory");
+  expect(host.querySelector("#retained-chronicle")?.textContent).toContain("Remove from preview");
   click("Preview showcase");
   const dialog = host.querySelector("dialog")!;
   expect(dialog.hasAttribute("open")).toBe(true);
@@ -53,8 +53,7 @@ it("shows only owned cosmetics in a private preview without changing equipment",
   expect(host.querySelector("dialog")?.textContent).not.toContain("OG Founder profile tile");
 });
 it("viewing an older earned chapter never downgrades the player's public preview", () => {
-  const { host, click } = mount();
-  click("Chronicle");
+  const { host, click } = mount(true);
   act(() => host.querySelector<HTMLButtonElement>(".journey-chapters button")!.click());
   expect(host.querySelector(".journey-chronicle-copy h3")?.textContent).toBe("First Seat");
   expect(host.querySelector(".journey-score-legacy .journey-score-highlight")?.textContent).toBe("Table Regular");

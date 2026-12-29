@@ -6,7 +6,6 @@ export type MenuTab = "journey" | "inventory" | "chronicle" | "social" | "invite
 const menuTabs: { id: MenuTab; label: string }[] = [
   { id: "journey", label: "Journey" },
   { id: "inventory", label: "Inventory" },
-  { id: "chronicle", label: "Chronicle" },
   { id: "social", label: "Party" },
   { id: "invites", label: "Invite Friends" },
   { id: "store", label: "Store" },

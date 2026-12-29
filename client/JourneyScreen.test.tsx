@@ -74,3 +74,14 @@ describe("focused Journey sections", () => {
     expect(error).toContain("Saved progress could not be loaded");
   });
 });
+
+it("keeps compact achievement progress accessible and leaves details collapsed", () => {
+  const node = render();
+  const row = node.querySelector(".journey-achievement-card")!;
+  expect(row.querySelector(".journey-achievement-copy h4")?.textContent).toBe("Newcomer");
+  expect(row.querySelector("progress")?.getAttribute("value")).toBe("1");
+  expect(row.querySelector("progress")?.getAttribute("max")).toBe("1");
+  expect(row.querySelector("progress")?.getAttribute("aria-label")).toBe("Newcomer progress");
+  expect(row.querySelector("details")?.hasAttribute("open")).toBe(false);
+  for (const info of node.querySelectorAll(".journey-score-info")) expect(info.hasAttribute("open")).toBe(false);
+});

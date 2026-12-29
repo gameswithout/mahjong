@@ -277,7 +277,8 @@ describe("App social feature access", () => {
     expect(container.querySelector("#journey-title")?.textContent).toBe("My Mahjong Journey");
     expect(container.textContent).toContain("Table Regular");
     expect(container.textContent).toContain("38 hands to go");
-    expect(container.querySelectorAll(".journey-chapters button:disabled")).toHaveLength(1);
+    expect(container.querySelectorAll(".journey-chapters button:disabled")).toHaveLength(0);
+    expect(container.querySelector("#menu-tab-chronicle")).toBeNull();
     expect(container.querySelector(".journey-header button")).toBeNull();
     expect(container.querySelector("#menu-tab-social")).toBeNull();
     await act(async () => { container.querySelector<HTMLButtonElement>("#menu-tab-inventory")!.click(); });
@@ -285,8 +286,7 @@ describe("App social feature access", () => {
     expect(container.querySelector<HTMLElement>("#menu-panel-inventory")!.hidden).toBe(false);
     await act(async () => { container.querySelector<HTMLButtonElement>("#menu-tab-journey")!.click(); });
     expect(container.querySelector<HTMLElement>("#menu-panel-journey")!.hidden).toBe(false);
-    await act(async () => { container.querySelector<HTMLButtonElement>("#menu-tab-chronicle")!.click(); });
-    await act(async () => { button(container, "Customize identity").click(); });
+    await act(async () => { container.querySelector<HTMLButtonElement>('button[aria-label="Edit player profile"]')!.click(); });
     expect(container.querySelector("dialog.menu-profile-dialog")?.hasAttribute("open")).toBe(true);
     expect(container.querySelector("dialog.menu-profile-dialog")?.textContent).toContain("Personalize your player profile");
   });

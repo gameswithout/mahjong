@@ -5770,3 +5770,54 @@ h1 {
   .casual-party-card.is-full-party .casual-party-layout { grid-template-columns: minmax(180px, .8fr) minmax(0, 1.6fr); }
   .casual-party-card.is-full-party .casual-party-pane { grid-column: auto; }
 }
+
+/* Compact Journey summaries and achievement lists. */
+:root { --mahjong-gold: #f2c66d; }
+.journey-screen .journey-header { margin-bottom: 8px; }
+.journey-screen .journey-intro { margin: 0 0 16px; font-size: .85rem; }
+.journey-screen .journey-section { margin-top: 24px; padding-top: 20px; }
+.journey-screen .journey-section-heading { margin-bottom: 10px; }
+.journey-screen .journey-section h2 { font-size: 24px; margin: 0 0 12px; }
+.journey-screen .journey-scoreboard { gap: 0; border: 1px solid #ffffff25; border-radius: 10px; overflow: hidden; }
+.journey-screen .journey-score-card { padding: 16px; border: 0; border-radius: 0; background: transparent; min-height: 0; }
+.journey-screen .journey-score-card + .journey-score-card { border-left: 1px solid #ffffff25; }
+.journey-screen .journey-score-card h2 { font-family: inherit; font-weight: 700; font-size: 14px; margin: 0 0 8px; }
+.journey-screen .journey-score-kpi { margin: 0 0 6px; }
+.journey-screen .journey-score-kpi strong { font-size: 28px; }
+.journey-screen .journey-score-kpi span { font-size: 12px; }
+.journey-screen .journey-score-highlight { font-size: 13px; margin: 4px 0 8px; min-height: 0; }
+.journey-screen .journey-score-card > button { min-height: 36px; font-size: 12px; padding: 8px 0; border: 0; background: transparent; border-radius: 0; text-align: left; }
+.journey-score-info summary { cursor: pointer; color: #c2cec8; font-size: 11px; padding: 4px 0; }
+.journey-score-info p { font-size: 12px; line-height: 1.5; }
+.journey-screen .journey-achievement-grid:has(.journey-achievement-card) { grid-template-columns: minmax(0, 1fr); gap: 0; }
+.journey-screen .journey-achievement-card { display: grid; grid-template-columns: 68px minmax(0, 1fr) minmax(100px, 180px) 120px; align-items: center; gap: 16px; border: 0; border-bottom: 1px solid #ffffff20; border-radius: 0; padding: 12px 8px; background: transparent; }
+.journey-screen .journey-achievement-card.is-earned { background: #f2c66d08; }
+.journey-screen .journey-achievement-state { flex-direction: column; gap: 3px; text-align: center; }
+.journey-screen .journey-achievement-state > span { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid #f2c66d66; border-radius: 8px; color: var(--mahjong-gold); font-size: 24px; }
+.journey-screen .journey-achievement-state small { font-size: 9px; letter-spacing: 0; text-transform: none; }
+.journey-screen .journey-achievement-card h4 { font-size: 14px; margin: 0 0 4px; }
+.journey-screen .journey-achievement-card p { font-size: 12px; margin: 0; line-height: 1.5; }
+.journey-screen .journey-achievement-card .journey-achievement-progress { margin: 0 0 6px; font-size: 11px; text-align: right; font-variant-numeric: tabular-nums; }
+.journey-screen .journey-achievement-card > details { grid-column: 4; font-size: 12px; }
+.journey-screen .journey-achievement-card > details[open] { grid-column: 2 / -1; }
+.journey-screen .journey-achievement-card summary { min-height: 36px; padding: 10px 0; font-size: 11px; }
+.journey-screen .journey-achievement-group { margin-bottom: 20px; }
+.journey-screen .journey-achievement-group > h3 { font-size: 13px; margin: 16px 0 4px; }
+.journey-screen progress { appearance: none; -webkit-appearance: none; display: block; width: 100%; height: 8px; border: 1px solid #fff; border-radius: 999px; overflow: hidden; background: transparent; color: var(--mahjong-gold); }
+.journey-screen progress::-webkit-progress-bar { background: transparent; }
+.journey-screen progress::-webkit-progress-value { background: var(--mahjong-gold); border-radius: 999px; }
+.journey-screen progress::-moz-progress-bar { background: var(--mahjong-gold); border-radius: 999px; }
+.journey-screen .journey-progress { border: 1px solid #fff; background: transparent; }
+.journey-screen .journey-progress span { background: var(--mahjong-gold); }
+.journey-screen .journey-records { gap: 8px; }
+.journey-screen .journey-records > div { padding: 12px; }
+@media (max-width: 680px) {
+  .journey-screen .journey-scoreboard { grid-template-columns: 1fr; }
+  .journey-screen .journey-score-card + .journey-score-card { border-left: 0; border-top: 1px solid #ffffff25; }
+  .journey-screen .journey-achievement-card { grid-template-columns: 48px minmax(0, 1fr) 90px; gap: 10px; padding: 10px 0; }
+  .journey-screen .journey-achievement-card > details { grid-column: 2 / -1; }
+  .journey-screen .journey-achievement-card summary { min-height: 28px; padding: 5px 0; }
+}
+
+.journey-screen .journey-score-card .journey-score-highlight { padding-top: 0; border-top: 0; font-family: inherit; font-weight: 500; }
+.journey-screen .journey-score-card .journey-score-kpi { flex-direction: row; align-items: baseline; }

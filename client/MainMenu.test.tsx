@@ -16,11 +16,11 @@ it("defaults to Journey and switches a single shared panel by pointer and keyboa
   const panel = (id: string) => host.querySelector<HTMLElement>(`#menu-panel-${id}`)!;
   expect(tab("journey").getAttribute("aria-selected")).toBe("true");
   expect(panel("journey").hidden).toBe(false); expect(panel("social").hidden).toBe(true);
-  expect(host.querySelectorAll('.main-menu-tabs [role="tab"]')).toHaveLength(6);
+  expect(host.querySelectorAll('.main-menu-tabs [role="tab"]')).toHaveLength(5);
   act(() => tab("inventory").click()); expect(panel("inventory").hidden).toBe(false);
   expect(panel("inventory").textContent).toBe("Your inventory");
-  act(() => tab("chronicle").click()); expect(panel("chronicle").hidden).toBe(false);
-  expect(panel("inventory").hidden).toBe(true);
+  expect(tab("chronicle")).toBeNull();
+  expect(panel("chronicle")).toBeNull();
   act(() => tab("social").click());
   expect(panel("social").hidden).toBe(false); expect(panel("journey").hidden).toBe(true);
   act(() => tab("invites").dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true })));
