@@ -5870,3 +5870,26 @@ h1 {
 }
 
 .history-tai-unit { font-size: 11px; color: #bdcec6; }
+
+/* Make bounded achievement browsing explicit and keep controls outside the list. */
+.journey-list-toolbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 8px 16px; margin: 10px 0; }
+.journey-completion-filter { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.journey-completion-filter button { min-height: 36px; padding: 7px 12px; border: 1px solid #ffffff25; border-radius: 6px; background: transparent; color: #c7d3cd; font-size: 12px; }
+.journey-completion-filter button[aria-pressed="true"] { background: #f2c66d18; border-color: var(--mahjong-gold); color: var(--mahjong-gold); }
+.journey-terms { max-width: 370px; font-size: 12px; color: #bdcec6; }
+.journey-terms summary { cursor: pointer; min-height: 36px; padding: 8px 0; color: var(--mahjong-gold); }
+.journey-terms p { line-height: 1.6; margin: 4px 0 10px; }
+.journey-list-panel { border: 1px solid #ffffff30; border-radius: 8px; overflow: hidden; }
+.journey-list-panel[hidden] { display: none; }
+.journey-list-panel .journey-collection-scroll { padding: 0 10px; overflow-y: scroll; scrollbar-gutter: stable; }
+.journey-collection-scroll::-webkit-scrollbar { width: 10px; }
+.journey-collection-scroll::-webkit-scrollbar-track { background: #ffffff0b; }
+.journey-collection-scroll::-webkit-scrollbar-thumb { background: #f2c66d80; border: 2px solid #183e36; border-radius: 8px; }
+.journey-scroll-controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 12px; border-top: 1px solid #ffffff30; background: #0b292366; font-size: 11px; color: #c7d3cd; }
+.journey-scroll-controls > div { display: flex; gap: 6px; }
+.journey-scroll-controls button { display: grid; place-items: center; width: 32px; min-height: 32px; border: 1px solid #f2c66d55; border-radius: 5px; padding: 0; background: #ffffff08; color: var(--mahjong-gold); font-size: 16px; }
+.journey-scroll-controls button:disabled { opacity: .3; cursor: default; }
+.journey-score-secondary { font-size: 11px; color: #bdcec6; margin: -2px 0 6px; }
+.journey-filter-empty { padding: 20px 10px; font-size: 13px; color: #bdcec6; }
+.journey-screen .journey-collection-tabs button { min-height: 40px; padding: 10px 14px; font-size: 13px; }
+.journey-scroll-top-hint { padding: 6px 12px; text-align: right; border-bottom: 1px solid #ffffff20; background: #0b292366; color: #d0dbd5; font-size: 11px; }

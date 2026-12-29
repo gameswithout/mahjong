@@ -21,7 +21,7 @@ describe("focused Journey sections", () => {
     }
     expect(node.querySelector(".player-profile-badge")).toBeNull();
     expect(node.textContent).toContain("12 completed hands");
-    expect(node.textContent).toContain("3 completed full rotations");
+    expect(node.textContent).toContain("3 full rotations");
     expect(node.textContent).toContain("First Full Rotation");
     expect(node.textContent).toContain("Table Regular");
     expect(node.textContent).toContain("38 hands to go");
@@ -90,8 +90,7 @@ it("hides annual badge presentation while retaining the supplied anniversary dat
   const years = fixture.journey.anniversaries.length;
   const node = render();
   const list = node.querySelector("#journey-collection-panel-legacy")!;
-  expect(list.classList.contains("journey-collection-scroll")).toBe(true);
-  expect(list.getAttribute("tabindex")).toBe("0");
+  expect(list.querySelector(".journey-collection-scroll")?.getAttribute("tabindex")).toBe("0");
   expect(list.textContent).not.toContain("Anniversaries");
   expect(list.textContent).not.toContain("Year 6");
   expect(fixture.journey.anniversaries).toHaveLength(years);

@@ -73,3 +73,22 @@ it("routes dimension actions to their collections and omits XP-based Legacy leve
   click("Next: Familiar Face · 38 hands to go");
   expect(host.querySelector<HTMLElement>("#journey-collection-panel-legacy")!.hidden).toBe(false);
 });
+
+it("filters completed and incomplete achievements without changing saved progress", () => {
+  const { host, click, fixture } = mount();
+  const panel = () => host.querySelector("#journey-collection-panel-legacy")!;
+  const initial = panel().querySelectorAll(".journey-achievement-card").length;
+  click("Completed");
+  expect(panel().querySelectorAll(".journey-achievement-card").length).toBeGreaterThan(0);
+  expect(panel().querySelectorAll(".journey-achievement-card:not(.is-earned)")).toHaveLength(0);
+  click("Not completed");
+  expect(panel().querySelector(".is-earned")).toBeNull();
+  expect(panel().textContent).toContain("Familiar Face");
+  click("All");
+  expect(panel().querySelectorAll(".journey-achievement-card")).toHaveLength(initial);
+  expect(fixture.journey.completed_hands).toBe(12);
+  expect(fixture.journey.completed_rotations).toBe(3);
+  expect(panel().querySelectorAll(".journey-scroll-controls button")).toHaveLength(2);
+  click("Completed"); click("Skill");
+  expect(host.querySelector("#journey-collection-panel-skill")?.textContent).toContain("No completed Skill achievements yet.");
+});
