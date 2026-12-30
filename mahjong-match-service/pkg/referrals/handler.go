@@ -19,14 +19,22 @@ var ErrIdentityConfiguration = errors.New("referral identity verification is not
 const Target = 8
 const TileID = "friend-of-mahjong"
 
+type ReferralNotice struct {
+	ID        string    `json:"id"`
+	FriendID  string    `json:"friend_id"`
+	Inviter   bool      `json:"inviter"`
+	CreatedAt time.Time `json:"created_at"`
+}
+
 type Status struct {
-	Code               string     `json:"code"`
-	Count              int        `json:"count"`
-	Target             int        `json:"target"`
-	Unlocked           bool       `json:"unlocked"`
-	UnlockedAt         *time.Time `json:"unlocked_at,omitempty"`
-	TileID             string     `json:"tile_id"`
-	FriendshipsPending int        `json:"friendships_pending"`
+	Notifications      []ReferralNotice `json:"notifications,omitempty"`
+	Code               string           `json:"code"`
+	Count              int              `json:"count"`
+	Target             int              `json:"target"`
+	Unlocked           bool             `json:"unlocked"`
+	UnlockedAt         *time.Time       `json:"unlocked_at,omitempty"`
+	TileID             string           `json:"tile_id"`
+	FriendshipsPending int              `json:"friendships_pending"`
 }
 type Repository interface {
 	ReferralStatus(context.Context, string) (Status, error)

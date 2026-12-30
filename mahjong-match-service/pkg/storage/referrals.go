@@ -28,7 +28,29 @@ func (p *PostgreSQLStorage) ReferralStatus(ctx context.Context, user string) (re
 	}
 	err = p.pool.QueryRow(ctx, `SELECT c.code,(SELECT COUNT(*) FROM referral_conversions WHERE inviter=c.user_id),r.unlocked_at FROM referral_codes c LEFT JOIN referral_rewards r USING(user_id) WHERE c.user_id=$1`, user).Scan(&result.Code, &result.Count, &result.UnlockedAt)
 	result.Unlocked = result.UnlockedAt != nil
-	return result, err
+	if err != nil {
+		return result, err
+	}
+	// Only completed friendships produce notices. Derive both recipients from
+	// the committed ledger; no client-supplied IDs or separate credit mutation.
+	rows, err := p.pool.Query(ctx, `SELECT invitee,inviter,friendship_added_at FROM referral_conversions WHERE (invitee=$1 OR inviter=$1) AND friendship_added_at IS NOT NULL ORDER BY friendship_added_at DESC LIMIT 50`, user)
+	if err != nil {
+		return result, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var invitee, inviter string
+		var at time.Time
+		if err := rows.Scan(&invitee, &inviter, &at); err != nil {
+			return result, err
+		}
+		friend := inviter
+		if user == inviter {
+			friend = invitee
+		}
+		result.Notifications = append(result.Notifications, referrals.ReferralNotice{ID: "referral-" + invitee, FriendID: friend, Inviter: user == inviter, CreatedAt: at})
+	}
+	return result, rows.Err()
 }
 func (p *PostgreSQLStorage) CaptureReferral(ctx context.Context, code string) (string, error) {
 	ticket, err := referralToken()

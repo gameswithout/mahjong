@@ -5920,3 +5920,11 @@ h1 {
 @media (max-width: 680px) { .friend-invites-layout { grid-template-columns: 1fr; gap: 18px; } .friend-invite-link { flex-wrap: wrap; } .friend-invite-link input { flex-basis: 100%; } }
 .friend-invite-link input { width: 100%; padding: 10px 12px; border: 1px solid #64708c; border-radius: 7px; background: #171c2c; color: #f6f2e7; }
 .friend-invite-link .primary-action { width: auto; flex: 0 0 auto; }
+
+.main-menu-header .notification-center { width: min(380px, calc(100vw - 40px)); max-height: min(520px, 70vh); overflow-y: auto; }
+.notification-center ul { list-style: none; padding: 0; margin: 12px 0 0; }
+.notification-center li { border-top: 1px solid #ffffff26; padding: 14px 0; }
+.notification-center p { margin: 6px 0 12px; line-height: 1.45; }
+.notification-center time, .notification-center small { color: var(--text-muted, #bacbc6); font-size: .8rem; }
+.notification-actions { display: flex; gap: 8px; }
+.notification-actions button { padding: 8px 16px; }

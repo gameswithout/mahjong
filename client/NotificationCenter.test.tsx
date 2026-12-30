@@ -1,0 +1,27 @@
+import { act } from "react";
+import { createRoot } from "react-dom/client";
+import { afterEach, expect, it, vi } from "vitest";
+import { NotificationCenter } from "./NotificationCenter";
+import type { Party } from "./party";
+(globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+let cleanup = () => {};
+afterEach(() => { cleanup(); localStorage.clear(); });
+it("shows actionable party invites and durable referral notices without repeating unread badges", () => {
+ const host = document.createElement("div"); const root = createRoot(host);
+ const accept = vi.fn(), decline = vi.fn();
+ const props = { userId: "owner", invitations: [{ partyId: "party", leaderId: "friend" } as Party], notices: [{ id: "referral-new", friend_id: "friend", inviter: true, created_at: "2026-12-30T00:00:00Z" }], names: { friend: "Alice" }, busy: false, inParty: false, onAccept: accept, onDecline: decline };
+ act(() => root.render(<NotificationCenter {...props} />));
+ cleanup = () => act(() => root.unmount());
+ expect(host.querySelector("summary")?.getAttribute("aria-label")).toBe("Notifications: 2 unread");
+ expect(host.textContent).toContain("Alice joined through your invite link");
+ const buttons = host.querySelectorAll("button");
+ act(() => buttons[0].click()); expect(accept).toHaveBeenCalledWith("party");
+ act(() => buttons[1].click()); expect(decline).toHaveBeenCalledWith("party");
+ const details = host.querySelector("details")!;
+ act(() => { details.open = true; details.dispatchEvent(new Event("toggle")); });
+ expect(host.querySelector("summary")?.getAttribute("aria-label")).toBe("Notifications: 0 unread");
+ act(() => root.render(<NotificationCenter {...props} invitations={[]} inParty notices={[{ ...props.notices[0], inviter: false }]} />));
+ expect(host.textContent).toContain("You joined through Alice’s invite link");
+ expect(host.textContent).not.toContain("Party invitation");
+ expect(host.querySelector("summary")?.getAttribute("aria-label")).toBe("Notifications: 0 unread");
+});

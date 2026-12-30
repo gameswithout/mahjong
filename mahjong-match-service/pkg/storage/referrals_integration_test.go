@@ -93,6 +93,20 @@ func TestReferralConversionsAreUniqueAndAwardAtEight(t *testing.T) {
 	if err = p.MarkReferralFriendAdded(ctx, pair); err != nil {
 		t.Fatal(err)
 	}
+	for _, user := range []string{owner, pair.Invitee} {
+		status, err := p.ReferralStatus(ctx, user)
+		if err != nil || len(status.Notifications) != 1 {
+			t.Fatalf("notices for %s: %+v %v", user, status.Notifications, err)
+		}
+		n := status.Notifications[0]
+		if n.Inviter != (user == owner) || n.CreatedAt.IsZero() || n.FriendID == user {
+			t.Fatalf("wrong notification recipient: %+v", n)
+		}
+	}
+	unrelatedStatus, err := p.ReferralStatus(ctx, prefix+"unrelated-notice")
+	if err != nil || len(unrelatedStatus.Notifications) != 0 {
+		t.Fatal("notification leaked")
+	}
 	remaining, err := p.PendingReferralFriends(ctx, pair.Invitee)
 	if err != nil || len(remaining) != 0 {
 		t.Fatal("completed friendship remained pending")

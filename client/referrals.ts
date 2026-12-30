@@ -1,4 +1,6 @@
+export interface ReferralNotice { id: string; friend_id: string; inviter: boolean; created_at: string }
 export interface ReferralStatus {
+ notifications?: ReferralNotice[];
   code: string; count: number; target: number; unlocked: boolean; unlocked_at?: string; tile_id: string; friendships_pending?: number;
 }
 export type ReferralState = { status: "loading" } | { status: "ready"; data: ReferralStatus } | { status: "error"; message: string };

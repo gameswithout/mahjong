@@ -1,3 +1,4 @@
+import { NotificationCenter } from "./NotificationCenter";
 import { InviteFriends } from "./InviteFriends";
 import { referralClient, pendingReferral, type ReferralState } from "./referrals";
 import { restoreAnalyticsChoice } from "./settings";
@@ -708,7 +709,7 @@ export function App(
     if (state.status !== "signed_in") return;
     const founderTileUnlocked = storeState.status === "ready" && storeState.pack.owned;
     setPlayerProfile(loadPlayerProfile(state.userId, isGuestAccount, founderTileUnlocked, referralState.status === "ready" && referralState.data.unlocked));
-  }, [state.status, state.status === "signed_in" ? state.userId : null, isGuestAccount, storeState, referralState]);
+  }, [state.status, state.status === "signed_in" ? state.userId : null, isGuestAccount, storeState, referralState.status === "ready" && referralState.data.unlocked]);
 
   const settingsRequestRef = useRef(0);
   const statisticsRequestRef = useRef(0);
@@ -879,6 +880,21 @@ export function App(
     void loadReferrals();
     return () => { referralLoadRef.current++; };
   }, [state.status, state.status === "signed_in" ? state.userId : null, isGuestAccount]);
+
+  useEffect(() => {
+    if (state.status !== "signed_in" || isGuestAccount) return;
+    let stopped = false;
+    let timer: ReturnType<typeof setTimeout>;
+    const refresh = async () => {
+      try {
+        const data = await invitesClient.sync();
+        if (!stopped) setReferralState({ status: "ready", data });
+      } catch { /* Preserve the last confirmed notices during transient failures. */ }
+      if (!stopped) timer = setTimeout(() => void refresh(), 30_000);
+    };
+    timer = setTimeout(() => void refresh(), 30_000);
+    return () => { stopped = true; clearTimeout(timer); };
+  }, [state.status, state.status === "signed_in" ? state.userId : null, isGuestAccount, invitesClient]);
 
   async function loadStore() {
     if (state.status !== "signed_in") return;
@@ -4364,6 +4380,13 @@ export function App(
             nextCta={analyticsConsentPending ? <AnalyticsConsentCard onAnswer={answerAnalyticsConsent} /> : null}
             header={
               <MainMenuHeader
+                notifications={<NotificationCenter key={state.userId} userId={state.userId}
+                  invitations={partyInvitations} notices={referralState.status === "ready" ? referralState.data.notifications ?? [] : []}
+                  names={friendsState.status === "ready" ? Object.fromEntries(friendsState.friends.filter(f => f.displayName).map(f => [f.userId, f.displayName!])) : {}}
+                  busy={partyBusy || matchmakingBlocksSessionActions || hasActiveOrStrandedSession}
+                  inParty={partyState.status === "ready"}
+                  onAccept={id => void mutateParty(async c => { await c.join(id); }, "party_accept")}
+                  onDecline={id => void mutateParty(async c => { await c.reject(id); }, "party_decline")} />}
                 connection={state.lobbyStatus}
                 onSettings={() => setSettingsOpen(true)}
                 profile={
