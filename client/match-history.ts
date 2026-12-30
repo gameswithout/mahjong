@@ -1,4 +1,6 @@
+export interface MatchParticipant { userId: string; displayName: string; isBot: boolean }
 export interface MatchHistoryEntry {
+ players?: MatchParticipant[];
   matchId: string;
   completedAt: string;
   mode: string;
@@ -63,6 +65,13 @@ export async function getMatchHistory(
     const result = read("result", "result");
     if (result !== "Win" && result !== "Loss" && result !== "Draw" && result !== "Neutral") return [];
     return [{
+      players: Array.isArray(raw.players) ? raw.players.flatMap((p: unknown) => {
+        if (!p || typeof p !== "object") return [];
+        const player = p as Record<string, unknown>;
+        const userId = player.user_id ?? player.userId;
+        if (typeof userId !== "string" || !userId) return [];
+        return [{ userId, displayName: String(player.display_name ?? player.displayName ?? ""), isBot: player.is_bot === true || player.isBot === true || userId.startsWith("bot:") }];
+      }) : undefined,
       matchId: String(read("match_id", "matchId") ?? ""),
       completedAt: String(read("completed_at", "completedAt") ?? ""),
       mode: String(read("mode", "mode") ?? "Mahjong"),

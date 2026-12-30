@@ -335,6 +335,66 @@ func (x *GetMatchHistoryRequest) GetLimit() int32 {
 	return 0
 }
 
+type MatchParticipant struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	DisplayName   string                 `protobuf:"bytes,2,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	IsBot         bool                   `protobuf:"varint,3,opt,name=is_bot,json=isBot,proto3" json:"is_bot,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MatchParticipant) Reset() {
+	*x = MatchParticipant{}
+	mi := &file_service_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MatchParticipant) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MatchParticipant) ProtoMessage() {}
+
+func (x *MatchParticipant) ProtoReflect() protoreflect.Message {
+	mi := &file_service_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MatchParticipant.ProtoReflect.Descriptor instead.
+func (*MatchParticipant) Descriptor() ([]byte, []int) {
+	return file_service_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *MatchParticipant) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *MatchParticipant) GetDisplayName() string {
+	if x != nil {
+		return x.DisplayName
+	}
+	return ""
+}
+
+func (x *MatchParticipant) GetIsBot() bool {
+	if x != nil {
+		return x.IsBot
+	}
+	return false
+}
+
 type MatchHistoryEntry struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	MatchId       string                 `protobuf:"bytes,1,opt,name=match_id,json=matchId,proto3" json:"match_id,omitempty"`
@@ -345,13 +405,14 @@ type MatchHistoryEntry struct {
 	WinningTileId string                 `protobuf:"bytes,6,opt,name=winning_tile_id,json=winningTileId,proto3" json:"winning_tile_id,omitempty"`
 	RawTai        int32                  `protobuf:"varint,7,opt,name=raw_tai,json=rawTai,proto3" json:"raw_tai,omitempty"`
 	XpAwarded     int32                  `protobuf:"varint,8,opt,name=xp_awarded,json=xpAwarded,proto3" json:"xp_awarded,omitempty"`
+	Players       []*MatchParticipant    `protobuf:"bytes,9,rep,name=players,proto3" json:"players,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *MatchHistoryEntry) Reset() {
 	*x = MatchHistoryEntry{}
-	mi := &file_service_proto_msgTypes[4]
+	mi := &file_service_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -363,7 +424,7 @@ func (x *MatchHistoryEntry) String() string {
 func (*MatchHistoryEntry) ProtoMessage() {}
 
 func (x *MatchHistoryEntry) ProtoReflect() protoreflect.Message {
-	mi := &file_service_proto_msgTypes[4]
+	mi := &file_service_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -376,7 +437,7 @@ func (x *MatchHistoryEntry) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MatchHistoryEntry.ProtoReflect.Descriptor instead.
 func (*MatchHistoryEntry) Descriptor() ([]byte, []int) {
-	return file_service_proto_rawDescGZIP(), []int{4}
+	return file_service_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *MatchHistoryEntry) GetMatchId() string {
@@ -435,6 +496,13 @@ func (x *MatchHistoryEntry) GetXpAwarded() int32 {
 	return 0
 }
 
+func (x *MatchHistoryEntry) GetPlayers() []*MatchParticipant {
+	if x != nil {
+		return x.Players
+	}
+	return nil
+}
+
 type GetMatchHistoryResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Matches       []*MatchHistoryEntry   `protobuf:"bytes,1,rep,name=matches,proto3" json:"matches,omitempty"`
@@ -444,7 +512,7 @@ type GetMatchHistoryResponse struct {
 
 func (x *GetMatchHistoryResponse) Reset() {
 	*x = GetMatchHistoryResponse{}
-	mi := &file_service_proto_msgTypes[5]
+	mi := &file_service_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -456,7 +524,7 @@ func (x *GetMatchHistoryResponse) String() string {
 func (*GetMatchHistoryResponse) ProtoMessage() {}
 
 func (x *GetMatchHistoryResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_service_proto_msgTypes[5]
+	mi := &file_service_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -469,7 +537,7 @@ func (x *GetMatchHistoryResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetMatchHistoryResponse.ProtoReflect.Descriptor instead.
 func (*GetMatchHistoryResponse) Descriptor() ([]byte, []int) {
-	return file_service_proto_rawDescGZIP(), []int{5}
+	return file_service_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *GetMatchHistoryResponse) GetMatches() []*MatchHistoryEntry {
@@ -490,7 +558,7 @@ type GetPlayerAchievementsRequest struct {
 
 func (x *GetPlayerAchievementsRequest) Reset() {
 	*x = GetPlayerAchievementsRequest{}
-	mi := &file_service_proto_msgTypes[6]
+	mi := &file_service_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -502,7 +570,7 @@ func (x *GetPlayerAchievementsRequest) String() string {
 func (*GetPlayerAchievementsRequest) ProtoMessage() {}
 
 func (x *GetPlayerAchievementsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_service_proto_msgTypes[6]
+	mi := &file_service_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -515,7 +583,7 @@ func (x *GetPlayerAchievementsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetPlayerAchievementsRequest.ProtoReflect.Descriptor instead.
 func (*GetPlayerAchievementsRequest) Descriptor() ([]byte, []int) {
-	return file_service_proto_rawDescGZIP(), []int{6}
+	return file_service_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *GetPlayerAchievementsRequest) GetNamespace() string {
@@ -543,7 +611,7 @@ type PlayerAchievement struct {
 
 func (x *PlayerAchievement) Reset() {
 	*x = PlayerAchievement{}
-	mi := &file_service_proto_msgTypes[7]
+	mi := &file_service_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -555,7 +623,7 @@ func (x *PlayerAchievement) String() string {
 func (*PlayerAchievement) ProtoMessage() {}
 
 func (x *PlayerAchievement) ProtoReflect() protoreflect.Message {
-	mi := &file_service_proto_msgTypes[7]
+	mi := &file_service_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -568,7 +636,7 @@ func (x *PlayerAchievement) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PlayerAchievement.ProtoReflect.Descriptor instead.
 func (*PlayerAchievement) Descriptor() ([]byte, []int) {
-	return file_service_proto_rawDescGZIP(), []int{7}
+	return file_service_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *PlayerAchievement) GetCode() string {
@@ -650,7 +718,7 @@ type GetPlayerAchievementsResponse struct {
 
 func (x *GetPlayerAchievementsResponse) Reset() {
 	*x = GetPlayerAchievementsResponse{}
-	mi := &file_service_proto_msgTypes[8]
+	mi := &file_service_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -662,7 +730,7 @@ func (x *GetPlayerAchievementsResponse) String() string {
 func (*GetPlayerAchievementsResponse) ProtoMessage() {}
 
 func (x *GetPlayerAchievementsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_service_proto_msgTypes[8]
+	mi := &file_service_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -675,7 +743,7 @@ func (x *GetPlayerAchievementsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetPlayerAchievementsResponse.ProtoReflect.Descriptor instead.
 func (*GetPlayerAchievementsResponse) Descriptor() ([]byte, []int) {
-	return file_service_proto_rawDescGZIP(), []int{8}
+	return file_service_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *GetPlayerAchievementsResponse) GetAchievements() []*PlayerAchievement {
@@ -696,7 +764,7 @@ type ListBotPersonasRequest struct {
 
 func (x *ListBotPersonasRequest) Reset() {
 	*x = ListBotPersonasRequest{}
-	mi := &file_service_proto_msgTypes[9]
+	mi := &file_service_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -708,7 +776,7 @@ func (x *ListBotPersonasRequest) String() string {
 func (*ListBotPersonasRequest) ProtoMessage() {}
 
 func (x *ListBotPersonasRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_service_proto_msgTypes[9]
+	mi := &file_service_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -721,7 +789,7 @@ func (x *ListBotPersonasRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListBotPersonasRequest.ProtoReflect.Descriptor instead.
 func (*ListBotPersonasRequest) Descriptor() ([]byte, []int) {
-	return file_service_proto_rawDescGZIP(), []int{9}
+	return file_service_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *ListBotPersonasRequest) GetNamespace() string {
@@ -747,7 +815,7 @@ type PersonaBars struct {
 
 func (x *PersonaBars) Reset() {
 	*x = PersonaBars{}
-	mi := &file_service_proto_msgTypes[10]
+	mi := &file_service_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -759,7 +827,7 @@ func (x *PersonaBars) String() string {
 func (*PersonaBars) ProtoMessage() {}
 
 func (x *PersonaBars) ProtoReflect() protoreflect.Message {
-	mi := &file_service_proto_msgTypes[10]
+	mi := &file_service_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -772,7 +840,7 @@ func (x *PersonaBars) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PersonaBars.ProtoReflect.Descriptor instead.
 func (*PersonaBars) Descriptor() ([]byte, []int) {
-	return file_service_proto_rawDescGZIP(), []int{10}
+	return file_service_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *PersonaBars) GetPace() int32 {
@@ -832,7 +900,7 @@ type BotPersonaSummary struct {
 
 func (x *BotPersonaSummary) Reset() {
 	*x = BotPersonaSummary{}
-	mi := &file_service_proto_msgTypes[11]
+	mi := &file_service_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -844,7 +912,7 @@ func (x *BotPersonaSummary) String() string {
 func (*BotPersonaSummary) ProtoMessage() {}
 
 func (x *BotPersonaSummary) ProtoReflect() protoreflect.Message {
-	mi := &file_service_proto_msgTypes[11]
+	mi := &file_service_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -857,7 +925,7 @@ func (x *BotPersonaSummary) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BotPersonaSummary.ProtoReflect.Descriptor instead.
 func (*BotPersonaSummary) Descriptor() ([]byte, []int) {
-	return file_service_proto_rawDescGZIP(), []int{11}
+	return file_service_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *BotPersonaSummary) GetId() string {
@@ -925,7 +993,7 @@ type ListBotPersonasResponse struct {
 
 func (x *ListBotPersonasResponse) Reset() {
 	*x = ListBotPersonasResponse{}
-	mi := &file_service_proto_msgTypes[12]
+	mi := &file_service_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -937,7 +1005,7 @@ func (x *ListBotPersonasResponse) String() string {
 func (*ListBotPersonasResponse) ProtoMessage() {}
 
 func (x *ListBotPersonasResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_service_proto_msgTypes[12]
+	mi := &file_service_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -950,7 +1018,7 @@ func (x *ListBotPersonasResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListBotPersonasResponse.ProtoReflect.Descriptor instead.
 func (*ListBotPersonasResponse) Descriptor() ([]byte, []int) {
-	return file_service_proto_rawDescGZIP(), []int{12}
+	return file_service_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *ListBotPersonasResponse) GetPersonas() []*BotPersonaSummary {
@@ -970,7 +1038,7 @@ type CosmeticProfile struct {
 
 func (x *CosmeticProfile) Reset() {
 	*x = CosmeticProfile{}
-	mi := &file_service_proto_msgTypes[13]
+	mi := &file_service_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -982,7 +1050,7 @@ func (x *CosmeticProfile) String() string {
 func (*CosmeticProfile) ProtoMessage() {}
 
 func (x *CosmeticProfile) ProtoReflect() protoreflect.Message {
-	mi := &file_service_proto_msgTypes[13]
+	mi := &file_service_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -995,7 +1063,7 @@ func (x *CosmeticProfile) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CosmeticProfile.ProtoReflect.Descriptor instead.
 func (*CosmeticProfile) Descriptor() ([]byte, []int) {
-	return file_service_proto_rawDescGZIP(), []int{13}
+	return file_service_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *CosmeticProfile) GetNickname() string {
@@ -1024,7 +1092,7 @@ type JoinMatchRequest struct {
 
 func (x *JoinMatchRequest) Reset() {
 	*x = JoinMatchRequest{}
-	mi := &file_service_proto_msgTypes[14]
+	mi := &file_service_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1036,7 +1104,7 @@ func (x *JoinMatchRequest) String() string {
 func (*JoinMatchRequest) ProtoMessage() {}
 
 func (x *JoinMatchRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_service_proto_msgTypes[14]
+	mi := &file_service_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1049,7 +1117,7 @@ func (x *JoinMatchRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use JoinMatchRequest.ProtoReflect.Descriptor instead.
 func (*JoinMatchRequest) Descriptor() ([]byte, []int) {
-	return file_service_proto_rawDescGZIP(), []int{14}
+	return file_service_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *JoinMatchRequest) GetNamespace() string {
@@ -1089,7 +1157,7 @@ type JoinMatchResponse struct {
 
 func (x *JoinMatchResponse) Reset() {
 	*x = JoinMatchResponse{}
-	mi := &file_service_proto_msgTypes[15]
+	mi := &file_service_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1101,7 +1169,7 @@ func (x *JoinMatchResponse) String() string {
 func (*JoinMatchResponse) ProtoMessage() {}
 
 func (x *JoinMatchResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_service_proto_msgTypes[15]
+	mi := &file_service_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1114,7 +1182,7 @@ func (x *JoinMatchResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use JoinMatchResponse.ProtoReflect.Descriptor instead.
 func (*JoinMatchResponse) Descriptor() ([]byte, []int) {
-	return file_service_proto_rawDescGZIP(), []int{15}
+	return file_service_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *JoinMatchResponse) GetState() *MatchState {
@@ -1133,7 +1201,7 @@ type GetJadeAccountRequest struct {
 
 func (x *GetJadeAccountRequest) Reset() {
 	*x = GetJadeAccountRequest{}
-	mi := &file_service_proto_msgTypes[16]
+	mi := &file_service_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1145,7 +1213,7 @@ func (x *GetJadeAccountRequest) String() string {
 func (*GetJadeAccountRequest) ProtoMessage() {}
 
 func (x *GetJadeAccountRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_service_proto_msgTypes[16]
+	mi := &file_service_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1158,7 +1226,7 @@ func (x *GetJadeAccountRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetJadeAccountRequest.ProtoReflect.Descriptor instead.
 func (*GetJadeAccountRequest) Descriptor() ([]byte, []int) {
-	return file_service_proto_rawDescGZIP(), []int{16}
+	return file_service_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *GetJadeAccountRequest) GetNamespace() string {
@@ -1177,7 +1245,7 @@ type GetJadeAccountResponse struct {
 
 func (x *GetJadeAccountResponse) Reset() {
 	*x = GetJadeAccountResponse{}
-	mi := &file_service_proto_msgTypes[17]
+	mi := &file_service_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1189,7 +1257,7 @@ func (x *GetJadeAccountResponse) String() string {
 func (*GetJadeAccountResponse) ProtoMessage() {}
 
 func (x *GetJadeAccountResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_service_proto_msgTypes[17]
+	mi := &file_service_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1202,7 +1270,7 @@ func (x *GetJadeAccountResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetJadeAccountResponse.ProtoReflect.Descriptor instead.
 func (*GetJadeAccountResponse) Descriptor() ([]byte, []int) {
-	return file_service_proto_rawDescGZIP(), []int{17}
+	return file_service_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *GetJadeAccountResponse) GetAccount() *JadeAccount {
@@ -1221,7 +1289,7 @@ type ReserveJadeRequest struct {
 
 func (x *ReserveJadeRequest) Reset() {
 	*x = ReserveJadeRequest{}
-	mi := &file_service_proto_msgTypes[18]
+	mi := &file_service_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1233,7 +1301,7 @@ func (x *ReserveJadeRequest) String() string {
 func (*ReserveJadeRequest) ProtoMessage() {}
 
 func (x *ReserveJadeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_service_proto_msgTypes[18]
+	mi := &file_service_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1246,7 +1314,7 @@ func (x *ReserveJadeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReserveJadeRequest.ProtoReflect.Descriptor instead.
 func (*ReserveJadeRequest) Descriptor() ([]byte, []int) {
-	return file_service_proto_rawDescGZIP(), []int{18}
+	return file_service_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *ReserveJadeRequest) GetNamespace() string {
@@ -1266,7 +1334,7 @@ type ReserveJadeResponse struct {
 
 func (x *ReserveJadeResponse) Reset() {
 	*x = ReserveJadeResponse{}
-	mi := &file_service_proto_msgTypes[19]
+	mi := &file_service_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1278,7 +1346,7 @@ func (x *ReserveJadeResponse) String() string {
 func (*ReserveJadeResponse) ProtoMessage() {}
 
 func (x *ReserveJadeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_service_proto_msgTypes[19]
+	mi := &file_service_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1291,7 +1359,7 @@ func (x *ReserveJadeResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReserveJadeResponse.ProtoReflect.Descriptor instead.
 func (*ReserveJadeResponse) Descriptor() ([]byte, []int) {
-	return file_service_proto_rawDescGZIP(), []int{19}
+	return file_service_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *ReserveJadeResponse) GetAccount() *JadeAccount {
@@ -1317,7 +1385,7 @@ type ReleaseJadeRequest struct {
 
 func (x *ReleaseJadeRequest) Reset() {
 	*x = ReleaseJadeRequest{}
-	mi := &file_service_proto_msgTypes[20]
+	mi := &file_service_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1329,7 +1397,7 @@ func (x *ReleaseJadeRequest) String() string {
 func (*ReleaseJadeRequest) ProtoMessage() {}
 
 func (x *ReleaseJadeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_service_proto_msgTypes[20]
+	mi := &file_service_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1342,7 +1410,7 @@ func (x *ReleaseJadeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReleaseJadeRequest.ProtoReflect.Descriptor instead.
 func (*ReleaseJadeRequest) Descriptor() ([]byte, []int) {
-	return file_service_proto_rawDescGZIP(), []int{20}
+	return file_service_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *ReleaseJadeRequest) GetNamespace() string {
@@ -1361,7 +1429,7 @@ type ReleaseJadeResponse struct {
 
 func (x *ReleaseJadeResponse) Reset() {
 	*x = ReleaseJadeResponse{}
-	mi := &file_service_proto_msgTypes[21]
+	mi := &file_service_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1373,7 +1441,7 @@ func (x *ReleaseJadeResponse) String() string {
 func (*ReleaseJadeResponse) ProtoMessage() {}
 
 func (x *ReleaseJadeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_service_proto_msgTypes[21]
+	mi := &file_service_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1386,7 +1454,7 @@ func (x *ReleaseJadeResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReleaseJadeResponse.ProtoReflect.Descriptor instead.
 func (*ReleaseJadeResponse) Descriptor() ([]byte, []int) {
-	return file_service_proto_rawDescGZIP(), []int{21}
+	return file_service_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *ReleaseJadeResponse) GetAccount() *JadeAccount {
@@ -1405,7 +1473,7 @@ type GetProgressionRequest struct {
 
 func (x *GetProgressionRequest) Reset() {
 	*x = GetProgressionRequest{}
-	mi := &file_service_proto_msgTypes[22]
+	mi := &file_service_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1417,7 +1485,7 @@ func (x *GetProgressionRequest) String() string {
 func (*GetProgressionRequest) ProtoMessage() {}
 
 func (x *GetProgressionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_service_proto_msgTypes[22]
+	mi := &file_service_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1430,7 +1498,7 @@ func (x *GetProgressionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetProgressionRequest.ProtoReflect.Descriptor instead.
 func (*GetProgressionRequest) Descriptor() ([]byte, []int) {
-	return file_service_proto_rawDescGZIP(), []int{22}
+	return file_service_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *GetProgressionRequest) GetNamespace() string {
@@ -1451,7 +1519,7 @@ type GetProgressionResponse struct {
 
 func (x *GetProgressionResponse) Reset() {
 	*x = GetProgressionResponse{}
-	mi := &file_service_proto_msgTypes[23]
+	mi := &file_service_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1463,7 +1531,7 @@ func (x *GetProgressionResponse) String() string {
 func (*GetProgressionResponse) ProtoMessage() {}
 
 func (x *GetProgressionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_service_proto_msgTypes[23]
+	mi := &file_service_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1476,7 +1544,7 @@ func (x *GetProgressionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetProgressionResponse.ProtoReflect.Descriptor instead.
 func (*GetProgressionResponse) Descriptor() ([]byte, []int) {
-	return file_service_proto_rawDescGZIP(), []int{23}
+	return file_service_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *GetProgressionResponse) GetProgression() *PlayerProgression {
@@ -1503,7 +1571,7 @@ type AwardOnboardingXPRequest struct {
 
 func (x *AwardOnboardingXPRequest) Reset() {
 	*x = AwardOnboardingXPRequest{}
-	mi := &file_service_proto_msgTypes[24]
+	mi := &file_service_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1515,7 +1583,7 @@ func (x *AwardOnboardingXPRequest) String() string {
 func (*AwardOnboardingXPRequest) ProtoMessage() {}
 
 func (x *AwardOnboardingXPRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_service_proto_msgTypes[24]
+	mi := &file_service_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1528,7 +1596,7 @@ func (x *AwardOnboardingXPRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AwardOnboardingXPRequest.ProtoReflect.Descriptor instead.
 func (*AwardOnboardingXPRequest) Descriptor() ([]byte, []int) {
-	return file_service_proto_rawDescGZIP(), []int{24}
+	return file_service_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *AwardOnboardingXPRequest) GetNamespace() string {
@@ -1557,7 +1625,7 @@ type AwardOnboardingXPResponse struct {
 
 func (x *AwardOnboardingXPResponse) Reset() {
 	*x = AwardOnboardingXPResponse{}
-	mi := &file_service_proto_msgTypes[25]
+	mi := &file_service_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1569,7 +1637,7 @@ func (x *AwardOnboardingXPResponse) String() string {
 func (*AwardOnboardingXPResponse) ProtoMessage() {}
 
 func (x *AwardOnboardingXPResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_service_proto_msgTypes[25]
+	mi := &file_service_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1582,7 +1650,7 @@ func (x *AwardOnboardingXPResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AwardOnboardingXPResponse.ProtoReflect.Descriptor instead.
 func (*AwardOnboardingXPResponse) Descriptor() ([]byte, []int) {
-	return file_service_proto_rawDescGZIP(), []int{25}
+	return file_service_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *AwardOnboardingXPResponse) GetProgression() *PlayerProgression {
@@ -1615,7 +1683,7 @@ type ClaimJadeWelfareRequest struct {
 
 func (x *ClaimJadeWelfareRequest) Reset() {
 	*x = ClaimJadeWelfareRequest{}
-	mi := &file_service_proto_msgTypes[26]
+	mi := &file_service_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1627,7 +1695,7 @@ func (x *ClaimJadeWelfareRequest) String() string {
 func (*ClaimJadeWelfareRequest) ProtoMessage() {}
 
 func (x *ClaimJadeWelfareRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_service_proto_msgTypes[26]
+	mi := &file_service_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1640,7 +1708,7 @@ func (x *ClaimJadeWelfareRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ClaimJadeWelfareRequest.ProtoReflect.Descriptor instead.
 func (*ClaimJadeWelfareRequest) Descriptor() ([]byte, []int) {
-	return file_service_proto_rawDescGZIP(), []int{26}
+	return file_service_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *ClaimJadeWelfareRequest) GetNamespace() string {
@@ -1664,7 +1732,7 @@ type ClaimJadeWelfareResponse struct {
 
 func (x *ClaimJadeWelfareResponse) Reset() {
 	*x = ClaimJadeWelfareResponse{}
-	mi := &file_service_proto_msgTypes[27]
+	mi := &file_service_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1676,7 +1744,7 @@ func (x *ClaimJadeWelfareResponse) String() string {
 func (*ClaimJadeWelfareResponse) ProtoMessage() {}
 
 func (x *ClaimJadeWelfareResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_service_proto_msgTypes[27]
+	mi := &file_service_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1689,7 +1757,7 @@ func (x *ClaimJadeWelfareResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ClaimJadeWelfareResponse.ProtoReflect.Descriptor instead.
 func (*ClaimJadeWelfareResponse) Descriptor() ([]byte, []int) {
-	return file_service_proto_rawDescGZIP(), []int{27}
+	return file_service_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *ClaimJadeWelfareResponse) GetAccount() *JadeAccount {
@@ -1731,7 +1799,7 @@ type GetMatchStateRequest struct {
 
 func (x *GetMatchStateRequest) Reset() {
 	*x = GetMatchStateRequest{}
-	mi := &file_service_proto_msgTypes[28]
+	mi := &file_service_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1743,7 +1811,7 @@ func (x *GetMatchStateRequest) String() string {
 func (*GetMatchStateRequest) ProtoMessage() {}
 
 func (x *GetMatchStateRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_service_proto_msgTypes[28]
+	mi := &file_service_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1756,7 +1824,7 @@ func (x *GetMatchStateRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetMatchStateRequest.ProtoReflect.Descriptor instead.
 func (*GetMatchStateRequest) Descriptor() ([]byte, []int) {
-	return file_service_proto_rawDescGZIP(), []int{28}
+	return file_service_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *GetMatchStateRequest) GetNamespace() string {
@@ -1789,7 +1857,7 @@ type GetMatchStateResponse struct {
 
 func (x *GetMatchStateResponse) Reset() {
 	*x = GetMatchStateResponse{}
-	mi := &file_service_proto_msgTypes[29]
+	mi := &file_service_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1801,7 +1869,7 @@ func (x *GetMatchStateResponse) String() string {
 func (*GetMatchStateResponse) ProtoMessage() {}
 
 func (x *GetMatchStateResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_service_proto_msgTypes[29]
+	mi := &file_service_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1814,7 +1882,7 @@ func (x *GetMatchStateResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetMatchStateResponse.ProtoReflect.Descriptor instead.
 func (*GetMatchStateResponse) Descriptor() ([]byte, []int) {
-	return file_service_proto_rawDescGZIP(), []int{29}
+	return file_service_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *GetMatchStateResponse) GetState() *MatchState {
@@ -1841,7 +1909,7 @@ type SubmitMatchCommandRequest struct {
 
 func (x *SubmitMatchCommandRequest) Reset() {
 	*x = SubmitMatchCommandRequest{}
-	mi := &file_service_proto_msgTypes[30]
+	mi := &file_service_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1853,7 +1921,7 @@ func (x *SubmitMatchCommandRequest) String() string {
 func (*SubmitMatchCommandRequest) ProtoMessage() {}
 
 func (x *SubmitMatchCommandRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_service_proto_msgTypes[30]
+	mi := &file_service_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1866,7 +1934,7 @@ func (x *SubmitMatchCommandRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SubmitMatchCommandRequest.ProtoReflect.Descriptor instead.
 func (*SubmitMatchCommandRequest) Descriptor() ([]byte, []int) {
-	return file_service_proto_rawDescGZIP(), []int{30}
+	return file_service_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *SubmitMatchCommandRequest) GetNamespace() string {
@@ -1945,7 +2013,7 @@ type ClaimCommand struct {
 
 func (x *ClaimCommand) Reset() {
 	*x = ClaimCommand{}
-	mi := &file_service_proto_msgTypes[31]
+	mi := &file_service_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1957,7 +2025,7 @@ func (x *ClaimCommand) String() string {
 func (*ClaimCommand) ProtoMessage() {}
 
 func (x *ClaimCommand) ProtoReflect() protoreflect.Message {
-	mi := &file_service_proto_msgTypes[31]
+	mi := &file_service_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1970,7 +2038,7 @@ func (x *ClaimCommand) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ClaimCommand.ProtoReflect.Descriptor instead.
 func (*ClaimCommand) Descriptor() ([]byte, []int) {
-	return file_service_proto_rawDescGZIP(), []int{31}
+	return file_service_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *ClaimCommand) GetActionId() string {
@@ -2020,7 +2088,7 @@ type SubmitMatchCommandResponse struct {
 
 func (x *SubmitMatchCommandResponse) Reset() {
 	*x = SubmitMatchCommandResponse{}
-	mi := &file_service_proto_msgTypes[32]
+	mi := &file_service_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2032,7 +2100,7 @@ func (x *SubmitMatchCommandResponse) String() string {
 func (*SubmitMatchCommandResponse) ProtoMessage() {}
 
 func (x *SubmitMatchCommandResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_service_proto_msgTypes[32]
+	mi := &file_service_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2045,7 +2113,7 @@ func (x *SubmitMatchCommandResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SubmitMatchCommandResponse.ProtoReflect.Descriptor instead.
 func (*SubmitMatchCommandResponse) Descriptor() ([]byte, []int) {
-	return file_service_proto_rawDescGZIP(), []int{32}
+	return file_service_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *SubmitMatchCommandResponse) GetRequestId() string {
@@ -2117,7 +2185,7 @@ type MatchState struct {
 
 func (x *MatchState) Reset() {
 	*x = MatchState{}
-	mi := &file_service_proto_msgTypes[33]
+	mi := &file_service_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2129,7 +2197,7 @@ func (x *MatchState) String() string {
 func (*MatchState) ProtoMessage() {}
 
 func (x *MatchState) ProtoReflect() protoreflect.Message {
-	mi := &file_service_proto_msgTypes[33]
+	mi := &file_service_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2142,7 +2210,7 @@ func (x *MatchState) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MatchState.ProtoReflect.Descriptor instead.
 func (*MatchState) Descriptor() ([]byte, []int) {
-	return file_service_proto_rawDescGZIP(), []int{33}
+	return file_service_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *MatchState) GetMatchId() string {
@@ -2366,7 +2434,7 @@ type RotationState struct {
 
 func (x *RotationState) Reset() {
 	*x = RotationState{}
-	mi := &file_service_proto_msgTypes[34]
+	mi := &file_service_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2378,7 +2446,7 @@ func (x *RotationState) String() string {
 func (*RotationState) ProtoMessage() {}
 
 func (x *RotationState) ProtoReflect() protoreflect.Message {
-	mi := &file_service_proto_msgTypes[34]
+	mi := &file_service_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2391,7 +2459,7 @@ func (x *RotationState) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RotationState.ProtoReflect.Descriptor instead.
 func (*RotationState) Descriptor() ([]byte, []int) {
-	return file_service_proto_rawDescGZIP(), []int{34}
+	return file_service_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *RotationState) GetHandNumber() int32 {
@@ -2499,7 +2567,7 @@ type RotationStanding struct {
 
 func (x *RotationStanding) Reset() {
 	*x = RotationStanding{}
-	mi := &file_service_proto_msgTypes[35]
+	mi := &file_service_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2511,7 +2579,7 @@ func (x *RotationStanding) String() string {
 func (*RotationStanding) ProtoMessage() {}
 
 func (x *RotationStanding) ProtoReflect() protoreflect.Message {
-	mi := &file_service_proto_msgTypes[35]
+	mi := &file_service_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2524,7 +2592,7 @@ func (x *RotationStanding) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RotationStanding.ProtoReflect.Descriptor instead.
 func (*RotationStanding) Descriptor() ([]byte, []int) {
-	return file_service_proto_rawDescGZIP(), []int{35}
+	return file_service_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *RotationStanding) GetUserId() string {
@@ -2605,7 +2673,7 @@ type RotationPlacement struct {
 
 func (x *RotationPlacement) Reset() {
 	*x = RotationPlacement{}
-	mi := &file_service_proto_msgTypes[36]
+	mi := &file_service_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2617,7 +2685,7 @@ func (x *RotationPlacement) String() string {
 func (*RotationPlacement) ProtoMessage() {}
 
 func (x *RotationPlacement) ProtoReflect() protoreflect.Message {
-	mi := &file_service_proto_msgTypes[36]
+	mi := &file_service_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2630,7 +2698,7 @@ func (x *RotationPlacement) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RotationPlacement.ProtoReflect.Descriptor instead.
 func (*RotationPlacement) Descriptor() ([]byte, []int) {
-	return file_service_proto_rawDescGZIP(), []int{36}
+	return file_service_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *RotationPlacement) GetUserId() string {
@@ -2672,7 +2740,7 @@ type XPComponent struct {
 
 func (x *XPComponent) Reset() {
 	*x = XPComponent{}
-	mi := &file_service_proto_msgTypes[37]
+	mi := &file_service_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2684,7 +2752,7 @@ func (x *XPComponent) String() string {
 func (*XPComponent) ProtoMessage() {}
 
 func (x *XPComponent) ProtoReflect() protoreflect.Message {
-	mi := &file_service_proto_msgTypes[37]
+	mi := &file_service_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2697,7 +2765,7 @@ func (x *XPComponent) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use XPComponent.ProtoReflect.Descriptor instead.
 func (*XPComponent) Descriptor() ([]byte, []int) {
-	return file_service_proto_rawDescGZIP(), []int{37}
+	return file_service_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *XPComponent) GetLabel() string {
@@ -2736,7 +2804,7 @@ type HandXPAward struct {
 
 func (x *HandXPAward) Reset() {
 	*x = HandXPAward{}
-	mi := &file_service_proto_msgTypes[38]
+	mi := &file_service_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2748,7 +2816,7 @@ func (x *HandXPAward) String() string {
 func (*HandXPAward) ProtoMessage() {}
 
 func (x *HandXPAward) ProtoReflect() protoreflect.Message {
-	mi := &file_service_proto_msgTypes[38]
+	mi := &file_service_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2761,7 +2829,7 @@ func (x *HandXPAward) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HandXPAward.ProtoReflect.Descriptor instead.
 func (*HandXPAward) Descriptor() ([]byte, []int) {
-	return file_service_proto_rawDescGZIP(), []int{38}
+	return file_service_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *HandXPAward) GetSource() string {
@@ -2811,7 +2879,7 @@ type LevelReward struct {
 
 func (x *LevelReward) Reset() {
 	*x = LevelReward{}
-	mi := &file_service_proto_msgTypes[39]
+	mi := &file_service_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2823,7 +2891,7 @@ func (x *LevelReward) String() string {
 func (*LevelReward) ProtoMessage() {}
 
 func (x *LevelReward) ProtoReflect() protoreflect.Message {
-	mi := &file_service_proto_msgTypes[39]
+	mi := &file_service_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2836,7 +2904,7 @@ func (x *LevelReward) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LevelReward.ProtoReflect.Descriptor instead.
 func (*LevelReward) Descriptor() ([]byte, []int) {
-	return file_service_proto_rawDescGZIP(), []int{39}
+	return file_service_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *LevelReward) GetLevel() int32 {
@@ -2879,7 +2947,7 @@ type LevelStep struct {
 
 func (x *LevelStep) Reset() {
 	*x = LevelStep{}
-	mi := &file_service_proto_msgTypes[40]
+	mi := &file_service_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2891,7 +2959,7 @@ func (x *LevelStep) String() string {
 func (*LevelStep) ProtoMessage() {}
 
 func (x *LevelStep) ProtoReflect() protoreflect.Message {
-	mi := &file_service_proto_msgTypes[40]
+	mi := &file_service_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2904,7 +2972,7 @@ func (x *LevelStep) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LevelStep.ProtoReflect.Descriptor instead.
 func (*LevelStep) Descriptor() ([]byte, []int) {
-	return file_service_proto_rawDescGZIP(), []int{40}
+	return file_service_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *LevelStep) GetLevel() int32 {
@@ -2945,7 +3013,7 @@ type OnboardingState struct {
 
 func (x *OnboardingState) Reset() {
 	*x = OnboardingState{}
-	mi := &file_service_proto_msgTypes[41]
+	mi := &file_service_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2957,7 +3025,7 @@ func (x *OnboardingState) String() string {
 func (*OnboardingState) ProtoMessage() {}
 
 func (x *OnboardingState) ProtoReflect() protoreflect.Message {
-	mi := &file_service_proto_msgTypes[41]
+	mi := &file_service_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2970,7 +3038,7 @@ func (x *OnboardingState) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OnboardingState.ProtoReflect.Descriptor instead.
 func (*OnboardingState) Descriptor() ([]byte, []int) {
-	return file_service_proto_rawDescGZIP(), []int{41}
+	return file_service_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *OnboardingState) GetOutcome() OnboardingOutcome {
@@ -2999,7 +3067,7 @@ type JourneyAnniversary struct {
 
 func (x *JourneyAnniversary) Reset() {
 	*x = JourneyAnniversary{}
-	mi := &file_service_proto_msgTypes[42]
+	mi := &file_service_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3011,7 +3079,7 @@ func (x *JourneyAnniversary) String() string {
 func (*JourneyAnniversary) ProtoMessage() {}
 
 func (x *JourneyAnniversary) ProtoReflect() protoreflect.Message {
-	mi := &file_service_proto_msgTypes[42]
+	mi := &file_service_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3024,7 +3092,7 @@ func (x *JourneyAnniversary) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use JourneyAnniversary.ProtoReflect.Descriptor instead.
 func (*JourneyAnniversary) Descriptor() ([]byte, []int) {
-	return file_service_proto_rawDescGZIP(), []int{42}
+	return file_service_proto_rawDescGZIP(), []int{43}
 }
 
 func (x *JourneyAnniversary) GetYear() int32 {
@@ -3066,7 +3134,7 @@ type JourneyPrestigeStep struct {
 
 func (x *JourneyPrestigeStep) Reset() {
 	*x = JourneyPrestigeStep{}
-	mi := &file_service_proto_msgTypes[43]
+	mi := &file_service_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3078,7 +3146,7 @@ func (x *JourneyPrestigeStep) String() string {
 func (*JourneyPrestigeStep) ProtoMessage() {}
 
 func (x *JourneyPrestigeStep) ProtoReflect() protoreflect.Message {
-	mi := &file_service_proto_msgTypes[43]
+	mi := &file_service_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3091,7 +3159,7 @@ func (x *JourneyPrestigeStep) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use JourneyPrestigeStep.ProtoReflect.Descriptor instead.
 func (*JourneyPrestigeStep) Descriptor() ([]byte, []int) {
-	return file_service_proto_rawDescGZIP(), []int{43}
+	return file_service_proto_rawDescGZIP(), []int{44}
 }
 
 func (x *JourneyPrestigeStep) GetGames() int64 {
@@ -3130,7 +3198,7 @@ type PlayerJourney struct {
 
 func (x *PlayerJourney) Reset() {
 	*x = PlayerJourney{}
-	mi := &file_service_proto_msgTypes[44]
+	mi := &file_service_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3142,7 +3210,7 @@ func (x *PlayerJourney) String() string {
 func (*PlayerJourney) ProtoMessage() {}
 
 func (x *PlayerJourney) ProtoReflect() protoreflect.Message {
-	mi := &file_service_proto_msgTypes[44]
+	mi := &file_service_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3155,7 +3223,7 @@ func (x *PlayerJourney) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PlayerJourney.ProtoReflect.Descriptor instead.
 func (*PlayerJourney) Descriptor() ([]byte, []int) {
-	return file_service_proto_rawDescGZIP(), []int{44}
+	return file_service_proto_rawDescGZIP(), []int{45}
 }
 
 func (x *PlayerJourney) GetCompletedRotations() int64 {
@@ -3224,7 +3292,7 @@ type PlayerProgression struct {
 
 func (x *PlayerProgression) Reset() {
 	*x = PlayerProgression{}
-	mi := &file_service_proto_msgTypes[45]
+	mi := &file_service_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3236,7 +3304,7 @@ func (x *PlayerProgression) String() string {
 func (*PlayerProgression) ProtoMessage() {}
 
 func (x *PlayerProgression) ProtoReflect() protoreflect.Message {
-	mi := &file_service_proto_msgTypes[45]
+	mi := &file_service_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3249,7 +3317,7 @@ func (x *PlayerProgression) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PlayerProgression.ProtoReflect.Descriptor instead.
 func (*PlayerProgression) Descriptor() ([]byte, []int) {
-	return file_service_proto_rawDescGZIP(), []int{45}
+	return file_service_proto_rawDescGZIP(), []int{46}
 }
 
 func (x *PlayerProgression) GetLevel() int32 {
@@ -3324,7 +3392,7 @@ type TileIDSet struct {
 
 func (x *TileIDSet) Reset() {
 	*x = TileIDSet{}
-	mi := &file_service_proto_msgTypes[46]
+	mi := &file_service_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3336,7 +3404,7 @@ func (x *TileIDSet) String() string {
 func (*TileIDSet) ProtoMessage() {}
 
 func (x *TileIDSet) ProtoReflect() protoreflect.Message {
-	mi := &file_service_proto_msgTypes[46]
+	mi := &file_service_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3349,7 +3417,7 @@ func (x *TileIDSet) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TileIDSet.ProtoReflect.Descriptor instead.
 func (*TileIDSet) Descriptor() ([]byte, []int) {
-	return file_service_proto_rawDescGZIP(), []int{46}
+	return file_service_proto_rawDescGZIP(), []int{47}
 }
 
 func (x *TileIDSet) GetTileIds() []string {
@@ -3371,7 +3439,7 @@ type SelfTurnOptions struct {
 
 func (x *SelfTurnOptions) Reset() {
 	*x = SelfTurnOptions{}
-	mi := &file_service_proto_msgTypes[47]
+	mi := &file_service_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3383,7 +3451,7 @@ func (x *SelfTurnOptions) String() string {
 func (*SelfTurnOptions) ProtoMessage() {}
 
 func (x *SelfTurnOptions) ProtoReflect() protoreflect.Message {
-	mi := &file_service_proto_msgTypes[47]
+	mi := &file_service_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3396,7 +3464,7 @@ func (x *SelfTurnOptions) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SelfTurnOptions.ProtoReflect.Descriptor instead.
 func (*SelfTurnOptions) Descriptor() ([]byte, []int) {
-	return file_service_proto_rawDescGZIP(), []int{47}
+	return file_service_proto_rawDescGZIP(), []int{48}
 }
 
 func (x *SelfTurnOptions) GetCanWin() bool {
@@ -3453,7 +3521,7 @@ type JadeAccount struct {
 
 func (x *JadeAccount) Reset() {
 	*x = JadeAccount{}
-	mi := &file_service_proto_msgTypes[48]
+	mi := &file_service_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3465,7 +3533,7 @@ func (x *JadeAccount) String() string {
 func (*JadeAccount) ProtoMessage() {}
 
 func (x *JadeAccount) ProtoReflect() protoreflect.Message {
-	mi := &file_service_proto_msgTypes[48]
+	mi := &file_service_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3478,7 +3546,7 @@ func (x *JadeAccount) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use JadeAccount.ProtoReflect.Descriptor instead.
 func (*JadeAccount) Descriptor() ([]byte, []int) {
-	return file_service_proto_rawDescGZIP(), []int{48}
+	return file_service_proto_rawDescGZIP(), []int{49}
 }
 
 func (x *JadeAccount) GetCurrencyCode() string {
@@ -3583,7 +3651,7 @@ type JadeReservation struct {
 
 func (x *JadeReservation) Reset() {
 	*x = JadeReservation{}
-	mi := &file_service_proto_msgTypes[49]
+	mi := &file_service_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3595,7 +3663,7 @@ func (x *JadeReservation) String() string {
 func (*JadeReservation) ProtoMessage() {}
 
 func (x *JadeReservation) ProtoReflect() protoreflect.Message {
-	mi := &file_service_proto_msgTypes[49]
+	mi := &file_service_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3608,7 +3676,7 @@ func (x *JadeReservation) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use JadeReservation.ProtoReflect.Descriptor instead.
 func (*JadeReservation) Descriptor() ([]byte, []int) {
-	return file_service_proto_rawDescGZIP(), []int{49}
+	return file_service_proto_rawDescGZIP(), []int{50}
 }
 
 func (x *JadeReservation) GetReservationId() string {
@@ -3645,7 +3713,7 @@ type JadeSettlement struct {
 
 func (x *JadeSettlement) Reset() {
 	*x = JadeSettlement{}
-	mi := &file_service_proto_msgTypes[50]
+	mi := &file_service_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3657,7 +3725,7 @@ func (x *JadeSettlement) String() string {
 func (*JadeSettlement) ProtoMessage() {}
 
 func (x *JadeSettlement) ProtoReflect() protoreflect.Message {
-	mi := &file_service_proto_msgTypes[50]
+	mi := &file_service_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3670,7 +3738,7 @@ func (x *JadeSettlement) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use JadeSettlement.ProtoReflect.Descriptor instead.
 func (*JadeSettlement) Descriptor() ([]byte, []int) {
-	return file_service_proto_rawDescGZIP(), []int{50}
+	return file_service_proto_rawDescGZIP(), []int{51}
 }
 
 func (x *JadeSettlement) GetSeat() string {
@@ -3720,7 +3788,7 @@ type Tile struct {
 
 func (x *Tile) Reset() {
 	*x = Tile{}
-	mi := &file_service_proto_msgTypes[51]
+	mi := &file_service_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3732,7 +3800,7 @@ func (x *Tile) String() string {
 func (*Tile) ProtoMessage() {}
 
 func (x *Tile) ProtoReflect() protoreflect.Message {
-	mi := &file_service_proto_msgTypes[51]
+	mi := &file_service_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3745,7 +3813,7 @@ func (x *Tile) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Tile.ProtoReflect.Descriptor instead.
 func (*Tile) Descriptor() ([]byte, []int) {
-	return file_service_proto_rawDescGZIP(), []int{51}
+	return file_service_proto_rawDescGZIP(), []int{52}
 }
 
 func (x *Tile) GetId() string {
@@ -3809,7 +3877,7 @@ type PlayerView struct {
 
 func (x *PlayerView) Reset() {
 	*x = PlayerView{}
-	mi := &file_service_proto_msgTypes[52]
+	mi := &file_service_proto_msgTypes[53]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3821,7 +3889,7 @@ func (x *PlayerView) String() string {
 func (*PlayerView) ProtoMessage() {}
 
 func (x *PlayerView) ProtoReflect() protoreflect.Message {
-	mi := &file_service_proto_msgTypes[52]
+	mi := &file_service_proto_msgTypes[53]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3834,7 +3902,7 @@ func (x *PlayerView) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PlayerView.ProtoReflect.Descriptor instead.
 func (*PlayerView) Descriptor() ([]byte, []int) {
-	return file_service_proto_rawDescGZIP(), []int{52}
+	return file_service_proto_rawDescGZIP(), []int{53}
 }
 
 func (x *PlayerView) GetSeat() string {
@@ -3937,7 +4005,7 @@ type Meld struct {
 
 func (x *Meld) Reset() {
 	*x = Meld{}
-	mi := &file_service_proto_msgTypes[53]
+	mi := &file_service_proto_msgTypes[54]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3949,7 +4017,7 @@ func (x *Meld) String() string {
 func (*Meld) ProtoMessage() {}
 
 func (x *Meld) ProtoReflect() protoreflect.Message {
-	mi := &file_service_proto_msgTypes[53]
+	mi := &file_service_proto_msgTypes[54]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3962,7 +4030,7 @@ func (x *Meld) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Meld.ProtoReflect.Descriptor instead.
 func (*Meld) Descriptor() ([]byte, []int) {
-	return file_service_proto_rawDescGZIP(), []int{53}
+	return file_service_proto_rawDescGZIP(), []int{54}
 }
 
 func (x *Meld) GetType() string {
@@ -4013,7 +4081,7 @@ type MeldView struct {
 
 func (x *MeldView) Reset() {
 	*x = MeldView{}
-	mi := &file_service_proto_msgTypes[54]
+	mi := &file_service_proto_msgTypes[55]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4025,7 +4093,7 @@ func (x *MeldView) String() string {
 func (*MeldView) ProtoMessage() {}
 
 func (x *MeldView) ProtoReflect() protoreflect.Message {
-	mi := &file_service_proto_msgTypes[54]
+	mi := &file_service_proto_msgTypes[55]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4038,7 +4106,7 @@ func (x *MeldView) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MeldView.ProtoReflect.Descriptor instead.
 func (*MeldView) Descriptor() ([]byte, []int) {
-	return file_service_proto_rawDescGZIP(), []int{54}
+	return file_service_proto_rawDescGZIP(), []int{55}
 }
 
 func (x *MeldView) GetType() string {
@@ -4072,7 +4140,7 @@ type WaitTileView struct {
 
 func (x *WaitTileView) Reset() {
 	*x = WaitTileView{}
-	mi := &file_service_proto_msgTypes[55]
+	mi := &file_service_proto_msgTypes[56]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4084,7 +4152,7 @@ func (x *WaitTileView) String() string {
 func (*WaitTileView) ProtoMessage() {}
 
 func (x *WaitTileView) ProtoReflect() protoreflect.Message {
-	mi := &file_service_proto_msgTypes[55]
+	mi := &file_service_proto_msgTypes[56]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4097,7 +4165,7 @@ func (x *WaitTileView) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WaitTileView.ProtoReflect.Descriptor instead.
 func (*WaitTileView) Descriptor() ([]byte, []int) {
-	return file_service_proto_rawDescGZIP(), []int{55}
+	return file_service_proto_rawDescGZIP(), []int{56}
 }
 
 func (x *WaitTileView) GetTile() *Tile {
@@ -4125,7 +4193,7 @@ type WallView struct {
 
 func (x *WallView) Reset() {
 	*x = WallView{}
-	mi := &file_service_proto_msgTypes[56]
+	mi := &file_service_proto_msgTypes[57]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4137,7 +4205,7 @@ func (x *WallView) String() string {
 func (*WallView) ProtoMessage() {}
 
 func (x *WallView) ProtoReflect() protoreflect.Message {
-	mi := &file_service_proto_msgTypes[56]
+	mi := &file_service_proto_msgTypes[57]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4150,7 +4218,7 @@ func (x *WallView) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WallView.ProtoReflect.Descriptor instead.
 func (*WallView) Descriptor() ([]byte, []int) {
-	return file_service_proto_rawDescGZIP(), []int{56}
+	return file_service_proto_rawDescGZIP(), []int{57}
 }
 
 func (x *WallView) GetRemaining() int32 {
@@ -4185,7 +4253,7 @@ type Discard struct {
 
 func (x *Discard) Reset() {
 	*x = Discard{}
-	mi := &file_service_proto_msgTypes[57]
+	mi := &file_service_proto_msgTypes[58]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4197,7 +4265,7 @@ func (x *Discard) String() string {
 func (*Discard) ProtoMessage() {}
 
 func (x *Discard) ProtoReflect() protoreflect.Message {
-	mi := &file_service_proto_msgTypes[57]
+	mi := &file_service_proto_msgTypes[58]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4210,7 +4278,7 @@ func (x *Discard) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Discard.ProtoReflect.Descriptor instead.
 func (*Discard) Descriptor() ([]byte, []int) {
-	return file_service_proto_rawDescGZIP(), []int{57}
+	return file_service_proto_rawDescGZIP(), []int{58}
 }
 
 func (x *Discard) GetSeat() string {
@@ -4249,7 +4317,7 @@ type ClaimView struct {
 
 func (x *ClaimView) Reset() {
 	*x = ClaimView{}
-	mi := &file_service_proto_msgTypes[58]
+	mi := &file_service_proto_msgTypes[59]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4261,7 +4329,7 @@ func (x *ClaimView) String() string {
 func (*ClaimView) ProtoMessage() {}
 
 func (x *ClaimView) ProtoReflect() protoreflect.Message {
-	mi := &file_service_proto_msgTypes[58]
+	mi := &file_service_proto_msgTypes[59]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4274,7 +4342,7 @@ func (x *ClaimView) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ClaimView.ProtoReflect.Descriptor instead.
 func (*ClaimView) Descriptor() ([]byte, []int) {
-	return file_service_proto_rawDescGZIP(), []int{58}
+	return file_service_proto_rawDescGZIP(), []int{59}
 }
 
 func (x *ClaimView) GetActionId() string {
@@ -4341,7 +4409,7 @@ type ClaimResponse struct {
 
 func (x *ClaimResponse) Reset() {
 	*x = ClaimResponse{}
-	mi := &file_service_proto_msgTypes[59]
+	mi := &file_service_proto_msgTypes[60]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4353,7 +4421,7 @@ func (x *ClaimResponse) String() string {
 func (*ClaimResponse) ProtoMessage() {}
 
 func (x *ClaimResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_service_proto_msgTypes[59]
+	mi := &file_service_proto_msgTypes[60]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4366,7 +4434,7 @@ func (x *ClaimResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ClaimResponse.ProtoReflect.Descriptor instead.
 func (*ClaimResponse) Descriptor() ([]byte, []int) {
-	return file_service_proto_rawDescGZIP(), []int{59}
+	return file_service_proto_rawDescGZIP(), []int{60}
 }
 
 func (x *ClaimResponse) GetActionId() string {
@@ -4429,7 +4497,7 @@ type ChowSet struct {
 
 func (x *ChowSet) Reset() {
 	*x = ChowSet{}
-	mi := &file_service_proto_msgTypes[60]
+	mi := &file_service_proto_msgTypes[61]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4441,7 +4509,7 @@ func (x *ChowSet) String() string {
 func (*ChowSet) ProtoMessage() {}
 
 func (x *ChowSet) ProtoReflect() protoreflect.Message {
-	mi := &file_service_proto_msgTypes[60]
+	mi := &file_service_proto_msgTypes[61]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4454,7 +4522,7 @@ func (x *ChowSet) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ChowSet.ProtoReflect.Descriptor instead.
 func (*ChowSet) Descriptor() ([]byte, []int) {
-	return file_service_proto_rawDescGZIP(), []int{60}
+	return file_service_proto_rawDescGZIP(), []int{61}
 }
 
 func (x *ChowSet) GetTileIds() []string {
@@ -4477,7 +4545,7 @@ type ClaimOptionsView struct {
 
 func (x *ClaimOptionsView) Reset() {
 	*x = ClaimOptionsView{}
-	mi := &file_service_proto_msgTypes[61]
+	mi := &file_service_proto_msgTypes[62]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4489,7 +4557,7 @@ func (x *ClaimOptionsView) String() string {
 func (*ClaimOptionsView) ProtoMessage() {}
 
 func (x *ClaimOptionsView) ProtoReflect() protoreflect.Message {
-	mi := &file_service_proto_msgTypes[61]
+	mi := &file_service_proto_msgTypes[62]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4502,7 +4570,7 @@ func (x *ClaimOptionsView) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ClaimOptionsView.ProtoReflect.Descriptor instead.
 func (*ClaimOptionsView) Descriptor() ([]byte, []int) {
-	return file_service_proto_rawDescGZIP(), []int{61}
+	return file_service_proto_rawDescGZIP(), []int{62}
 }
 
 func (x *ClaimOptionsView) GetCanWin() bool {
@@ -4559,7 +4627,7 @@ type ScoreContext struct {
 
 func (x *ScoreContext) Reset() {
 	*x = ScoreContext{}
-	mi := &file_service_proto_msgTypes[62]
+	mi := &file_service_proto_msgTypes[63]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4571,7 +4639,7 @@ func (x *ScoreContext) String() string {
 func (*ScoreContext) ProtoMessage() {}
 
 func (x *ScoreContext) ProtoReflect() protoreflect.Message {
-	mi := &file_service_proto_msgTypes[62]
+	mi := &file_service_proto_msgTypes[63]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4584,7 +4652,7 @@ func (x *ScoreContext) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ScoreContext.ProtoReflect.Descriptor instead.
 func (*ScoreContext) Descriptor() ([]byte, []int) {
-	return file_service_proto_rawDescGZIP(), []int{62}
+	return file_service_proto_rawDescGZIP(), []int{63}
 }
 
 func (x *ScoreContext) GetSeat() string {
@@ -4674,7 +4742,7 @@ type PatternScore struct {
 
 func (x *PatternScore) Reset() {
 	*x = PatternScore{}
-	mi := &file_service_proto_msgTypes[63]
+	mi := &file_service_proto_msgTypes[64]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4686,7 +4754,7 @@ func (x *PatternScore) String() string {
 func (*PatternScore) ProtoMessage() {}
 
 func (x *PatternScore) ProtoReflect() protoreflect.Message {
-	mi := &file_service_proto_msgTypes[63]
+	mi := &file_service_proto_msgTypes[64]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4699,7 +4767,7 @@ func (x *PatternScore) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PatternScore.ProtoReflect.Descriptor instead.
 func (*PatternScore) Descriptor() ([]byte, []int) {
-	return file_service_proto_rawDescGZIP(), []int{63}
+	return file_service_proto_rawDescGZIP(), []int{64}
 }
 
 func (x *PatternScore) GetName() string {
@@ -4726,7 +4794,7 @@ type HandShape struct {
 
 func (x *HandShape) Reset() {
 	*x = HandShape{}
-	mi := &file_service_proto_msgTypes[64]
+	mi := &file_service_proto_msgTypes[65]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4738,7 +4806,7 @@ func (x *HandShape) String() string {
 func (*HandShape) ProtoMessage() {}
 
 func (x *HandShape) ProtoReflect() protoreflect.Message {
-	mi := &file_service_proto_msgTypes[64]
+	mi := &file_service_proto_msgTypes[65]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4751,7 +4819,7 @@ func (x *HandShape) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HandShape.ProtoReflect.Descriptor instead.
 func (*HandShape) Descriptor() ([]byte, []int) {
-	return file_service_proto_rawDescGZIP(), []int{64}
+	return file_service_proto_rawDescGZIP(), []int{65}
 }
 
 func (x *HandShape) GetPair() []*Tile {
@@ -4781,7 +4849,7 @@ type ScoreResult struct {
 
 func (x *ScoreResult) Reset() {
 	*x = ScoreResult{}
-	mi := &file_service_proto_msgTypes[65]
+	mi := &file_service_proto_msgTypes[66]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4793,7 +4861,7 @@ func (x *ScoreResult) String() string {
 func (*ScoreResult) ProtoMessage() {}
 
 func (x *ScoreResult) ProtoReflect() protoreflect.Message {
-	mi := &file_service_proto_msgTypes[65]
+	mi := &file_service_proto_msgTypes[66]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4806,7 +4874,7 @@ func (x *ScoreResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ScoreResult.ProtoReflect.Descriptor instead.
 func (*ScoreResult) Descriptor() ([]byte, []int) {
-	return file_service_proto_rawDescGZIP(), []int{65}
+	return file_service_proto_rawDescGZIP(), []int{66}
 }
 
 func (x *ScoreResult) GetWinning() bool {
@@ -4855,7 +4923,7 @@ type HandWinner struct {
 
 func (x *HandWinner) Reset() {
 	*x = HandWinner{}
-	mi := &file_service_proto_msgTypes[66]
+	mi := &file_service_proto_msgTypes[67]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4867,7 +4935,7 @@ func (x *HandWinner) String() string {
 func (*HandWinner) ProtoMessage() {}
 
 func (x *HandWinner) ProtoReflect() protoreflect.Message {
-	mi := &file_service_proto_msgTypes[66]
+	mi := &file_service_proto_msgTypes[67]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4880,7 +4948,7 @@ func (x *HandWinner) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HandWinner.ProtoReflect.Descriptor instead.
 func (*HandWinner) Descriptor() ([]byte, []int) {
-	return file_service_proto_rawDescGZIP(), []int{66}
+	return file_service_proto_rawDescGZIP(), []int{67}
 }
 
 func (x *HandWinner) GetSeat() string {
@@ -4915,7 +4983,7 @@ type DrawSeatAnalysis struct {
 
 func (x *DrawSeatAnalysis) Reset() {
 	*x = DrawSeatAnalysis{}
-	mi := &file_service_proto_msgTypes[67]
+	mi := &file_service_proto_msgTypes[68]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4927,7 +4995,7 @@ func (x *DrawSeatAnalysis) String() string {
 func (*DrawSeatAnalysis) ProtoMessage() {}
 
 func (x *DrawSeatAnalysis) ProtoReflect() protoreflect.Message {
-	mi := &file_service_proto_msgTypes[67]
+	mi := &file_service_proto_msgTypes[68]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4940,7 +5008,7 @@ func (x *DrawSeatAnalysis) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DrawSeatAnalysis.ProtoReflect.Descriptor instead.
 func (*DrawSeatAnalysis) Descriptor() ([]byte, []int) {
-	return file_service_proto_rawDescGZIP(), []int{67}
+	return file_service_proto_rawDescGZIP(), []int{68}
 }
 
 func (x *DrawSeatAnalysis) GetSeat() string {
@@ -4977,7 +5045,7 @@ type HandResult struct {
 
 func (x *HandResult) Reset() {
 	*x = HandResult{}
-	mi := &file_service_proto_msgTypes[68]
+	mi := &file_service_proto_msgTypes[69]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4989,7 +5057,7 @@ func (x *HandResult) String() string {
 func (*HandResult) ProtoMessage() {}
 
 func (x *HandResult) ProtoReflect() protoreflect.Message {
-	mi := &file_service_proto_msgTypes[68]
+	mi := &file_service_proto_msgTypes[69]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5002,7 +5070,7 @@ func (x *HandResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HandResult.ProtoReflect.Descriptor instead.
 func (*HandResult) Descriptor() ([]byte, []int) {
-	return file_service_proto_rawDescGZIP(), []int{68}
+	return file_service_proto_rawDescGZIP(), []int{69}
 }
 
 func (x *HandResult) GetKind() string {
@@ -5055,7 +5123,7 @@ type Transfer struct {
 
 func (x *Transfer) Reset() {
 	*x = Transfer{}
-	mi := &file_service_proto_msgTypes[69]
+	mi := &file_service_proto_msgTypes[70]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5067,7 +5135,7 @@ func (x *Transfer) String() string {
 func (*Transfer) ProtoMessage() {}
 
 func (x *Transfer) ProtoReflect() protoreflect.Message {
-	mi := &file_service_proto_msgTypes[69]
+	mi := &file_service_proto_msgTypes[70]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5080,7 +5148,7 @@ func (x *Transfer) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Transfer.ProtoReflect.Descriptor instead.
 func (*Transfer) Descriptor() ([]byte, []int) {
-	return file_service_proto_rawDescGZIP(), []int{69}
+	return file_service_proto_rawDescGZIP(), []int{70}
 }
 
 func (x *Transfer) GetFrom() string {
@@ -5143,7 +5211,7 @@ type PaymentComponent struct {
 
 func (x *PaymentComponent) Reset() {
 	*x = PaymentComponent{}
-	mi := &file_service_proto_msgTypes[70]
+	mi := &file_service_proto_msgTypes[71]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5155,7 +5223,7 @@ func (x *PaymentComponent) String() string {
 func (*PaymentComponent) ProtoMessage() {}
 
 func (x *PaymentComponent) ProtoReflect() protoreflect.Message {
-	mi := &file_service_proto_msgTypes[70]
+	mi := &file_service_proto_msgTypes[71]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5168,7 +5236,7 @@ func (x *PaymentComponent) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PaymentComponent.ProtoReflect.Descriptor instead.
 func (*PaymentComponent) Descriptor() ([]byte, []int) {
-	return file_service_proto_rawDescGZIP(), []int{70}
+	return file_service_proto_rawDescGZIP(), []int{71}
 }
 
 func (x *PaymentComponent) GetKind() string {
@@ -5205,7 +5273,7 @@ type PaymentCalculation struct {
 
 func (x *PaymentCalculation) Reset() {
 	*x = PaymentCalculation{}
-	mi := &file_service_proto_msgTypes[71]
+	mi := &file_service_proto_msgTypes[72]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5217,7 +5285,7 @@ func (x *PaymentCalculation) String() string {
 func (*PaymentCalculation) ProtoMessage() {}
 
 func (x *PaymentCalculation) ProtoReflect() protoreflect.Message {
-	mi := &file_service_proto_msgTypes[71]
+	mi := &file_service_proto_msgTypes[72]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5230,7 +5298,7 @@ func (x *PaymentCalculation) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PaymentCalculation.ProtoReflect.Descriptor instead.
 func (*PaymentCalculation) Descriptor() ([]byte, []int) {
-	return file_service_proto_rawDescGZIP(), []int{71}
+	return file_service_proto_rawDescGZIP(), []int{72}
 }
 
 func (x *PaymentCalculation) GetMethodId() string {
@@ -5281,7 +5349,7 @@ type SettlementMethod struct {
 
 func (x *SettlementMethod) Reset() {
 	*x = SettlementMethod{}
-	mi := &file_service_proto_msgTypes[72]
+	mi := &file_service_proto_msgTypes[73]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5293,7 +5361,7 @@ func (x *SettlementMethod) String() string {
 func (*SettlementMethod) ProtoMessage() {}
 
 func (x *SettlementMethod) ProtoReflect() protoreflect.Message {
-	mi := &file_service_proto_msgTypes[72]
+	mi := &file_service_proto_msgTypes[73]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5306,7 +5374,7 @@ func (x *SettlementMethod) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SettlementMethod.ProtoReflect.Descriptor instead.
 func (*SettlementMethod) Descriptor() ([]byte, []int) {
-	return file_service_proto_rawDescGZIP(), []int{72}
+	return file_service_proto_rawDescGZIP(), []int{73}
 }
 
 func (x *SettlementMethod) GetId() string {
@@ -5357,7 +5425,7 @@ type Settlement struct {
 
 func (x *Settlement) Reset() {
 	*x = Settlement{}
-	mi := &file_service_proto_msgTypes[73]
+	mi := &file_service_proto_msgTypes[74]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5369,7 +5437,7 @@ func (x *Settlement) String() string {
 func (*Settlement) ProtoMessage() {}
 
 func (x *Settlement) ProtoReflect() protoreflect.Message {
-	mi := &file_service_proto_msgTypes[73]
+	mi := &file_service_proto_msgTypes[74]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5382,7 +5450,7 @@ func (x *Settlement) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Settlement.ProtoReflect.Descriptor instead.
 func (*Settlement) Descriptor() ([]byte, []int) {
-	return file_service_proto_rawDescGZIP(), []int{73}
+	return file_service_proto_rawDescGZIP(), []int{74}
 }
 
 func (x *Settlement) GetTransfers() []*Transfer {
@@ -5431,7 +5499,7 @@ type ContinuationOutcome struct {
 
 func (x *ContinuationOutcome) Reset() {
 	*x = ContinuationOutcome{}
-	mi := &file_service_proto_msgTypes[74]
+	mi := &file_service_proto_msgTypes[75]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5443,7 +5511,7 @@ func (x *ContinuationOutcome) String() string {
 func (*ContinuationOutcome) ProtoMessage() {}
 
 func (x *ContinuationOutcome) ProtoReflect() protoreflect.Message {
-	mi := &file_service_proto_msgTypes[74]
+	mi := &file_service_proto_msgTypes[75]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5456,7 +5524,7 @@ func (x *ContinuationOutcome) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ContinuationOutcome.ProtoReflect.Descriptor instead.
 func (*ContinuationOutcome) Descriptor() ([]byte, []int) {
-	return file_service_proto_rawDescGZIP(), []int{74}
+	return file_service_proto_rawDescGZIP(), []int{75}
 }
 
 func (x *ContinuationOutcome) GetNextDealer() string {
@@ -5496,7 +5564,11 @@ const file_service_proto_rawDesc = "" +
 	"statistics\"L\n" +
 	"\x16GetMatchHistoryRequest\x12\x1c\n" +
 	"\tnamespace\x18\x01 \x01(\tR\tnamespace\x12\x14\n" +
-	"\x05limit\x18\x02 \x01(\x05R\x05limit\"\xf8\x01\n" +
+	"\x05limit\x18\x02 \x01(\x05R\x05limit\"e\n" +
+	"\x10MatchParticipant\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\x12!\n" +
+	"\fdisplay_name\x18\x02 \x01(\tR\vdisplayName\x12\x15\n" +
+	"\x06is_bot\x18\x03 \x01(\bR\x05isBot\"\xad\x02\n" +
 	"\x11MatchHistoryEntry\x12\x19\n" +
 	"\bmatch_id\x18\x01 \x01(\tR\amatchId\x12!\n" +
 	"\fcompleted_at\x18\x02 \x01(\tR\vcompletedAt\x12\x12\n" +
@@ -5506,7 +5578,8 @@ const file_service_proto_rawDesc = "" +
 	"\x0fwinning_tile_id\x18\x06 \x01(\tR\rwinningTileId\x12\x17\n" +
 	"\araw_tai\x18\a \x01(\x05R\x06rawTai\x12\x1d\n" +
 	"\n" +
-	"xp_awarded\x18\b \x01(\x05R\txpAwarded\"O\n" +
+	"xp_awarded\x18\b \x01(\x05R\txpAwarded\x123\n" +
+	"\aplayers\x18\t \x03(\v2\x19.service.MatchParticipantR\aplayers\"O\n" +
 	"\x17GetMatchHistoryResponse\x124\n" +
 	"\amatches\x18\x01 \x03(\v2\x1a.service.MatchHistoryEntryR\amatches\"<\n" +
 	"\x1cGetPlayerAchievementsRequest\x12\x1c\n" +
@@ -6023,7 +6096,7 @@ func file_service_proto_rawDescGZIP() []byte {
 }
 
 var file_service_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_service_proto_msgTypes = make([]protoimpl.MessageInfo, 76)
+var file_service_proto_msgTypes = make([]protoimpl.MessageInfo, 77)
 var file_service_proto_goTypes = []any{
 	(OnboardingOutcome)(0),                // 0: service.OnboardingOutcome
 	(MatchCommandType)(0),                 // 1: service.MatchCommandType
@@ -6031,192 +6104,194 @@ var file_service_proto_goTypes = []any{
 	(*PlayerStatistic)(nil),               // 3: service.PlayerStatistic
 	(*GetPlayerStatisticsResponse)(nil),   // 4: service.GetPlayerStatisticsResponse
 	(*GetMatchHistoryRequest)(nil),        // 5: service.GetMatchHistoryRequest
-	(*MatchHistoryEntry)(nil),             // 6: service.MatchHistoryEntry
-	(*GetMatchHistoryResponse)(nil),       // 7: service.GetMatchHistoryResponse
-	(*GetPlayerAchievementsRequest)(nil),  // 8: service.GetPlayerAchievementsRequest
-	(*PlayerAchievement)(nil),             // 9: service.PlayerAchievement
-	(*GetPlayerAchievementsResponse)(nil), // 10: service.GetPlayerAchievementsResponse
-	(*ListBotPersonasRequest)(nil),        // 11: service.ListBotPersonasRequest
-	(*PersonaBars)(nil),                   // 12: service.PersonaBars
-	(*BotPersonaSummary)(nil),             // 13: service.BotPersonaSummary
-	(*ListBotPersonasResponse)(nil),       // 14: service.ListBotPersonasResponse
-	(*CosmeticProfile)(nil),               // 15: service.CosmeticProfile
-	(*JoinMatchRequest)(nil),              // 16: service.JoinMatchRequest
-	(*JoinMatchResponse)(nil),             // 17: service.JoinMatchResponse
-	(*GetJadeAccountRequest)(nil),         // 18: service.GetJadeAccountRequest
-	(*GetJadeAccountResponse)(nil),        // 19: service.GetJadeAccountResponse
-	(*ReserveJadeRequest)(nil),            // 20: service.ReserveJadeRequest
-	(*ReserveJadeResponse)(nil),           // 21: service.ReserveJadeResponse
-	(*ReleaseJadeRequest)(nil),            // 22: service.ReleaseJadeRequest
-	(*ReleaseJadeResponse)(nil),           // 23: service.ReleaseJadeResponse
-	(*GetProgressionRequest)(nil),         // 24: service.GetProgressionRequest
-	(*GetProgressionResponse)(nil),        // 25: service.GetProgressionResponse
-	(*AwardOnboardingXPRequest)(nil),      // 26: service.AwardOnboardingXPRequest
-	(*AwardOnboardingXPResponse)(nil),     // 27: service.AwardOnboardingXPResponse
-	(*ClaimJadeWelfareRequest)(nil),       // 28: service.ClaimJadeWelfareRequest
-	(*ClaimJadeWelfareResponse)(nil),      // 29: service.ClaimJadeWelfareResponse
-	(*GetMatchStateRequest)(nil),          // 30: service.GetMatchStateRequest
-	(*GetMatchStateResponse)(nil),         // 31: service.GetMatchStateResponse
-	(*SubmitMatchCommandRequest)(nil),     // 32: service.SubmitMatchCommandRequest
-	(*ClaimCommand)(nil),                  // 33: service.ClaimCommand
-	(*SubmitMatchCommandResponse)(nil),    // 34: service.SubmitMatchCommandResponse
-	(*MatchState)(nil),                    // 35: service.MatchState
-	(*RotationState)(nil),                 // 36: service.RotationState
-	(*RotationStanding)(nil),              // 37: service.RotationStanding
-	(*RotationPlacement)(nil),             // 38: service.RotationPlacement
-	(*XPComponent)(nil),                   // 39: service.XPComponent
-	(*HandXPAward)(nil),                   // 40: service.HandXPAward
-	(*LevelReward)(nil),                   // 41: service.LevelReward
-	(*LevelStep)(nil),                     // 42: service.LevelStep
-	(*OnboardingState)(nil),               // 43: service.OnboardingState
-	(*JourneyAnniversary)(nil),            // 44: service.JourneyAnniversary
-	(*JourneyPrestigeStep)(nil),           // 45: service.JourneyPrestigeStep
-	(*PlayerJourney)(nil),                 // 46: service.PlayerJourney
-	(*PlayerProgression)(nil),             // 47: service.PlayerProgression
-	(*TileIDSet)(nil),                     // 48: service.TileIDSet
-	(*SelfTurnOptions)(nil),               // 49: service.SelfTurnOptions
-	(*JadeAccount)(nil),                   // 50: service.JadeAccount
-	(*JadeReservation)(nil),               // 51: service.JadeReservation
-	(*JadeSettlement)(nil),                // 52: service.JadeSettlement
-	(*Tile)(nil),                          // 53: service.Tile
-	(*PlayerView)(nil),                    // 54: service.PlayerView
-	(*Meld)(nil),                          // 55: service.Meld
-	(*MeldView)(nil),                      // 56: service.MeldView
-	(*WaitTileView)(nil),                  // 57: service.WaitTileView
-	(*WallView)(nil),                      // 58: service.WallView
-	(*Discard)(nil),                       // 59: service.Discard
-	(*ClaimView)(nil),                     // 60: service.ClaimView
-	(*ClaimResponse)(nil),                 // 61: service.ClaimResponse
-	(*ChowSet)(nil),                       // 62: service.ChowSet
-	(*ClaimOptionsView)(nil),              // 63: service.ClaimOptionsView
-	(*ScoreContext)(nil),                  // 64: service.ScoreContext
-	(*PatternScore)(nil),                  // 65: service.PatternScore
-	(*HandShape)(nil),                     // 66: service.HandShape
-	(*ScoreResult)(nil),                   // 67: service.ScoreResult
-	(*HandWinner)(nil),                    // 68: service.HandWinner
-	(*DrawSeatAnalysis)(nil),              // 69: service.DrawSeatAnalysis
-	(*HandResult)(nil),                    // 70: service.HandResult
-	(*Transfer)(nil),                      // 71: service.Transfer
-	(*PaymentComponent)(nil),              // 72: service.PaymentComponent
-	(*PaymentCalculation)(nil),            // 73: service.PaymentCalculation
-	(*SettlementMethod)(nil),              // 74: service.SettlementMethod
-	(*Settlement)(nil),                    // 75: service.Settlement
-	(*ContinuationOutcome)(nil),           // 76: service.ContinuationOutcome
-	nil,                                   // 77: service.Settlement.NetEntry
+	(*MatchParticipant)(nil),              // 6: service.MatchParticipant
+	(*MatchHistoryEntry)(nil),             // 7: service.MatchHistoryEntry
+	(*GetMatchHistoryResponse)(nil),       // 8: service.GetMatchHistoryResponse
+	(*GetPlayerAchievementsRequest)(nil),  // 9: service.GetPlayerAchievementsRequest
+	(*PlayerAchievement)(nil),             // 10: service.PlayerAchievement
+	(*GetPlayerAchievementsResponse)(nil), // 11: service.GetPlayerAchievementsResponse
+	(*ListBotPersonasRequest)(nil),        // 12: service.ListBotPersonasRequest
+	(*PersonaBars)(nil),                   // 13: service.PersonaBars
+	(*BotPersonaSummary)(nil),             // 14: service.BotPersonaSummary
+	(*ListBotPersonasResponse)(nil),       // 15: service.ListBotPersonasResponse
+	(*CosmeticProfile)(nil),               // 16: service.CosmeticProfile
+	(*JoinMatchRequest)(nil),              // 17: service.JoinMatchRequest
+	(*JoinMatchResponse)(nil),             // 18: service.JoinMatchResponse
+	(*GetJadeAccountRequest)(nil),         // 19: service.GetJadeAccountRequest
+	(*GetJadeAccountResponse)(nil),        // 20: service.GetJadeAccountResponse
+	(*ReserveJadeRequest)(nil),            // 21: service.ReserveJadeRequest
+	(*ReserveJadeResponse)(nil),           // 22: service.ReserveJadeResponse
+	(*ReleaseJadeRequest)(nil),            // 23: service.ReleaseJadeRequest
+	(*ReleaseJadeResponse)(nil),           // 24: service.ReleaseJadeResponse
+	(*GetProgressionRequest)(nil),         // 25: service.GetProgressionRequest
+	(*GetProgressionResponse)(nil),        // 26: service.GetProgressionResponse
+	(*AwardOnboardingXPRequest)(nil),      // 27: service.AwardOnboardingXPRequest
+	(*AwardOnboardingXPResponse)(nil),     // 28: service.AwardOnboardingXPResponse
+	(*ClaimJadeWelfareRequest)(nil),       // 29: service.ClaimJadeWelfareRequest
+	(*ClaimJadeWelfareResponse)(nil),      // 30: service.ClaimJadeWelfareResponse
+	(*GetMatchStateRequest)(nil),          // 31: service.GetMatchStateRequest
+	(*GetMatchStateResponse)(nil),         // 32: service.GetMatchStateResponse
+	(*SubmitMatchCommandRequest)(nil),     // 33: service.SubmitMatchCommandRequest
+	(*ClaimCommand)(nil),                  // 34: service.ClaimCommand
+	(*SubmitMatchCommandResponse)(nil),    // 35: service.SubmitMatchCommandResponse
+	(*MatchState)(nil),                    // 36: service.MatchState
+	(*RotationState)(nil),                 // 37: service.RotationState
+	(*RotationStanding)(nil),              // 38: service.RotationStanding
+	(*RotationPlacement)(nil),             // 39: service.RotationPlacement
+	(*XPComponent)(nil),                   // 40: service.XPComponent
+	(*HandXPAward)(nil),                   // 41: service.HandXPAward
+	(*LevelReward)(nil),                   // 42: service.LevelReward
+	(*LevelStep)(nil),                     // 43: service.LevelStep
+	(*OnboardingState)(nil),               // 44: service.OnboardingState
+	(*JourneyAnniversary)(nil),            // 45: service.JourneyAnniversary
+	(*JourneyPrestigeStep)(nil),           // 46: service.JourneyPrestigeStep
+	(*PlayerJourney)(nil),                 // 47: service.PlayerJourney
+	(*PlayerProgression)(nil),             // 48: service.PlayerProgression
+	(*TileIDSet)(nil),                     // 49: service.TileIDSet
+	(*SelfTurnOptions)(nil),               // 50: service.SelfTurnOptions
+	(*JadeAccount)(nil),                   // 51: service.JadeAccount
+	(*JadeReservation)(nil),               // 52: service.JadeReservation
+	(*JadeSettlement)(nil),                // 53: service.JadeSettlement
+	(*Tile)(nil),                          // 54: service.Tile
+	(*PlayerView)(nil),                    // 55: service.PlayerView
+	(*Meld)(nil),                          // 56: service.Meld
+	(*MeldView)(nil),                      // 57: service.MeldView
+	(*WaitTileView)(nil),                  // 58: service.WaitTileView
+	(*WallView)(nil),                      // 59: service.WallView
+	(*Discard)(nil),                       // 60: service.Discard
+	(*ClaimView)(nil),                     // 61: service.ClaimView
+	(*ClaimResponse)(nil),                 // 62: service.ClaimResponse
+	(*ChowSet)(nil),                       // 63: service.ChowSet
+	(*ClaimOptionsView)(nil),              // 64: service.ClaimOptionsView
+	(*ScoreContext)(nil),                  // 65: service.ScoreContext
+	(*PatternScore)(nil),                  // 66: service.PatternScore
+	(*HandShape)(nil),                     // 67: service.HandShape
+	(*ScoreResult)(nil),                   // 68: service.ScoreResult
+	(*HandWinner)(nil),                    // 69: service.HandWinner
+	(*DrawSeatAnalysis)(nil),              // 70: service.DrawSeatAnalysis
+	(*HandResult)(nil),                    // 71: service.HandResult
+	(*Transfer)(nil),                      // 72: service.Transfer
+	(*PaymentComponent)(nil),              // 73: service.PaymentComponent
+	(*PaymentCalculation)(nil),            // 74: service.PaymentCalculation
+	(*SettlementMethod)(nil),              // 75: service.SettlementMethod
+	(*Settlement)(nil),                    // 76: service.Settlement
+	(*ContinuationOutcome)(nil),           // 77: service.ContinuationOutcome
+	nil,                                   // 78: service.Settlement.NetEntry
 }
 var file_service_proto_depIdxs = []int32{
 	3,  // 0: service.GetPlayerStatisticsResponse.statistics:type_name -> service.PlayerStatistic
-	6,  // 1: service.GetMatchHistoryResponse.matches:type_name -> service.MatchHistoryEntry
-	9,  // 2: service.GetPlayerAchievementsResponse.achievements:type_name -> service.PlayerAchievement
-	12, // 3: service.BotPersonaSummary.bars:type_name -> service.PersonaBars
-	13, // 4: service.ListBotPersonasResponse.personas:type_name -> service.BotPersonaSummary
-	15, // 5: service.JoinMatchRequest.profile:type_name -> service.CosmeticProfile
-	35, // 6: service.JoinMatchResponse.state:type_name -> service.MatchState
-	50, // 7: service.GetJadeAccountResponse.account:type_name -> service.JadeAccount
-	50, // 8: service.ReserveJadeResponse.account:type_name -> service.JadeAccount
-	51, // 9: service.ReserveJadeResponse.reservation:type_name -> service.JadeReservation
-	50, // 10: service.ReleaseJadeResponse.account:type_name -> service.JadeAccount
-	47, // 11: service.GetProgressionResponse.progression:type_name -> service.PlayerProgression
-	42, // 12: service.GetProgressionResponse.curve:type_name -> service.LevelStep
-	0,  // 13: service.AwardOnboardingXPRequest.outcome:type_name -> service.OnboardingOutcome
-	47, // 14: service.AwardOnboardingXPResponse.progression:type_name -> service.PlayerProgression
-	40, // 15: service.AwardOnboardingXPResponse.award:type_name -> service.HandXPAward
-	50, // 16: service.ClaimJadeWelfareResponse.account:type_name -> service.JadeAccount
-	35, // 17: service.GetMatchStateResponse.state:type_name -> service.MatchState
-	1,  // 18: service.SubmitMatchCommandRequest.type:type_name -> service.MatchCommandType
-	33, // 19: service.SubmitMatchCommandRequest.claim:type_name -> service.ClaimCommand
-	35, // 20: service.SubmitMatchCommandResponse.state:type_name -> service.MatchState
-	53, // 21: service.MatchState.own_hand:type_name -> service.Tile
-	53, // 22: service.MatchState.own_exposed:type_name -> service.Tile
-	54, // 23: service.MatchState.players:type_name -> service.PlayerView
-	58, // 24: service.MatchState.wall:type_name -> service.WallView
-	59, // 25: service.MatchState.last_discard:type_name -> service.Discard
-	60, // 26: service.MatchState.claim:type_name -> service.ClaimView
-	57, // 27: service.MatchState.waits:type_name -> service.WaitTileView
-	55, // 28: service.MatchState.own_melds:type_name -> service.Meld
-	59, // 29: service.MatchState.discards:type_name -> service.Discard
-	70, // 30: service.MatchState.hand_result:type_name -> service.HandResult
-	75, // 31: service.MatchState.settlement:type_name -> service.Settlement
-	76, // 32: service.MatchState.next_dealer:type_name -> service.ContinuationOutcome
-	50, // 33: service.MatchState.jade_account:type_name -> service.JadeAccount
-	52, // 34: service.MatchState.jade_settlement:type_name -> service.JadeSettlement
-	49, // 35: service.MatchState.self_turn_options:type_name -> service.SelfTurnOptions
-	40, // 36: service.MatchState.xp_award:type_name -> service.HandXPAward
-	40, // 37: service.MatchState.achievements:type_name -> service.HandXPAward
-	47, // 38: service.MatchState.progression:type_name -> service.PlayerProgression
-	36, // 39: service.MatchState.rotation:type_name -> service.RotationState
-	37, // 40: service.RotationState.standings:type_name -> service.RotationStanding
-	38, // 41: service.RotationState.placements:type_name -> service.RotationPlacement
-	40, // 42: service.RotationState.placement_xp_award:type_name -> service.HandXPAward
-	39, // 43: service.HandXPAward.components:type_name -> service.XPComponent
-	41, // 44: service.LevelStep.rewards:type_name -> service.LevelReward
-	0,  // 45: service.OnboardingState.outcome:type_name -> service.OnboardingOutcome
-	44, // 46: service.PlayerJourney.anniversaries:type_name -> service.JourneyAnniversary
-	45, // 47: service.PlayerJourney.prestige:type_name -> service.JourneyPrestigeStep
-	45, // 48: service.PlayerJourney.rotation_prestige:type_name -> service.JourneyPrestigeStep
-	41, // 49: service.PlayerProgression.earned:type_name -> service.LevelReward
-	41, // 50: service.PlayerProgression.next:type_name -> service.LevelReward
-	43, // 51: service.PlayerProgression.onboarding:type_name -> service.OnboardingState
-	46, // 52: service.PlayerProgression.journey:type_name -> service.PlayerJourney
-	67, // 53: service.SelfTurnOptions.win_preview:type_name -> service.ScoreResult
-	48, // 54: service.SelfTurnOptions.concealed_kongs:type_name -> service.TileIDSet
-	53, // 55: service.PlayerView.exposed:type_name -> service.Tile
-	56, // 56: service.PlayerView.melds:type_name -> service.MeldView
-	15, // 57: service.PlayerView.profile:type_name -> service.CosmeticProfile
-	53, // 58: service.Meld.tiles:type_name -> service.Tile
-	53, // 59: service.MeldView.tiles:type_name -> service.Tile
-	53, // 60: service.WaitTileView.tile:type_name -> service.Tile
-	53, // 61: service.Discard.tile:type_name -> service.Tile
-	59, // 62: service.ClaimView.discard:type_name -> service.Discard
-	61, // 63: service.ClaimView.own_response:type_name -> service.ClaimResponse
-	63, // 64: service.ClaimView.options:type_name -> service.ClaimOptionsView
-	62, // 65: service.ClaimOptionsView.chow_sets:type_name -> service.ChowSet
-	67, // 66: service.ClaimOptionsView.win_preview:type_name -> service.ScoreResult
-	53, // 67: service.HandShape.pair:type_name -> service.Tile
-	55, // 68: service.HandShape.melds:type_name -> service.Meld
-	65, // 69: service.ScoreResult.patterns:type_name -> service.PatternScore
-	66, // 70: service.ScoreResult.shape:type_name -> service.HandShape
-	64, // 71: service.HandWinner.context:type_name -> service.ScoreContext
-	67, // 72: service.HandWinner.score:type_name -> service.ScoreResult
-	57, // 73: service.DrawSeatAnalysis.waits:type_name -> service.WaitTileView
-	68, // 74: service.HandResult.winners:type_name -> service.HandWinner
-	69, // 75: service.HandResult.draw_analysis:type_name -> service.DrawSeatAnalysis
-	73, // 76: service.Transfer.calculation:type_name -> service.PaymentCalculation
-	72, // 77: service.PaymentCalculation.components:type_name -> service.PaymentComponent
-	71, // 78: service.Settlement.transfers:type_name -> service.Transfer
-	77, // 79: service.Settlement.net:type_name -> service.Settlement.NetEntry
-	74, // 80: service.Settlement.method:type_name -> service.SettlementMethod
-	18, // 81: service.Service.GetJadeAccount:input_type -> service.GetJadeAccountRequest
-	20, // 82: service.Service.ReserveJade:input_type -> service.ReserveJadeRequest
-	22, // 83: service.Service.ReleaseJade:input_type -> service.ReleaseJadeRequest
-	28, // 84: service.Service.ClaimJadeWelfare:input_type -> service.ClaimJadeWelfareRequest
-	24, // 85: service.Service.GetProgression:input_type -> service.GetProgressionRequest
-	26, // 86: service.Service.AwardOnboardingXP:input_type -> service.AwardOnboardingXPRequest
-	2,  // 87: service.Service.GetPlayerStatistics:input_type -> service.GetPlayerStatisticsRequest
-	5,  // 88: service.Service.GetMatchHistory:input_type -> service.GetMatchHistoryRequest
-	8,  // 89: service.Service.GetPlayerAchievements:input_type -> service.GetPlayerAchievementsRequest
-	11, // 90: service.Service.ListBotPersonas:input_type -> service.ListBotPersonasRequest
-	16, // 91: service.Service.JoinMatch:input_type -> service.JoinMatchRequest
-	30, // 92: service.Service.GetMatchState:input_type -> service.GetMatchStateRequest
-	32, // 93: service.Service.SubmitMatchCommand:input_type -> service.SubmitMatchCommandRequest
-	19, // 94: service.Service.GetJadeAccount:output_type -> service.GetJadeAccountResponse
-	21, // 95: service.Service.ReserveJade:output_type -> service.ReserveJadeResponse
-	23, // 96: service.Service.ReleaseJade:output_type -> service.ReleaseJadeResponse
-	29, // 97: service.Service.ClaimJadeWelfare:output_type -> service.ClaimJadeWelfareResponse
-	25, // 98: service.Service.GetProgression:output_type -> service.GetProgressionResponse
-	27, // 99: service.Service.AwardOnboardingXP:output_type -> service.AwardOnboardingXPResponse
-	4,  // 100: service.Service.GetPlayerStatistics:output_type -> service.GetPlayerStatisticsResponse
-	7,  // 101: service.Service.GetMatchHistory:output_type -> service.GetMatchHistoryResponse
-	10, // 102: service.Service.GetPlayerAchievements:output_type -> service.GetPlayerAchievementsResponse
-	14, // 103: service.Service.ListBotPersonas:output_type -> service.ListBotPersonasResponse
-	17, // 104: service.Service.JoinMatch:output_type -> service.JoinMatchResponse
-	31, // 105: service.Service.GetMatchState:output_type -> service.GetMatchStateResponse
-	34, // 106: service.Service.SubmitMatchCommand:output_type -> service.SubmitMatchCommandResponse
-	94, // [94:107] is the sub-list for method output_type
-	81, // [81:94] is the sub-list for method input_type
-	81, // [81:81] is the sub-list for extension type_name
-	81, // [81:81] is the sub-list for extension extendee
-	0,  // [0:81] is the sub-list for field type_name
+	6,  // 1: service.MatchHistoryEntry.players:type_name -> service.MatchParticipant
+	7,  // 2: service.GetMatchHistoryResponse.matches:type_name -> service.MatchHistoryEntry
+	10, // 3: service.GetPlayerAchievementsResponse.achievements:type_name -> service.PlayerAchievement
+	13, // 4: service.BotPersonaSummary.bars:type_name -> service.PersonaBars
+	14, // 5: service.ListBotPersonasResponse.personas:type_name -> service.BotPersonaSummary
+	16, // 6: service.JoinMatchRequest.profile:type_name -> service.CosmeticProfile
+	36, // 7: service.JoinMatchResponse.state:type_name -> service.MatchState
+	51, // 8: service.GetJadeAccountResponse.account:type_name -> service.JadeAccount
+	51, // 9: service.ReserveJadeResponse.account:type_name -> service.JadeAccount
+	52, // 10: service.ReserveJadeResponse.reservation:type_name -> service.JadeReservation
+	51, // 11: service.ReleaseJadeResponse.account:type_name -> service.JadeAccount
+	48, // 12: service.GetProgressionResponse.progression:type_name -> service.PlayerProgression
+	43, // 13: service.GetProgressionResponse.curve:type_name -> service.LevelStep
+	0,  // 14: service.AwardOnboardingXPRequest.outcome:type_name -> service.OnboardingOutcome
+	48, // 15: service.AwardOnboardingXPResponse.progression:type_name -> service.PlayerProgression
+	41, // 16: service.AwardOnboardingXPResponse.award:type_name -> service.HandXPAward
+	51, // 17: service.ClaimJadeWelfareResponse.account:type_name -> service.JadeAccount
+	36, // 18: service.GetMatchStateResponse.state:type_name -> service.MatchState
+	1,  // 19: service.SubmitMatchCommandRequest.type:type_name -> service.MatchCommandType
+	34, // 20: service.SubmitMatchCommandRequest.claim:type_name -> service.ClaimCommand
+	36, // 21: service.SubmitMatchCommandResponse.state:type_name -> service.MatchState
+	54, // 22: service.MatchState.own_hand:type_name -> service.Tile
+	54, // 23: service.MatchState.own_exposed:type_name -> service.Tile
+	55, // 24: service.MatchState.players:type_name -> service.PlayerView
+	59, // 25: service.MatchState.wall:type_name -> service.WallView
+	60, // 26: service.MatchState.last_discard:type_name -> service.Discard
+	61, // 27: service.MatchState.claim:type_name -> service.ClaimView
+	58, // 28: service.MatchState.waits:type_name -> service.WaitTileView
+	56, // 29: service.MatchState.own_melds:type_name -> service.Meld
+	60, // 30: service.MatchState.discards:type_name -> service.Discard
+	71, // 31: service.MatchState.hand_result:type_name -> service.HandResult
+	76, // 32: service.MatchState.settlement:type_name -> service.Settlement
+	77, // 33: service.MatchState.next_dealer:type_name -> service.ContinuationOutcome
+	51, // 34: service.MatchState.jade_account:type_name -> service.JadeAccount
+	53, // 35: service.MatchState.jade_settlement:type_name -> service.JadeSettlement
+	50, // 36: service.MatchState.self_turn_options:type_name -> service.SelfTurnOptions
+	41, // 37: service.MatchState.xp_award:type_name -> service.HandXPAward
+	41, // 38: service.MatchState.achievements:type_name -> service.HandXPAward
+	48, // 39: service.MatchState.progression:type_name -> service.PlayerProgression
+	37, // 40: service.MatchState.rotation:type_name -> service.RotationState
+	38, // 41: service.RotationState.standings:type_name -> service.RotationStanding
+	39, // 42: service.RotationState.placements:type_name -> service.RotationPlacement
+	41, // 43: service.RotationState.placement_xp_award:type_name -> service.HandXPAward
+	40, // 44: service.HandXPAward.components:type_name -> service.XPComponent
+	42, // 45: service.LevelStep.rewards:type_name -> service.LevelReward
+	0,  // 46: service.OnboardingState.outcome:type_name -> service.OnboardingOutcome
+	45, // 47: service.PlayerJourney.anniversaries:type_name -> service.JourneyAnniversary
+	46, // 48: service.PlayerJourney.prestige:type_name -> service.JourneyPrestigeStep
+	46, // 49: service.PlayerJourney.rotation_prestige:type_name -> service.JourneyPrestigeStep
+	42, // 50: service.PlayerProgression.earned:type_name -> service.LevelReward
+	42, // 51: service.PlayerProgression.next:type_name -> service.LevelReward
+	44, // 52: service.PlayerProgression.onboarding:type_name -> service.OnboardingState
+	47, // 53: service.PlayerProgression.journey:type_name -> service.PlayerJourney
+	68, // 54: service.SelfTurnOptions.win_preview:type_name -> service.ScoreResult
+	49, // 55: service.SelfTurnOptions.concealed_kongs:type_name -> service.TileIDSet
+	54, // 56: service.PlayerView.exposed:type_name -> service.Tile
+	57, // 57: service.PlayerView.melds:type_name -> service.MeldView
+	16, // 58: service.PlayerView.profile:type_name -> service.CosmeticProfile
+	54, // 59: service.Meld.tiles:type_name -> service.Tile
+	54, // 60: service.MeldView.tiles:type_name -> service.Tile
+	54, // 61: service.WaitTileView.tile:type_name -> service.Tile
+	54, // 62: service.Discard.tile:type_name -> service.Tile
+	60, // 63: service.ClaimView.discard:type_name -> service.Discard
+	62, // 64: service.ClaimView.own_response:type_name -> service.ClaimResponse
+	64, // 65: service.ClaimView.options:type_name -> service.ClaimOptionsView
+	63, // 66: service.ClaimOptionsView.chow_sets:type_name -> service.ChowSet
+	68, // 67: service.ClaimOptionsView.win_preview:type_name -> service.ScoreResult
+	54, // 68: service.HandShape.pair:type_name -> service.Tile
+	56, // 69: service.HandShape.melds:type_name -> service.Meld
+	66, // 70: service.ScoreResult.patterns:type_name -> service.PatternScore
+	67, // 71: service.ScoreResult.shape:type_name -> service.HandShape
+	65, // 72: service.HandWinner.context:type_name -> service.ScoreContext
+	68, // 73: service.HandWinner.score:type_name -> service.ScoreResult
+	58, // 74: service.DrawSeatAnalysis.waits:type_name -> service.WaitTileView
+	69, // 75: service.HandResult.winners:type_name -> service.HandWinner
+	70, // 76: service.HandResult.draw_analysis:type_name -> service.DrawSeatAnalysis
+	74, // 77: service.Transfer.calculation:type_name -> service.PaymentCalculation
+	73, // 78: service.PaymentCalculation.components:type_name -> service.PaymentComponent
+	72, // 79: service.Settlement.transfers:type_name -> service.Transfer
+	78, // 80: service.Settlement.net:type_name -> service.Settlement.NetEntry
+	75, // 81: service.Settlement.method:type_name -> service.SettlementMethod
+	19, // 82: service.Service.GetJadeAccount:input_type -> service.GetJadeAccountRequest
+	21, // 83: service.Service.ReserveJade:input_type -> service.ReserveJadeRequest
+	23, // 84: service.Service.ReleaseJade:input_type -> service.ReleaseJadeRequest
+	29, // 85: service.Service.ClaimJadeWelfare:input_type -> service.ClaimJadeWelfareRequest
+	25, // 86: service.Service.GetProgression:input_type -> service.GetProgressionRequest
+	27, // 87: service.Service.AwardOnboardingXP:input_type -> service.AwardOnboardingXPRequest
+	2,  // 88: service.Service.GetPlayerStatistics:input_type -> service.GetPlayerStatisticsRequest
+	5,  // 89: service.Service.GetMatchHistory:input_type -> service.GetMatchHistoryRequest
+	9,  // 90: service.Service.GetPlayerAchievements:input_type -> service.GetPlayerAchievementsRequest
+	12, // 91: service.Service.ListBotPersonas:input_type -> service.ListBotPersonasRequest
+	17, // 92: service.Service.JoinMatch:input_type -> service.JoinMatchRequest
+	31, // 93: service.Service.GetMatchState:input_type -> service.GetMatchStateRequest
+	33, // 94: service.Service.SubmitMatchCommand:input_type -> service.SubmitMatchCommandRequest
+	20, // 95: service.Service.GetJadeAccount:output_type -> service.GetJadeAccountResponse
+	22, // 96: service.Service.ReserveJade:output_type -> service.ReserveJadeResponse
+	24, // 97: service.Service.ReleaseJade:output_type -> service.ReleaseJadeResponse
+	30, // 98: service.Service.ClaimJadeWelfare:output_type -> service.ClaimJadeWelfareResponse
+	26, // 99: service.Service.GetProgression:output_type -> service.GetProgressionResponse
+	28, // 100: service.Service.AwardOnboardingXP:output_type -> service.AwardOnboardingXPResponse
+	4,  // 101: service.Service.GetPlayerStatistics:output_type -> service.GetPlayerStatisticsResponse
+	8,  // 102: service.Service.GetMatchHistory:output_type -> service.GetMatchHistoryResponse
+	11, // 103: service.Service.GetPlayerAchievements:output_type -> service.GetPlayerAchievementsResponse
+	15, // 104: service.Service.ListBotPersonas:output_type -> service.ListBotPersonasResponse
+	18, // 105: service.Service.JoinMatch:output_type -> service.JoinMatchResponse
+	32, // 106: service.Service.GetMatchState:output_type -> service.GetMatchStateResponse
+	35, // 107: service.Service.SubmitMatchCommand:output_type -> service.SubmitMatchCommandResponse
+	95, // [95:108] is the sub-list for method output_type
+	82, // [82:95] is the sub-list for method input_type
+	82, // [82:82] is the sub-list for extension type_name
+	82, // [82:82] is the sub-list for extension extendee
+	0,  // [0:82] is the sub-list for field type_name
 }
 
 func init() { file_service_proto_init() }
@@ -6230,7 +6305,7 @@ func file_service_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_service_proto_rawDesc), len(file_service_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   76,
+			NumMessages:   77,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

@@ -89,7 +89,12 @@ func (p *PostgreSQLStorage) PlayerMatchHistory(
 	}
 	rows, err := p.pool.Query(ctx, `
 		SELECT m.match_id, a.created_at, a.source, a.amount, s.seat,
-		       COALESCE(e.result, '{}'::jsonb)
+		       COALESCE(e.result, '{}'::jsonb),
+           COALESCE((SELECT jsonb_agg(jsonb_build_object('user_id', other.user_id, 'display_name', COALESCE(NULLIF(cp.nickname,''),dn.nickname,''), 'is_bot', other.user_id LIKE 'bot:%') ORDER BY other.seat)
+             FROM match_seats other
+             LEFT JOIN match_cosmetic_profiles cp ON cp.runtime_id=other.runtime_id AND cp.seat=other.seat
+             LEFT JOIN shared_display_names dn ON dn.namespace=m.namespace AND dn.user_id=other.user_id
+             WHERE other.runtime_id=m.runtime_id AND other.user_id<>$1), '[]'::jsonb)
 		FROM xp_awards a
 		JOIN matches m ON m.runtime_id = a.runtime_id
 		JOIN match_seats s ON s.runtime_id = m.runtime_id AND s.user_id = a.user_id
@@ -120,11 +125,14 @@ func (p *PostgreSQLStorage) PlayerMatchHistory(
 		var entry progression.MatchHistoryEntry
 		var completed time.Time
 		var source, seat string
-		var raw []byte
+		var raw, roster []byte
 		if err := rows.Scan(
-			&entry.MatchID, &completed, &source, &entry.XPAwarded, &seat, &raw,
+			&entry.MatchID, &completed, &source, &entry.XPAwarded, &seat, &raw, &roster,
 		); err != nil {
 			return nil, fmt.Errorf("scan player match history: %w", err)
+		}
+		if err := json.Unmarshal(roster, &entry.Players); err != nil {
+			return nil, fmt.Errorf("decode match roster: %w", err)
 		}
 		entry.CompletedAt = completed.UTC().Format(time.RFC3339)
 		switch source {

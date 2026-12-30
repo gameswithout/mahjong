@@ -23,3 +23,9 @@ describe("getMatchHistory", () => {
     );
   });
 });
+
+it("reads saved roster names and rejects malformed participants", async () => {
+ const fetchImpl=vi.fn(async()=>new Response(JSON.stringify({matches:[{match_id:"m",result:"Win",players:[{user_id:"alice",display_name:"Alice",is_bot:false},{userId:"bot:1",displayName:"Bot"},null,{}]}]}),{status:200}));
+ const history=await getMatchHistory("token",{url:"https://example.test",namespace:"ns",fetchImpl});
+ expect(history[0].players).toEqual([{userId:"alice",displayName:"Alice",isBot:false},{userId:"bot:1",displayName:"Bot",isBot:true}]);
+});

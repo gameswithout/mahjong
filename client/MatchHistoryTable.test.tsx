@@ -57,3 +57,33 @@ it("hides IDs behind actions, copies the exact ID, and omits redundant one-page 
   expect(actions.textContent).toContain("Copied");
   act(() => root.unmount());
 });
+
+it("shows opponents and friend state, sends one request, and never offers bots or self", async () => {
+  const { act } = await import("react"); const { createRoot } = await import("react-dom/client");
+  const node = document.createElement("div"); const root = createRoot(node);
+  const { matches } = journeyFixture(1);
+  const history = [{ ...matches[0], players: [
+    {userId:"me",displayName:"Me",isBot:false}, {userId:"alice",displayName:"Alice",isBot:false},
+    {userId:"bob",displayName:"Bob",isBot:false}, {userId:"bot:1",displayName:"Swift Sparrow",isBot:true},
+  ] }];
+  const add = vi.fn(async()=>({ok:true}));
+  act(() => root.render(<MatchHistoryTable matches={history} onSelect={vi.fn()} social={{ownUserId:"me",state:{status:"ready",friends:[{userId:"bob",presence:"offline"}],incoming:[],outgoing:[]},onAdd:add,onAccept:vi.fn()}} />));
+  expect(node.querySelector(".history-players")?.textContent).not.toContain("Me");
+  expect(node.querySelector(".history-players")?.textContent).toContain("Friends");
+  expect(node.querySelectorAll('.history-players button')).toHaveLength(1);
+  await act(async()=>node.querySelector<HTMLButtonElement>('[aria-label="Add friend Alice"]')!.click());
+  expect(add).toHaveBeenCalledWith("alice"); expect(node.textContent).toContain("Request sent");
+  act(()=>root.unmount());
+});
+
+it("positions row actions as an overlay and closes them on Escape", async () => {
+ const { act }=await import("react"); const {createRoot}=await import("react-dom/client");
+ const node=document.createElement("div");document.body.append(node);const root=createRoot(node);
+ act(()=>root.render(<MatchHistoryTable matches={journeyFixture(1).matches} onSelect={vi.fn()} />));
+ const details=node.querySelector("details")!;
+ act(()=>{details.open=true;details.dispatchEvent(new Event("toggle"));});
+ expect(node.querySelector<HTMLElement>(".history-actions-options")!.style.top).not.toBe("");
+ act(()=>details.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true})));
+ expect(details.open).toBe(false);
+ act(()=>root.unmount());node.remove();
+});

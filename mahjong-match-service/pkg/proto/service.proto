@@ -265,6 +265,12 @@ message GetMatchHistoryRequest {
   int32 limit = 2;
 }
 
+message MatchParticipant {
+ string user_id = 1;
+ string display_name = 2;
+ bool is_bot = 3;
+}
+
 message MatchHistoryEntry {
   string match_id = 1;
   string completed_at = 2;
@@ -274,6 +280,7 @@ message MatchHistoryEntry {
   string winning_tile_id = 6;
   int32 raw_tai = 7;
   int32 xp_awarded = 8;
+  repeated MatchParticipant players = 9;
 }
 
 message GetMatchHistoryResponse {

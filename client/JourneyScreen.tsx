@@ -1,4 +1,4 @@
-import { MatchHistoryTable, displayMatchMode } from "./MatchHistoryTable";
+import { MatchHistoryTable, displayMatchMode, type HistorySocial } from "./MatchHistoryTable";
 import type { MatchHistoryEntry } from "./match-history";
 import { SIMULATED_HIGHLIGHTS, simulationJourney, simulationTiles, useProgressionSimulation } from "./progression-simulator";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -17,6 +17,7 @@ import {
 } from "./journey-model";
 
 export interface JourneyScreenProps {
+ historySocial?: HistorySocial;
   journey?: PlayerJourney;
   referral?: { count: number; unlocked: boolean; unlocked_at?: string };
   matches?: readonly MatchHistoryEntry[];
@@ -38,7 +39,7 @@ export interface JourneyScreenProps {
 
 const number = (value: number | undefined) => typeof value === "number" && Number.isFinite(value) ? formatNumber(value) : "—";
 
-export function JourneyScreen({ view = "journey", journey, referral, matches = [], historyStatus = "ready", onRetryHistory, profile, statistics, inventory, inventoryStatus = "ready", loadState = "ready", onRetry, onRefreshInventory, onCustomize, onClose, embedded = false }: JourneyScreenProps) {
+export function JourneyScreen({ historySocial, view = "journey", journey, referral, matches = [], historyStatus = "ready", onRetryHistory, profile, statistics, inventory, inventoryStatus = "ready", loadState = "ready", onRetry, onRefreshInventory, onCustomize, onClose, embedded = false }: JourneyScreenProps) {
   const simulation = useProgressionSimulation();
   if (simulation) {
     journey = simulationJourney(simulation);
@@ -183,7 +184,7 @@ export function JourneyScreen({ view = "journey", journey, referral, matches = [
 
       <section className="journey-section" aria-labelledby="journey-history-title"><h2 id="journey-history-title">{tr("Match History")}</h2>
         {simulation && <p>Sample matches · simulation only. Tai is a generated sample hand value, independent of the rotation result.</p>}
-        {historyStatus === "loading" ? <p role="status">Loading match history…</p> : historyStatus === "error" ? <p role="alert">Match history could not be loaded. {onRetryHistory && <button className="text-action" onClick={onRetryHistory}>Retry match history</button>}</p> : <MatchHistoryTable matches={matches} onSelect={setSelectedMatchId} />}
+        {historyStatus === "loading" ? <p role="status">Loading match history…</p> : historyStatus === "error" ? <p role="alert">Match history could not be loaded. {onRetryHistory && <button className="text-action" onClick={onRetryHistory}>Retry match history</button>}</p> : <MatchHistoryTable matches={matches} onSelect={setSelectedMatchId} social={simulation ? undefined : historySocial} />}
         {!simulation && <small>Every completed hand counts toward your progress.</small>}
         {selectedMatch && <article id="journey-match-detail" tabIndex={-1} className="journey-match-detail" aria-label="Match details"><h3>{tr("Match details")}</h3><p>{displayMatchMode(selectedMatch.mode)} · {selectedMatch.result} · {selectedMatch.rawTai} Tai</p><time dateTime={selectedMatch.completedAt}>{new Date(selectedMatch.completedAt).toLocaleString()}</time><details className="match-technical-details"><summary>{tr("Match ID")}</summary><code>{selectedMatch.matchId}</code></details>
           {simulation && <><p>Sample completed rotation · simulation only</p><h4>Highlights from this match</h4><ul>{simulation.highlights.filter((event) => event.matchId === selectedMatch.matchId).map((event) => <li key={event.id}>{SIMULATED_HIGHLIGHTS.find((definition) => definition.id === event.id)?.name}</li>)}</ul></>}

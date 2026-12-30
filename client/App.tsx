@@ -3906,6 +3906,7 @@ export function App(
     return (
       <div className="game-screen">
         <JourneyScreen
+          historySocial={state.status === "signed_in" && !isGuestAccount ? { ownUserId: state.userId, state: friendsState, onAdd: id => mutateFriends(c => c.sendRequest(id)), onAccept: id => mutateFriends(c => c.accept(id)) } : undefined}
           referral={referralState.status === "ready" ? referralState.data : undefined}
           journey={progressionState.snapshot.progression.journey}
           progression={progressionState.snapshot.progression}
@@ -4348,6 +4349,7 @@ export function App(
   }
 
   const menuJourney = (view: "journey" | "inventory" | "chronicle") => <JourneyScreen
+          historySocial={state.status === "signed_in" && !isGuestAccount ? { ownUserId: state.userId, state: friendsState, onAdd: id => mutateFriends(c => c.sendRequest(id)), onAccept: id => mutateFriends(c => c.accept(id)) } : undefined}
     view={view}
     embedded
     referral={referralState.status === "ready" ? referralState.data : undefined}

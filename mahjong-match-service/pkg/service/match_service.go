@@ -578,7 +578,12 @@ func (s *MatchService) GetMatchHistory(
 	}
 	matches := make([]*pb.MatchHistoryEntry, 0, len(history))
 	for _, entry := range history {
+		players := make([]*pb.MatchParticipant, 0, len(entry.Players))
+		for _, player := range entry.Players {
+			players = append(players, &pb.MatchParticipant{UserId: player.UserID, DisplayName: player.DisplayName, IsBot: player.IsBot})
+		}
 		matches = append(matches, &pb.MatchHistoryEntry{
+			Players:       players,
 			MatchId:       entry.MatchID,
 			CompletedAt:   entry.CompletedAt,
 			Mode:          entry.Mode,

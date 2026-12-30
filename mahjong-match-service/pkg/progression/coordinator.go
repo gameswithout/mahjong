@@ -65,7 +65,14 @@ type DashboardStatsRepository interface {
 	PlayerDashboardStatistics(ctx context.Context, userID string) (map[string]float64, error)
 }
 
+type MatchParticipant struct {
+	UserID      string `json:"user_id"`
+	DisplayName string `json:"display_name"`
+	IsBot       bool   `json:"is_bot"`
+}
+
 type MatchHistoryEntry struct {
+	Players       []MatchParticipant
 	MatchID       string
 	CompletedAt   string
 	Mode          string

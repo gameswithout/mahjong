@@ -1289,6 +1289,27 @@
         "xpAwarded": {
           "type": "integer",
           "format": "int32"
+        },
+        "players": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/serviceMatchParticipant"
+          }
+        }
+      }
+    },
+    "serviceMatchParticipant": {
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string"
+        },
+        "displayName": {
+          "type": "string"
+        },
+        "isBot": {
+          "type": "boolean"
         }
       }
     },
