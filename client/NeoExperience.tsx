@@ -27,7 +27,7 @@ export function readNeo(userId: string): NeoRecord {
 
 const descriptions = {
   casual: "You know the rules. Get comfortable with this game's controls and Taiwanese scoring. Casual is the best place to start.",
-  experienced: "You're ready to compete. Start with Ranked for a full dealer rotation against other human players. Casual is always available too.",
+  experienced: "You're ready to play. Join Casual with everyone during Alpha. Ranked play will return with Seasons.",
 };
 
 export function NeoExperience({ userId, onPlayUnranked, onEvent, header, nextCta, children }: {
@@ -59,7 +59,7 @@ export function NeoExperience({ userId, onPlayUnranked, onEvent, header, nextCta
   };
   const choose = (path: NeoPath) => {
     save({ ...record, path, step: path === "new" ? "tutorial" : "question" });
-    setHighlight(path === "new" ? null : path === "casual" ? "unranked" : "ranked");
+    setHighlight(path === "new" ? null : "unranked");
     onEvent?.("neo_path_selected", path);
   };
   if (record.step === "tutorial") return <section className="neo-blank" aria-label={tr("Scripted tutorial placeholder")}>

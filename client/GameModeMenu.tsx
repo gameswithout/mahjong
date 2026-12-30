@@ -15,7 +15,9 @@ function QueueTimer({ active, ranked = false }: { active: boolean; ranked?: bool
   return <p className="game-mode-timer" aria-label={active ? "Matchmaking duration" : undefined}>{active ? `${duration} elapsed${ranked ? " · 2:00 maximum" : ""}` : "\u00a0"}</p>;
 }
 
-export function GameModeMenu({ partyPanel, friendsPanel, partyComplete = false, onPlayRanked, rankedBusy = false, rankedUnavailable = false, rankedStatus, rankedBalance, onCancelRanked, onPlayUnranked, unrankedBusy = false, unrankedUnavailable = false, unrankedStatus, onCancelUnranked }: {
+export function GameModeMenu({ partyPanel, friendsPanel, invitePanel, rankedSeasonLocked = false, partyComplete = false, onPlayRanked, rankedBusy = false, rankedUnavailable = false, rankedStatus, rankedBalance, onCancelRanked, onPlayUnranked, unrankedBusy = false, unrankedUnavailable = false, unrankedStatus, onCancelUnranked }: {
+  invitePanel?: ReactNode;
+  rankedSeasonLocked?: boolean;
   partyComplete?: boolean;
   partyPanel?: ReactNode;
   friendsPanel?: ReactNode;
@@ -56,14 +58,15 @@ export function GameModeMenu({ partyPanel, friendsPanel, partyComplete = false, 
         {friendsPanel && !partyComplete && <div data-social-active={socialView === "friends"} className="casual-friends-pane">{friendsPanel}</div>}
         </div>
         </section>
+        {invitePanel && <div className="game-mode-invites">{invitePanel}</div>}
         <section className="game-mode-card game-mode-direct ranked-leaderboard-card" aria-labelledby="ranked-title">
         <div className="mode-card-layout">
         <div className="mode-play-pane">
           <span className="status-label">{tr("Test your skill")}</span>
           <h2 id="ranked-title">{tr("Ranked")}</h2>
-          <p>{tr("Test your skills against other challengers. Queue solo against three human opponents for a full rotation.")}</p>
-          <button className="primary-action" type="button" onClick={() => { resetSimulation(); onPlayRanked(); }} disabled={rankedBusy || unrankedBusy || rankedUnavailable}>
-            {tr(rankedBusy ? "Finding a table…" : "Play Ranked")}
+          <p>{tr(rankedSeasonLocked ? "Ranked play returns with Seasons. During Alpha, everyone plays together in Casual." : "Test your skills against other challengers. Queue solo against three human opponents for a full rotation.")}</p>
+          <button className="primary-action" type="button" onClick={() => { resetSimulation(); onPlayRanked(); }} disabled={rankedSeasonLocked || rankedBusy || unrankedBusy || rankedUnavailable}>
+            {tr(rankedSeasonLocked ? "Ranked · Coming with Seasons" : rankedBusy ? "Finding a table…" : "Play Ranked")}
           </button>
           <div className="game-mode-feedback">
           <QueueTimer active={rankedBusy} ranked />

@@ -259,7 +259,7 @@ describe("App social feature access", () => {
     await vi.waitFor(() => expect(container.textContent).not.toContain("Party invitation from"));
   });
 
-  it("shows verified hand and rotation progress in the default Journey tab", async () => {
+  it("defaults to Match History and shows hand and rotation progress in Journey", async () => {
     dependencies.createProgressionClient.mockReturnValue({
       get: vi.fn().mockResolvedValue({
         progression: {
@@ -273,7 +273,8 @@ describe("App social feature access", () => {
     });
     await enterLobby(false);
     await vi.waitFor(() => expect(container.textContent).toContain("12 completed hands"));
-    expect(container.querySelector('#menu-tab-journey[aria-selected="true"]')?.textContent).toContain("Journey");
+    expect(container.querySelector('#menu-tab-history[aria-selected="true"]')?.textContent).toContain("Match History");
+    await act(async () => { container.querySelector<HTMLButtonElement>("#menu-tab-journey")!.click(); });
     expect(container.querySelector("#journey-title")?.textContent).toBe("My Mahjong Journey");
     expect(container.textContent).toContain("Table Regular");
     expect(container.textContent).toContain("38 hands to go");
@@ -290,4 +291,13 @@ describe("App social feature access", () => {
     expect(container.querySelector("dialog.menu-profile-dialog")?.hasAttribute("open")).toBe(true);
     expect(container.querySelector("dialog.menu-profile-dialog")?.textContent).toContain("Personalize your player profile");
   });
+  it("keeps Alpha players in Casual and opens Match History first", async () => {
+    await enterLobby(false);
+    expect(container.querySelector('#menu-tab-history')?.getAttribute("aria-selected")).toBe("true");
+    expect(container.querySelector('#menu-tab-invites')).toBeNull();
+    const ranked = [...container.querySelectorAll("button")].find(b => b.textContent?.includes("Coming with Seasons"));
+    expect(ranked?.disabled).toBe(true);
+    expect(container.querySelector(".casual-party-card")?.nextElementSibling?.textContent).toContain("Invite Friends");
+  });
+
 });

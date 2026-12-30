@@ -45,10 +45,10 @@ describe("simple main-menu NEO widget", () => {
     expect(play).not.toHaveBeenCalled();
     click("Got it"); expect(node.querySelector(".neo-familiarity")).toBeNull();
   });
-  it("describes Experienced and highlights Ranked without opening its preview", () => {
+  it("describes Experienced and highlights Casual during Alpha", () => {
     const {node,click}=mount(); click("Experienced Player");
-    expect(node.textContent).toContain("Start with Ranked for a full dealer rotation");
-    expect(node.querySelector(".neo-menu")?.getAttribute("data-neo-highlight")).toBe("ranked");
+    expect(node.textContent).toContain("Join Casual with everyone during Alpha");
+    expect(node.querySelector(".neo-menu")?.getAttribute("data-neo-highlight")).toBe("unranked");
     expect(node.textContent).not.toContain("Before your first Ranked game");
     click("Got it"); expect(readNeo("guest-neo")).toMatchObject({path:"experienced",step:"home"});
   });

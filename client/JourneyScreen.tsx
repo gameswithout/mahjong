@@ -23,7 +23,7 @@ export interface JourneyScreenProps {
   matches?: readonly MatchHistoryEntry[];
   historyStatus?: "loading" | "ready" | "error";
   onRetryHistory?: () => void;
-  view?: "journey" | "inventory" | "chronicle";
+  view?: "history" | "journey" | "inventory" | "chronicle";
   progression?: PlayerProgression;
   profile?: PlayerProfileConfig;
   statistics?: PlayerStatSummary;
@@ -81,7 +81,7 @@ export function JourneyScreen({ historySocial, view = "journey", journey, referr
   const preview = journey ? publicProfilePreview(profile, journey, inventory ?? [], showcased) : undefined;
   const owned = (inventory ?? []).filter((item) => item.owned === true);
   const filtered = owned.filter((item) => (cosmeticType === "all" || item.type === cosmeticType) && (cosmeticSource === "all" || item.source === cosmeticSource));
-  const title = view === "inventory" ? "Inventory" : view === "chronicle" ? "Chronicle" : "My Mahjong Journey";
+  const title = view === "history" ? "Match History" : view === "inventory" ? "Inventory" : view === "chronicle" ? "Chronicle" : "My Mahjong Journey";
   const titleId = view === "journey" ? "journey-title" : `${view}-title`;
   const previewId = `${view}-public-preview`;
   const Root = embedded ? "section" : "main";
@@ -91,13 +91,13 @@ export function JourneyScreen({ historySocial, view = "journey", journey, referr
     catch (error) { setShowcaseError(error instanceof Error ? error.message : "Showcase selection is unavailable."); }
   }
 
-  return <Root className={`journey-screen${embedded ? " journey-embedded" : ""}`} aria-labelledby={titleId} data-journey-view={view} aria-busy={loadState === "loading" && view !== "inventory"}>
+  return <Root className={`journey-screen${embedded ? " journey-embedded" : ""}`} aria-labelledby={titleId} data-journey-view={view} aria-busy={loadState === "loading" && view !== "inventory" && view !== "history"}>
     <header className="journey-header">
       <div><h1 id={titleId}>{tr(title)}</h1></div>
       {!embedded && <button className="secondary-action" onClick={onClose}>{t("progression.back")}</button>}
     </header>
-    {view !== "journey" && <p className="journey-intro">{tr(view === "inventory" ? "Your collection. Choose what you bring to the table." : view === "chronicle" ? "Your Mahjong home and the story you share." : "Your history, your achievements, your place in Mahjong. At your own pace.")}</p>}
-    {loadState === "loading" && view !== "inventory" ? <div className="journey-empty" role="status">{tr("Loading your Journey…")}</div> : <>
+    {view !== "journey" && view !== "history" && <p className="journey-intro">{tr(view === "inventory" ? "Your collection. Choose what you bring to the table." : view === "chronicle" ? "Your Mahjong home and the story you share." : "Your history, your achievements, your place in Mahjong. At your own pace.")}</p>}
+    {loadState === "loading" && view !== "inventory" && view !== "history" ? <div className="journey-empty" role="status">{tr("Loading your Journey…")}</div> : <>
       {view === "journey" && <>
       {simulation && <p role="status">Local progression simulation · placeholder rewards and draft rating</p>}
       {loadState === "error" && <p role="alert">Saved progress could not be loaded. {onRetry && <button className="text-action" onClick={onRetry}>Retry Journey</button>}</p>}
@@ -182,17 +182,19 @@ export function JourneyScreen({ historySocial, view = "journey", journey, referr
         <small>{tr("A dash means data is unavailable. Hands count individually; full rotations are a separate milestone.")}</small>
       </section>
 
-      <section className="journey-section" aria-labelledby="journey-history-title"><h2 id="journey-history-title">{tr("Match History")}</h2>
+      </>}
+      {view === "history" && <><section className="journey-section journey-history-section" aria-labelledby="journey-history-title"><h2 id="journey-history-title" className="visually-hidden">{tr("Match History")}</h2>
         {simulation && <p>Sample matches · simulation only. Tai is a generated sample hand value, independent of the rotation result.</p>}
         {historyStatus === "loading" ? <p role="status">Loading match history…</p> : historyStatus === "error" ? <p role="alert">Match history could not be loaded. {onRetryHistory && <button className="text-action" onClick={onRetryHistory}>Retry match history</button>}</p> : <MatchHistoryTable matches={matches} onSelect={setSelectedMatchId} social={simulation ? undefined : historySocial} />}
         {!simulation && <small>Every completed hand counts toward your progress.</small>}
+
+      </section>
+
+      </>}
         {selectedMatch && <article id="journey-match-detail" tabIndex={-1} className="journey-match-detail" aria-label="Match details"><h3>{tr("Match details")}</h3><p>{displayMatchMode(selectedMatch.mode)} · {selectedMatch.result} · {selectedMatch.rawTai} Tai</p><time dateTime={selectedMatch.completedAt}>{new Date(selectedMatch.completedAt).toLocaleString()}</time><details className="match-technical-details"><summary>{tr("Match ID")}</summary><code>{selectedMatch.matchId}</code></details>
           {simulation && <><p>Sample completed rotation · simulation only</p><h4>Highlights from this match</h4><ul>{simulation.highlights.filter((event) => event.matchId === selectedMatch.matchId).map((event) => <li key={event.id}>{SIMULATED_HIGHLIGHTS.find((definition) => definition.id === event.id)?.name}</li>)}</ul></>}
           <button className="text-action" onClick={() => setSelectedMatchId(null)}>Close match details</button>
         </article>}
-      </section>
-
-      </>}
       {view === "inventory" && <section className="journey-section" aria-labelledby="journey-cosmetics-title"><div className="journey-section-heading"><div><p className="status-label">{tr("Owned, equipped, showcased")}</p><h2 id="journey-cosmetics-title">{tr("Cosmetic collection")}</h2></div>{onRefreshInventory && <button className="secondary-action" onClick={onRefreshInventory}>{tr("Refresh collection")}</button>}</div>
         <p>{tr("Browse your owned cosmetics and manage your gameplay identity.")}</p>
         {inventoryStatus === "loading" ? <p role="status">{tr("Loading your connected collection…")}</p> : inventoryStatus === "error" ? <p role="alert">{tr("Your collection could not be verified. Refresh to try again.")}</p> : !inventory ? <p className="journey-empty">{tr("The cosmetic inventory service is not connected yet. No ownership is inferred from XP or anniversary eligibility.")}</p> : <>

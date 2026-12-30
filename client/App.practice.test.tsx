@@ -523,7 +523,7 @@ describe("App Practice journey", () => {
     await clickAndFlush(container, "Continue as Guest");
 
     await vi.waitFor(() => expect(progressionGet.mock.calls.length).toBeGreaterThanOrEqual(2));
-    await vi.waitFor(() => expect(container.textContent).toContain("1 Wins / 5 Games Played"));
+    await vi.waitFor(() => expect(container.querySelector("#menu-panel-history")?.textContent).toContain("Match History"));
     expect(refreshAccessToken).toHaveBeenCalled();
   });
 

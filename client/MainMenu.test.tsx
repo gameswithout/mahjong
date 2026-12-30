@@ -65,3 +65,29 @@ it("opens an Invite Friends quest placeholder without live reward actions", () =
   expect(panel.textContent).toContain("Coming soon");
   expect(panel.querySelector("button, a, input")).toBeNull();
 });
+
+it("makes Match History the default tab and removes the promoted invites tab", () => {
+ const host=document.createElement("div");const root=createRoot(host);
+ act(()=>root.render(<MainMenuTabs history="Recent games" journey="Achievements" inventory="Cosmetics" store="Shop" />));
+ cleanup=()=>act(()=>root.unmount());
+ expect(host.querySelector('#menu-tab-history')?.getAttribute("aria-selected")).toBe("true");
+ expect(host.querySelector<HTMLElement>('#menu-panel-history')?.hidden).toBe(false);
+ expect(host.querySelector('#menu-tab-invites')).toBeNull();
+ act(()=>host.querySelector<HTMLButtonElement>('#menu-tab-journey')!.click());
+ expect(host.querySelector<HTMLElement>('#menu-panel-journey')?.hidden).toBe(false);
+});
+
+it("opens account options before profile customization and supports sign out", () => {
+ const host=document.createElement("div");const root=createRoot(host);const settings=vi.fn(),signOut=vi.fn();
+ act(()=>root.render(<MainMenuProfile badge={<span>Train</span>} editor="Profile editor" onSettings={settings} onSignOut={signOut} />));
+ cleanup=()=>act(()=>root.unmount());
+ const details=host.querySelector("details")!;
+ expect(details.open).toBe(false);expect(host.querySelector("dialog")).toBeNull();
+ act(()=>{details.open=true;});
+ expect(host.textContent).toContain("Customize profile");
+ act(()=>host.querySelector<HTMLButtonElement>('[aria-label="Edit player profile"]')!.click());
+ expect(details.open).toBe(false);expect(host.querySelector("dialog")?.textContent).toContain("Profile editor");
+ act(()=>host.querySelector<HTMLButtonElement>('[aria-label="Close profile editor"]')!.click());
+ const signout=[...host.querySelectorAll("button")].find(b=>b.textContent==="Sign out")!;
+ act(()=>signout.click());expect(signOut).toHaveBeenCalledOnce();
+});

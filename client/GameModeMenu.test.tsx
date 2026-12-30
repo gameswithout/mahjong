@@ -83,3 +83,14 @@ it("combines each play mode with its companion panels", () => {
   expect(leaderboard.querySelector("button, a, input")).toBeNull();
   expect(cards.every(card => card.querySelector(".mode-card-layout > .mode-play-pane > .primary-action"))).toBe(true);
 });
+
+it("locks Ranked for Seasons and promotes invites immediately after Casual", () => {
+ const node=document.createElement("div");const root=createRoot(node);const ranked=vi.fn();
+ act(()=>root.render(<GameModeMenu onPlayUnranked={vi.fn()} onPlayRanked={ranked} rankedSeasonLocked invitePanel={<section>Share your invite link</section>} />));
+ const button=[...node.querySelectorAll("button")].find(b=>b.textContent?.includes("Coming with Seasons"))!;
+ expect(button.disabled).toBe(true);act(()=>button.click());expect(ranked).not.toHaveBeenCalled();
+ const casual=node.querySelector(".casual-party-card")!;
+ expect(casual.nextElementSibling?.textContent).toContain("Share your invite link");
+ expect(casual.nextElementSibling?.nextElementSibling?.classList.contains("ranked-leaderboard-card")).toBe(true);
+ act(()=>root.unmount());
+});

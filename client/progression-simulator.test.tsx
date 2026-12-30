@@ -60,7 +60,7 @@ it("opens a Highlight's source match even outside the ten latest games", () => {
   act(() => root.render(<JourneyScreen onClose={vi.fn()} />));
   act(() => simulateRotation("Unranked", true, () => 0));
   for (let i = 0; i < 11; i++) act(() => simulateRotation("Ranked", false, () => 0.99));
-  expect(node.querySelectorAll("tbody tr")).toHaveLength(10);
+  expect(node.querySelectorAll("tbody tr")).toHaveLength(0);
   expect([...node.querySelectorAll("tbody button")].map((button) => button.textContent)).not.toContain("sample-match-1");
   const source = [...node.querySelectorAll("button")].find((button) => button.textContent === "View match · rotation 1")!;
   expect(source).toBeTruthy(); act(() => source.click());

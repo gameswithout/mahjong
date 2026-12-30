@@ -333,7 +333,7 @@ describe("App online matchmaking and requeue", () => {
   });
 
   async function reachCompletedStakedHand(): Promise<void> {
-    act(() => root.render(<App iam={iam} />));
+    act(() => root.render(<App seasonsEnabled iam={iam} />));
     await clickAndFlush(container, "Continue as Guest");
     await vi.waitFor(() => expect(container.textContent).toContain("Play Casual"));
     await clickAndFlush(container, "Find a table");
@@ -342,7 +342,7 @@ describe("App online matchmaking and requeue", () => {
 
   it.each([true, false])("enables solo Ranked for guest=%s", async (isGuest) => {
     vi.mocked(iam.loginAsGuest).mockResolvedValueOnce({userId:"guest-1",deviceId:"device-1",isGuest});
-    act(() => root.render(<App iam={iam} />));
+    act(() => root.render(<App seasonsEnabled iam={iam} />));
     await clickAndFlush(container, "Continue as Guest");
     await vi.waitFor(() => expect(container.textContent).toContain("Play Ranked"));
     expect(button(container, "Play Ranked").disabled).toBe(false);
@@ -352,7 +352,7 @@ describe("App online matchmaking and requeue", () => {
 
   it("shows a matched session join failure and stops the queue", async () => {
     sessionClient.joinSession = vi.fn().mockRejectedValue(new Error("upstream failed"));
-    act(() => root.render(<App iam={iam} />));
+    act(() => root.render(<App seasonsEnabled iam={iam} />));
     await clickAndFlush(container, "Continue as Guest");
     await vi.waitFor(() => expect(container.textContent).toContain("Play Ranked"));
     await clickAndFlush(container, "Play Ranked");
@@ -387,7 +387,7 @@ describe("App online matchmaking and requeue", () => {
       return { sessionId: "practice-1", status: "JOINED", members: [{ userId: "guest-1" }] };
     });
 
-    act(() => root.render(<App iam={iam} />));
+    act(() => root.render(<App seasonsEnabled iam={iam} />));
     await clickAndFlush(container, "Continue as Guest");
     await vi.waitFor(() => expect(container.textContent).toContain("Play Casual"));
     await clickAndFlush(container, "Find a table");
@@ -446,7 +446,7 @@ describe("App online matchmaking and requeue", () => {
       members: [{ userId: "guest-1" }],
     });
 
-    act(() => root.render(<App iam={iam} />));
+    act(() => root.render(<App seasonsEnabled iam={iam} />));
     await clickAndFlush(container, "Continue as Guest");
     await vi.waitFor(() => expect(container.textContent).toContain("Play Casual"));
     await clickAndFlush(container, "Find a table");
@@ -499,7 +499,7 @@ describe("App online matchmaking and requeue", () => {
       release,
     });
 
-    act(() => root.render(<App iam={iam} />));
+    act(() => root.render(<App seasonsEnabled iam={iam} />));
     await clickAndFlush(container, "Continue as Guest");
     await vi.waitFor(() => expect(container.textContent).toContain("Play Casual"));
     await clickAndFlush(container, "Find a table");
@@ -636,7 +636,7 @@ describe("App online matchmaking and requeue", () => {
       ],
     });
 
-    act(() => root.render(<App iam={iam} />));
+    act(() => root.render(<App seasonsEnabled iam={iam} />));
     await clickAndFlush(container, "Continue as Guest");
     await vi.waitFor(() => expect(container.textContent).toContain("Play Casual"));
     await clickAndFlush(container, "Create test table");

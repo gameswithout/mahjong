@@ -8,7 +8,6 @@ import { casualPartySessionId, isCasualBotTable, newCasualPartyMatch } from "./c
 import { EmailCodeSignIn } from "./EmailCodeSignIn";
 import { GuestPartySignIn } from "./GuestPartySignIn";
 import { readRememberedSession } from "./remembered-session";
-import { MatchHistorySummaryButton } from "./MatchHistoryTable";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import {
@@ -487,10 +486,12 @@ export function App(
   {
     iam: injectedIam,
     telemetry: injectedTelemetry,
-  }: { iam?: BrowserIam; telemetry?: GameTelemetry } = {},
+    seasonsEnabled = false,
+  }: { iam?: BrowserIam; telemetry?: GameTelemetry; seasonsEnabled?: boolean } = {},
 ) {
   // One subscription at the application boundary refreshes every translated
   // child when the global language selector changes.
+  const alphaCasualOnly = !seasonsEnabled;
   const locale = useLocale();
   const [stableIam] = useState(() => injectedIam ?? createBrowserIam());
   const [gameTelemetry] = useState<GameTelemetry>(() =>
@@ -2769,6 +2770,7 @@ export function App(
   }
 
   async function findTable() {
+    if (alphaCasualOnly) return playUnranked();
     matchmakingModeRef.current = "bamboo_quick_play";
     const requestId = ++matchmakingRequestRef.current;
     const startedAt = Date.now();
@@ -2853,6 +2855,8 @@ export function App(
   // pool: the mode has its own session template, but shares the selected
   // table tier and its Jade reservation with Quick Play.
   async function findRotationTable() {
+    if (alphaCasualOnly) return; // Seasons will enable ranked matchmaking.
+
     matchmakingModeRef.current = "full_rotation";
     const pool = accelByteConfig.rotationMatchPool;
     if (!pool) return;
@@ -4348,7 +4352,7 @@ export function App(
     connectLobbyAfterSignIn(identity.userId);
   }
 
-  const menuJourney = (view: "journey" | "inventory" | "chronicle") => <JourneyScreen
+  const menuJourney = (view: "history" | "journey" | "inventory" | "chronicle") => <JourneyScreen
           historySocial={state.status === "signed_in" && !isGuestAccount ? { ownUserId: state.userId, state: friendsState, onAdd: id => mutateFriends(c => c.sendRequest(id)), onAccept: id => mutateFriends(c => c.accept(id)) } : undefined}
     view={view}
     embedded
@@ -4414,7 +4418,7 @@ export function App(
                 connection={state.lobbyStatus}
                 onSettings={() => setSettingsOpen(true)}
                 profile={
-                  <MainMenuProfile open={profileEditorOpen} onOpenChange={setProfileEditorOpen} badge={<PlayerProfileBadge profile={playerProfile} />} editor={<>
+                  <MainMenuProfile guest={isGuestAccount} onSettings={() => setSettingsOpen(true)} onSignIn={() => setAccountUpgradeOpen(true)} onSignOut={() => { resetForNewSignIn(); stableIam.clearSession?.(); authMethodRef.current = null; setState({ status: "idle" }); }} open={profileEditorOpen} onOpenChange={setProfileEditorOpen} badge={<PlayerProfileBadge profile={playerProfile} />} editor={<>
                     <PlayerProfileEditor
                       profile={playerProfile}
                       guest={isGuestAccount}
@@ -4541,6 +4545,8 @@ export function App(
                   unrankedStatus={unrankedState.message ?? (casualParty && casualParty.leaderId !== state.userId ? "Your party leader starts Casual matchmaking for everyone." : undefined)}
                   onCancelUnranked={unrankedState.message === "Looking for players…" ? () => unrankedRequestRef.current?.abort() : undefined}
                   rankedBalance={<div className="main-menu-jade" aria-label={t("header.walletLabel")}><span aria-hidden="true" data-artwork-id="menu-jade-icon">◆</span> <strong>{jadeState.status === "ready" ? formatNumber(jadeState.account.available) : jadeState.status === "loading" ? "…" : t("common.unavailable")}</strong> {t("common.jade")}</div>}
+                  invitePanel={<InviteFriends state={referralState} guest={isGuestAccount} onRetry={() => void loadReferrals()} onEquip={() => setProfileEditorOpen(true)} signIn={<button type="button" className="secondary-action" onClick={() => setAccountUpgradeOpen(true)}>Sign in to invite friends</button>} />}
+                  rankedSeasonLocked={alphaCasualOnly}
                   onPlayRanked={() => void findRotationTable()}
                   rankedBusy={matchmakingModeRef.current === "full_rotation" && matchmakingBlocksSessionActions}
                   rankedUnavailable={partyBusy || (casualParty !== null && casualParty.members.filter((member) => ["JOINED", "CONNECTED"].includes(member.status)).length > 1) || !accelByteConfig.rotationMatchPool || unrankedState.busy || hasActiveOrStrandedSession || matchmakingBlocksSessionActions}
@@ -4695,13 +4701,10 @@ export function App(
 
 
                 <MainMenuTabs
-                  onSelect={(tab) => { if (tab === "store" || tab === "inventory") void loadStore(); if (tab === "invites" || tab === "inventory") void loadReferrals(); }}
-                  journey={<>
-                    {menuJourney("journey")}
-                    <MatchHistorySummaryButton onClick={() => { setStatisticsOpen(true); void loadStatistics(); }}>{statisticsState.status === "ready" && statisticsState.summary.hasPlayed ? t("header.winsGames", { wins: formatNumber(statisticsState.summary.wins), games: formatNumber(statisticsState.summary.handsPlayed) }) : t("header.matchHistory")}</MatchHistorySummaryButton>
-                  </>}
+                  history={menuJourney("history")}
+                  onSelect={(tab) => { if (tab === "history") void loadStatistics(); if (tab === "store" || tab === "inventory") void loadStore(); if (tab === "invites" || tab === "inventory") void loadReferrals(); }}
+                  journey={menuJourney("journey")}
                   inventory={menuJourney("inventory")}
-                  invites={<InviteFriends state={referralState} guest={isGuestAccount} onRetry={() => void loadReferrals()} onEquip={() => setProfileEditorOpen(true)} signIn={<GuestPartySignIn title="Sign in to invite friends" description="Use your email account to get a personal invite link and track verified sign-ups." onRequestCode={requestEmailSignInCode} onConfirm={completeEmailSignIn} />} />}
                   chronicle={menuJourney("chronicle")}
                   store={<StoreScreen embedded state={storeState} purchasing={storePurchasing} onPurchase={() => void purchaseFounderPack()} onRefresh={() => void loadStore()} onClose={() => undefined} />}
                 />

@@ -5932,3 +5932,20 @@ h1 {
 .history-player small { color: #bdcec6; font-size: 10px; }
 .history-player button { font-size: 11px; padding: 2px; white-space: nowrap; }
 @media (max-width: 680px) { .history-players { grid-row: 3; grid-column: 1 / -1; } }
+
+.game-mode-invites { grid-column: 1 / -1; }
+.game-mode-invites .friend-invites { margin: 0; }
+.account-menu { position: relative; }
+.account-menu > summary { display: flex; align-items: center; gap: 10px; cursor: pointer; list-style: none; }
+.account-menu > summary::-webkit-details-marker { display: none; }
+.account-menu > summary:focus-visible { outline: 2px solid var(--mahjong-gold); border-radius: 12px; }
+.account-menu-options { position: absolute; right: 0; top: calc(100% + 10px); z-index: 100; width: 240px; padding: 14px; border: 1px solid #ffffff26; background: #102e29; box-shadow: 0 14px 36px #0006; border-radius: 14px; display: grid; gap: 6px; }
+.account-menu-options > strong { padding: 6px 10px 10px; font-size: 13px; color: #bdcec6; }
+.account-menu-options button { text-align: left; padding: 11px 10px; border-radius: 7px; background: transparent; color: #f6f3e9; font-size: 14px; }
+.account-menu-options button:hover, .account-menu-options button:focus-visible { background: #ffffff10; }
+.main-menu-header .account-menu > summary { padding: 4px 10px 4px 4px; }
+.main-menu-header .account-menu > summary .player-profile-badge { display: inline-flex; inline-size: 220px; height: 44px; aspect-ratio: auto; }
+.main-menu-header .account-menu > summary .profile-icon-row { display: inline-flex; }
+.main-menu-header .account-menu > .account-menu-options { width: min(240px, calc(100vw - 40px)); padding: 14px; z-index: 100; }
+@media (max-width: 760px) { .main-menu-header .account-menu > summary .player-profile-badge { inline-size: 180px; } }
+@media (max-width: 480px) { .main-menu-header .account-menu { width: 100%; } .main-menu-header .account-menu > summary .player-profile-badge { inline-size: auto; flex: 1; } }

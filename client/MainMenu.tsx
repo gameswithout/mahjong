@@ -2,8 +2,9 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { JourneyPreviewProvider } from "./journey-preview-context";
 import { translateSource as tr } from "./i18n";
 
-export type MenuTab = "journey" | "inventory" | "chronicle" | "social" | "invites" | "store";
+export type MenuTab = "history" | "journey" | "inventory" | "chronicle" | "social" | "invites" | "store";
 const menuTabs: { id: MenuTab; label: string }[] = [
+  { id: "history", label: "Match History" },
   { id: "journey", label: "Journey" },
   { id: "inventory", label: "Inventory" },
   { id: "social", label: "Party" },
@@ -11,8 +12,9 @@ const menuTabs: { id: MenuTab; label: string }[] = [
   { id: "store", label: "Store" },
 ];
 
-export function MainMenuTabs({ journey, inventory, chronicle, social, store, invites, onSelect }: {
+export function MainMenuTabs({ journey, inventory, chronicle, social, store, invites, history, onSelect }: {
   journey: ReactNode;
+  history?: ReactNode;
   inventory?: ReactNode;
   chronicle?: ReactNode;
   social?: ReactNode;
@@ -20,8 +22,8 @@ export function MainMenuTabs({ journey, inventory, chronicle, social, store, inv
   invites?: ReactNode;
   onSelect?: (tab: MenuTab) => void;
 }) {
-  const tabs = menuTabs.filter((tab) => tab.id !== "social" || social !== undefined);
-  const [selected, setSelected] = useState<MenuTab>("journey");
+  const tabs = menuTabs.filter((tab) => (tab.id !== "social" || social !== undefined) && (tab.id !== "history" || history !== undefined) && (tab.id !== "invites" || history === undefined));
+  const [selected, setSelected] = useState<MenuTab>(history === undefined ? "journey" : "history");
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const select = (id: MenuTab) => { setSelected(id); onSelect?.(id); };
   return <JourneyPreviewProvider><section className="main-menu-explore" aria-label={tr("Explore Mahjong")}>
@@ -38,7 +40,7 @@ export function MainMenuTabs({ journey, inventory, chronicle, social, store, inv
     </div>
     {tabs.map((tab) => <div key={tab.id} role="tabpanel" id={`menu-panel-${tab.id}`} aria-labelledby={`menu-tab-${tab.id}`}
       hidden={selected !== tab.id} tabIndex={0} className="main-menu-tab-content">
-      {{ journey, inventory, chronicle, social, invites: invites ?? <InviteFriendsPlaceholder />, store }[tab.id]}
+      {{ history, journey, inventory, chronicle, social, invites: invites ?? <InviteFriendsPlaceholder />, store }[tab.id]}
     </div>)}
   </section></JourneyPreviewProvider>;
 }
@@ -61,12 +63,20 @@ export function MenuIcon({ name }: { name: "settings" | "mail" | "edit" }) {
   </svg>;
 }
 
-export function MainMenuProfile({ badge, editor, open: controlledOpen, onOpenChange }: { badge: ReactNode; editor: ReactNode; open?: boolean; onOpenChange?: (open: boolean) => void }) {
+export function MainMenuProfile({ badge, editor, open: controlledOpen, onOpenChange, onSettings, onSignOut, onSignIn, guest = false }: { badge: ReactNode; editor: ReactNode; open?: boolean; onOpenChange?: (open: boolean) => void; onSettings?: () => void; onSignOut?: () => void; onSignIn?: () => void; guest?: boolean }) {
   const [localOpen, setLocalOpen] = useState(false);
   const open = controlledOpen ?? localOpen;
   const setOpen = onOpenChange ?? setLocalOpen;
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
+  const triggerRef = useRef<HTMLElement>(null);
+  const accountRef = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    const dismiss = (event: PointerEvent) => {
+      if (accountRef.current && !accountRef.current.contains(event.target as Node)) accountRef.current.open = false;
+    };
+    document.addEventListener("pointerdown", dismiss);
+    return () => document.removeEventListener("pointerdown", dismiss);
+  }, []);
   useEffect(() => {
     if (open) {
       const dialog = dialogRef.current;
@@ -76,8 +86,16 @@ export function MainMenuProfile({ badge, editor, open: controlledOpen, onOpenCha
     }
   }, [open]);
   return <div className="main-menu-profile">
-    {badge}
-    <button ref={triggerRef} type="button" className="menu-icon-button" aria-label={tr("Edit player profile")} onClick={() => setOpen(true)}><MenuIcon name="edit" /></button>
+    <details ref={accountRef} className="account-menu" onKeyDown={event => { if (event.key === "Escape") { event.currentTarget.open = false; triggerRef.current?.focus(); } }}>
+      <summary ref={triggerRef} aria-label={tr("Account menu")}>{badge}<span aria-hidden="true">⌄</span></summary>
+      <div className="account-menu-options" aria-label={tr("Account options")}>
+        <strong>{tr(guest ? "Guest account" : "Your account")}</strong>
+        <button type="button" aria-label={tr("Edit player profile")} onClick={() => { if (accountRef.current) accountRef.current.open = false; setOpen(true); }}>{tr("Customize profile")}</button>
+        {onSettings && <button type="button" onClick={() => { if (accountRef.current) accountRef.current.open = false; onSettings(); }}>{tr("Settings")}</button>}
+        {guest && onSignIn && <button type="button" onClick={() => { if (accountRef.current) accountRef.current.open = false; onSignIn(); }}>{tr("Sign in / create account")}</button>}
+        {onSignOut && <button type="button" onClick={onSignOut}>{tr("Sign out")}</button>}
+      </div>
+    </details>
     {open && <dialog ref={dialogRef} className="menu-profile-dialog" aria-label={tr("Edit player profile")} onClose={() => setOpen(false)} onCancel={() => setOpen(false)}>
       <button type="button" className="menu-icon-button profile-overlay-close" aria-label={tr("Close profile editor")} autoFocus onClick={() => setOpen(false)}>×</button>
       {editor}
