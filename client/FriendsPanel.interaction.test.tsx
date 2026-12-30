@@ -66,7 +66,7 @@ it("filters only existing friends, separates requests, and confirms removal", as
     )!.set!.call(search, "Alice");
     search.dispatchEvent(new Event("input", { bubbles: true }));
   });
-  click("Invite to party");
+  click("Invite to Party");
   expect(onInviteToParty).toHaveBeenCalledWith("alice");
   act(() =>
     node
@@ -77,7 +77,7 @@ it("filters only existing friends, separates requests, and confirms removal", as
   expect(node.querySelector(".friend-context-menu a")?.getAttribute("href")).toBe("/Alice");
   click("Remove");
   expect(onUnfriend).not.toHaveBeenCalled();
-  click("Remove");
+  act(() => node.querySelector<HTMLButtonElement>(".friend-remove-confirm button")!.click());
   expect(onUnfriend).toHaveBeenCalledWith("alice");
   click("Requests (2)");
   expect(region().textContent).toContain("Carol");

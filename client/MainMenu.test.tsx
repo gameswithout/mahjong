@@ -84,10 +84,10 @@ it("opens account options before profile customization and supports sign out", (
  const details=host.querySelector("details")!;
  expect(details.open).toBe(false);expect(host.querySelector("dialog")).toBeNull();
  act(()=>{details.open=true;});
- expect(host.textContent).toContain("Customize profile");
+ expect(host.textContent).toContain("Customize Profile");
  act(()=>host.querySelector<HTMLButtonElement>('[aria-label="Edit player profile"]')!.click());
  expect(details.open).toBe(false);expect(host.querySelector("dialog")?.textContent).toContain("Profile editor");
  act(()=>host.querySelector<HTMLButtonElement>('[aria-label="Close profile editor"]')!.click());
- const signout=[...host.querySelectorAll("button")].find(b=>b.textContent==="Sign out")!;
+ const signout=[...host.querySelectorAll("button")].find(b=>b.textContent==="Sign Out")!;
  act(()=>signout.click());expect(signOut).toHaveBeenCalledOnce();
 });

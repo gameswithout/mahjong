@@ -239,7 +239,7 @@ describe("App social feature access", () => {
     await vi.waitFor(() => expect(container.querySelector(".party-panel")).not.toBeNull());
     await vi.waitFor(() => expect(friendsClient.list).toHaveBeenCalledOnce());
     await vi.waitFor(() => expect(partyClient.current).toHaveBeenCalledOnce());
-    expect(container.textContent).toContain("Start a party");
+    expect(container.textContent).toContain("Start a Party");
     expect(container.textContent).toContain("Add a friend by player ID");
   });
 
@@ -295,7 +295,7 @@ describe("App social feature access", () => {
     await enterLobby(false);
     expect(container.querySelector('#menu-tab-history')?.getAttribute("aria-selected")).toBe("true");
     expect(container.querySelector('#menu-tab-invites')).toBeNull();
-    const ranked = [...container.querySelectorAll("button")].find(b => b.textContent?.includes("Coming with Seasons"));
+    const ranked = [...container.querySelectorAll("button")].find(b => b.textContent === "Play Ranked");
     expect(ranked?.disabled).toBe(true);
     expect(container.querySelector(".casual-party-card")?.nextElementSibling?.textContent).toContain("Invite Friends");
   });

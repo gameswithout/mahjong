@@ -1,3 +1,4 @@
+import { FloatingMenu } from "./FloatingMenu";
 import { useEffect, useRef, useState } from "react";
 import { profileHref, followLocalLink } from "./public-profile-route";
 import type { Friend, FriendRequest, PresenceState } from "./friends";
@@ -66,7 +67,6 @@ export function FriendsPanel({
   const [view, setView] = useState<"friends" | "requests" | "add" | "id">("friends");
   const [query, setQuery] = useState("");
   const [onlineOnly, setOnlineOnly] = useState(false);
-  const [menuId, setMenuId] = useState<string | null>(null);
   const [removeId, setRemoveId] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState(false);
@@ -242,29 +242,12 @@ export function FriendsPanel({
                                 {t("friends.invite")}
                               </button>
                             )}
-                            <button
-                              className="friend-more"
-                              type="button"
-                              aria-label={t("friends.actionsNamed", { name: name(friend) })}
-                              aria-expanded={menuId === friend.userId}
-                              onClick={() =>
-                                setMenuId(
-                                  menuId === friend.userId
-                                    ? null
-                                    : friend.userId,
-                                )
-                              }
-                            >
-                              …
-                            </button>
+                            <FloatingMenu className="friend-action-menu" triggerClassName="friend-more ui-control-icon" panelClassName="friend-context-menu" label={t("friends.actionsNamed", { name: name(friend) })}>
+                              <a href={profileHref(friend.displayName || friend.userId)} onClick={followLocalLink}>{t("friends.inspect")}</a>
+                              <button type="button" onClick={event => { event.currentTarget.closest("details")?.removeAttribute("open"); setRemoveId(friend.userId); }}>{t("common.remove")}</button>
+                            </FloatingMenu>
                           </span>
                         </div>
-                        {menuId === friend.userId && (
-                          <div className="friend-context-menu" onKeyDown={(event) => { if (event.key === "Escape") { setMenuId(null); event.currentTarget.parentElement?.querySelector<HTMLButtonElement>(".friend-more")?.focus(); } }}>
-                            <a href={profileHref(friend.displayName || friend.userId)} onClick={followLocalLink}>{t("friends.inspect")}</a>
-                            <button type="button" onClick={() => { setMenuId(null); setRemoveId(friend.userId); }}>{t("common.remove")}</button>
-                          </div>
-                        )}
                         {removeId === friend.userId && (
                           <div className="friend-remove-confirm">
                             <p>

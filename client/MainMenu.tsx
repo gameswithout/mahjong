@@ -90,10 +90,10 @@ export function MainMenuProfile({ badge, editor, open: controlledOpen, onOpenCha
       <summary ref={triggerRef} aria-label={tr("Account menu")}>{badge}<span aria-hidden="true">⌄</span></summary>
       <div className="account-menu-options" aria-label={tr("Account options")}>
         <strong>{tr(guest ? "Guest account" : "Your account")}</strong>
-        <button type="button" aria-label={tr("Edit player profile")} onClick={() => { if (accountRef.current) accountRef.current.open = false; setOpen(true); }}>{tr("Customize profile")}</button>
+        <button type="button" aria-label={tr("Edit player profile")} onClick={() => { if (accountRef.current) accountRef.current.open = false; setOpen(true); }}>{tr("Customize Profile")}</button>
         {onSettings && <button type="button" onClick={() => { if (accountRef.current) accountRef.current.open = false; onSettings(); }}>{tr("Settings")}</button>}
-        {guest && onSignIn && <button type="button" onClick={() => { if (accountRef.current) accountRef.current.open = false; onSignIn(); }}>{tr("Sign in / create account")}</button>}
-        {onSignOut && <button type="button" onClick={onSignOut}>{tr("Sign out")}</button>}
+        {guest && onSignIn && <button type="button" onClick={() => { if (accountRef.current) accountRef.current.open = false; onSignIn(); }}>{tr("Sign In / Create Account")}</button>}
+        {onSignOut && <button type="button" onClick={onSignOut}>{tr("Sign Out")}</button>}
       </div>
     </details>
     {open && <dialog ref={dialogRef} className="menu-profile-dialog" aria-label={tr("Edit player profile")} onClose={() => setOpen(false)} onCancel={() => setOpen(false)}>

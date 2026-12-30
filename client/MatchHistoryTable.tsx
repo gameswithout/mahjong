@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { FloatingMenu } from "./FloatingMenu";
+import { useState, type ReactNode } from "react";
 import { useProgressionSimulation } from "./progression-simulator";
 import type { FriendsState } from "./FriendsPanel";
 import type { MatchHistoryEntry, MatchParticipant } from "./match-history";
@@ -11,44 +12,19 @@ export function recentMatches(matches: readonly MatchHistoryEntry[], page = 0) {
   return [...matches].sort((a, b) => (Date.parse(b.completedAt) || 0) - (Date.parse(a.completedAt) || 0)).slice(page * 10, page * 10 + 10);
 }
 function MatchActions({ match, onSelect }: { match: MatchHistoryEntry; onSelect: (id: string) => void }) {
-  const ref = useRef<HTMLDetailsElement>(null);
-  const [position, setPosition] = useState({ top: 0, left: 0 });
-  useEffect(() => {
-    const close = (event: Event) => {
-      if (event.type === "pointerdown" && ref.current?.contains(event.target as Node)) return;
-      if (ref.current) ref.current.open = false;
-    };
-    document.addEventListener("pointerdown", close);
-    window.addEventListener("resize", close);
-    window.addEventListener("scroll", close, true);
-    return () => { document.removeEventListener("pointerdown", close); window.removeEventListener("resize", close); window.removeEventListener("scroll", close, true); };
-  }, []);
   const [copyState, setCopyState] = useState<"idle" | "copied" | "fallback">("idle");
   const date = Number.isFinite(Date.parse(match.completedAt)) ? new Date(match.completedAt).toLocaleString() : "—";
-  return <details ref={ref} className="history-actions" onToggle={event => {
-    if (!event.currentTarget.open) return;
-    const rect = event.currentTarget.querySelector("summary")!.getBoundingClientRect();
-    setPosition({ top: Math.max(8, Math.min(rect.bottom + 6, window.innerHeight - 170)), left: Math.max(8, Math.min(rect.right - 180, window.innerWidth - 188)) });
-    document.querySelectorAll<HTMLDetailsElement>(".history-actions[open]").forEach(other => { if (other !== event.currentTarget) other.open = false; });
-  }} onKeyDown={(event) => {
-    if (event.key === "Escape") {
-      event.currentTarget.open = false;
-      event.currentTarget.querySelector("summary")?.focus();
-    }
-  }}>
-    <summary aria-label={`${tr("Match actions")}: ${tr(match.result)} · ${date}`}>…</summary>
-    <div className="history-actions-options" style={{ top: position.top, left: position.left }}>
+  return <FloatingMenu className="history-actions" panelClassName="history-actions-options" label={`${tr("Match actions")}: ${tr(match.result)} · ${date}`}>
       <button type="button" onClick={(event) => {
         event.currentTarget.closest("details")?.removeAttribute("open");
         onSelect(match.matchId);
-      }}>{tr("More details")}</button>
+      }}>{tr("More Details")}</button>
       <button type="button" onClick={async () => {
         try { await navigator.clipboard.writeText(match.matchId); setCopyState("copied"); }
         catch { setCopyState("fallback"); }
-      }}>{tr("Copy match ID")}</button>
+      }}>{tr("Copy Match ID")}</button>
       {copyState !== "idle" && <span role="status">{copyState === "copied" ? tr("Copied") : <code>{match.matchId}</code>}</span>}
-    </div>
-  </details>;
+  </FloatingMenu>;
 }
 
 export interface HistorySocial {
@@ -76,7 +52,7 @@ function HistoryPlayer({ player, social }: { player: MatchParticipant; social?: 
     finally { setPending(false); }
   }
   return <span className="history-player"><span>{name}</span>
-    {player.isBot ? <small>Bot</small> : friend ? <small>Friends</small> : outgoing ? <small>Request sent</small> : social && <button type="button" className="text-action" disabled={!ready || pending} aria-label={`${incoming ? "Accept request from" : "Add friend"} ${name}`} onClick={() => void request()}>{pending ? "…" : incoming ? "Accept request" : "Add friend"}</button>}
+    {player.isBot ? (name === "Bot" ? null : <small>Bot</small>) : friend ? <small>Friends</small> : outgoing ? <small>Request sent</small> : social && <button type="button" className="text-action" disabled={!ready || pending} aria-label={`${incoming ? "Accept request from" : "Add friend"} ${name}`} onClick={() => void request()}>{pending ? "…" : incoming ? "Accept request" : "Add friend"}</button>}
     {error && <small role="alert">{error}</small>}
   </span>;
 }

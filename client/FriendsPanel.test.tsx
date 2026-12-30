@@ -80,7 +80,7 @@ describe("FriendsPanel", () => {
     const offline = renderToStaticMarkup(
       <FriendsPanel state={state} {...handlers} onInviteToParty={noop} canInviteToParty />,
     );
-    expect(offline).toContain(">Invite to party</button>");
+    expect(offline).toContain(">Invite to Party</button>");
     expect(offline).not.toContain("disabled");
 
     const online: FriendsState = {
@@ -108,8 +108,8 @@ describe("PartyPanel", () => {
     );
 
     expect(markup).toContain("Invite friends or share a code.");
-    expect(markup).toContain("Start a party");
-    expect(markup).toContain("Join with a code");
+    expect(markup).toContain("Start a Party");
+    expect(markup).toContain("Join With a Code");
   });
 
   it("counts held seats including an unanswered invite", () => {
@@ -193,6 +193,6 @@ it("uses known display names in the party roster and offers a share-code copy ac
   const markup = renderToStaticMarkup(<PartyPanel state={{status:"ready",party:{partyId:"p",leaderId:"self",code:"JADE42",members:[{userId:"self",status:"CONNECTED"},{userId:"opaque-id",status:"INVITED"}]}}} ownUserId="self" displayNames={{"opaque-id":"Jade Sparrow"}} {...partyHandlers}/>);
   expect(markup).toContain("Jade Sparrow");
   expect(markup).not.toContain("opaque-id");
-  expect(markup).toContain("Copy code");
+  expect(markup).toContain("Copy Code");
   expect(markup).toContain("JADE42");
 });

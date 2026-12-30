@@ -75,7 +75,7 @@ it("combines each play mode with its companion panels", () => {
   act(() => root.render(<GameModeMenu partyPanel={<h2>Party controls</h2>} onPlayRanked={vi.fn()} onPlayUnranked={vi.fn()} />));
   cleanup = () => act(() => root.unmount());
   const cards = [...host.querySelector(".game-mode-grid")!.children];
-  expect(cards.map(card => card.querySelector("h2")?.textContent)).toEqual(["Casual", "Ranked"]);
+  expect(cards.map(card => card.querySelector("h2")?.textContent)).toEqual(["Play Mahjong", "Ranked Play"]);
   expect(cards[0].textContent).toContain("Party controls");
   expect(cards[0].querySelector(".casual-party-pane")).not.toBeNull();
   const leaderboard = cards[1].querySelector(".leaderboard-pane")!;
@@ -87,12 +87,12 @@ it("combines each play mode with its companion panels", () => {
 it("locks Ranked for Seasons and promotes invites immediately after Casual", () => {
  const node=document.createElement("div");const root=createRoot(node);const ranked=vi.fn();
  act(()=>root.render(<GameModeMenu onPlayUnranked={vi.fn()} onPlayRanked={ranked} rankedSeasonLocked invitePanel={<section>Share your invite link</section>} />));
- const button=[...node.querySelectorAll("button")].find(b=>b.textContent?.includes("Coming with Seasons"))!;
+ const button=[...node.querySelectorAll("button")].find(b=>b.textContent === "Play Ranked")!;
  expect(button.disabled).toBe(true);act(()=>button.click());expect(ranked).not.toHaveBeenCalled();
  const casual=node.querySelector(".casual-party-card")!;
  expect(casual.nextElementSibling?.textContent).toContain("Share your invite link");
- expect((casual.nextElementSibling as HTMLDetailsElement).open).toBe(false);
- expect(casual.nextElementSibling?.querySelector("summary")?.textContent).toContain("Invite Friends");
+ expect(casual.nextElementSibling?.tagName).toBe("SECTION");
+ expect(casual.nextElementSibling?.querySelector("summary")).toBeNull();
  expect(casual.nextElementSibling?.nextElementSibling?.classList.contains("ranked-leaderboard-card")).toBe(true);
  act(()=>root.unmount());
 });
