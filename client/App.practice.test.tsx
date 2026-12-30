@@ -369,9 +369,9 @@ describe("App Practice journey", () => {
     act(() => root.render(<App iam={iam} />));
     await vi.waitFor(() => expect(container.textContent).toContain("Play Casual"));
     expect(iam.restoreRememberedSession).toHaveBeenCalledOnce();
-    const settings = container.querySelector<HTMLButtonElement>('[aria-label="Settings"]')!;
+    const settings = [...container.querySelectorAll<HTMLButtonElement>(".account-menu button")].find(button => button.textContent === "Settings")!;
     act(() => settings.click());
-    await clickAndFlush(container, "Sign out of this browser");
+    await act(async () => { container.querySelector<HTMLButtonElement>(".settings-screen > button")!.click(); });
     expect(clearSession).toHaveBeenCalledOnce();
     expect(container.querySelector("#email-code-address")).not.toBeNull();
   });

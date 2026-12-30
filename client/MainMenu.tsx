@@ -1,3 +1,4 @@
+import { MenuGlyph } from "./MenuGlyph";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { JourneyPreviewProvider } from "./journey-preview-context";
 import { translateSource as tr } from "./i18n";
@@ -87,7 +88,7 @@ export function MainMenuProfile({ badge, editor, open: controlledOpen, onOpenCha
   }, [open]);
   return <div className="main-menu-profile">
     <details ref={accountRef} className="account-menu" onKeyDown={event => { if (event.key === "Escape") { event.currentTarget.open = false; triggerRef.current?.focus(); } }}>
-      <summary ref={triggerRef} aria-label={tr("Account menu")}>{badge}<span aria-hidden="true">⌄</span></summary>
+      <summary ref={triggerRef} aria-label={tr("Account menu")}>{badge}<MenuGlyph /></summary>
       <div className="account-menu-options" aria-label={tr("Account options")}>
         <strong>{tr(guest ? "Guest account" : "Your account")}</strong>
         <button type="button" aria-label={tr("Edit player profile")} onClick={() => { if (accountRef.current) accountRef.current.open = false; setOpen(true); }}>{tr("Customize Profile")}</button>
@@ -103,7 +104,7 @@ export function MainMenuProfile({ badge, editor, open: controlledOpen, onOpenCha
   </div>;
 }
 
-export function MainMenuHeader({ profile, onSettings, connection = "connected", unreadCount = 0, notifications }: {
+export function MainMenuHeader({ profile, connection = "connected", unreadCount = 0, notifications }: {
   profile: ReactNode;
   onSettings: () => void;
   connection?: "connected" | "connecting" | "reconnecting";
@@ -114,7 +115,6 @@ export function MainMenuHeader({ profile, onSettings, connection = "connected", 
   return <header className="main-menu-header">
     <div className="main-menu-brand"><span aria-hidden="true" data-artwork-id="menu-brand-mark">中</span><div><strong>{tr("Mahjong")}</strong><small role={connection !== "connected" ? "status" : undefined}>{tr(connection === "connecting" ? "Connecting…" : connection === "reconnecting" ? "Reconnecting…" : "Take your seat.")}</small></div></div>
     <nav aria-label={tr("Player menu")}>
-      <button className="menu-icon-button" type="button" onClick={onSettings} aria-label={tr("Settings")}><MenuIcon name="settings" /></button>
       {notifications ?? <details className="menu-notifications"><summary className="menu-icon-button" aria-label={`${tr("Notifications")}: ${unread} ${tr("unread")}`}><MenuIcon name="mail" /><span className="menu-unread-count" aria-hidden="true">{unread > 99 ? "99+" : unread}</span></summary><div><strong>{tr("Notifications")}</strong><p>{tr("No notifications yet.")}</p></div></details>}
       {profile}
     </nav>

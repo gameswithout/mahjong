@@ -34,14 +34,16 @@ it("shows all profile tiles and nickname, icon utilities, unread count, and an e
   const host = document.createElement("div"); document.body.append(host);
   const root = createRoot(host); const settings = vi.fn();
   act(() => root.render(<MainMenuHeader unreadCount={3} onSettings={settings}
-    profile={<MainMenuProfile badge={<PlayerProfileBadge profile={defaultPlayerProfile(true)} />} editor={<p>Editor content</p>} />} />));
+    profile={<MainMenuProfile onSettings={settings} badge={<PlayerProfileBadge profile={defaultPlayerProfile(true)} />} editor={<p>Editor content</p>} />} />));
   cleanup = () => { act(() => root.unmount()); host.remove(); };
   expect(host.querySelector(".main-menu-brand strong")?.textContent).toBe("Mahjong");
   expect(host.querySelectorAll(".profile-tile-icon")).toHaveLength(3);
   expect(host.querySelector(".profile-nickname")?.textContent).toBeTruthy();
   expect(host.querySelector(".menu-unread-count")?.textContent).toBe("3");
   expect(host.querySelector("summary")?.getAttribute("aria-label")).toBe("Notifications: 3 unread");
-  act(() => host.querySelector<HTMLButtonElement>('button[aria-label="Settings"]')!.click());
+  expect(host.querySelector('button[aria-label="Settings"]')).toBeNull();
+  expect(host.querySelector('.account-menu [data-menu-glyph="menu"]')).not.toBeNull();
+  act(() => [...host.querySelectorAll<HTMLButtonElement>(".account-menu button")].find(button => button.textContent === "Settings")!.click());
   expect(settings).toHaveBeenCalledOnce();
   expect(host.querySelector("dialog")).toBeNull();
   act(() => host.querySelector<HTMLButtonElement>('button[aria-label="Edit player profile"]')!.click());

@@ -1,7 +1,8 @@
+import { MenuGlyph } from "./MenuGlyph";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 // Shared, viewport-positioned popover: opening a control never changes layout.
-export function FloatingMenu({ label, trigger = "…", children, className = "", panelClassName = "", triggerClassName = "", width = 200 }: {
+export function FloatingMenu({ label, trigger = <MenuGlyph variant="more" />, children, className = "", panelClassName = "", triggerClassName = "", width = 200 }: {
   label: string; trigger?: ReactNode; children: ReactNode; className?: string;
   panelClassName?: string; triggerClassName?: string; width?: number;
 }) {

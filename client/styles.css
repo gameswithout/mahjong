@@ -6029,3 +6029,35 @@ h1 {
 .account-menu-options button, .friends-function-options button { font-weight: 500; color: var(--ui-control-text); }
 .main-menu-play .ui-menu > summary.ui-control { color: var(--ui-control-text); font-weight: 500; }
 .main-menu-play .ui-menu > .ui-popover :is(button, a) { text-align: left; }
+
+/* Menu symbols use shared SVG geometry and the same neutral control color. */
+.menu-glyph { display: block; flex: none; color: inherit; }
+.account-menu > summary .menu-glyph,
+.friends-function-menu > summary,
+.ui-menu > summary.ui-control,
+.history-actions > summary.ui-control { color: var(--ui-control-text); }
+.friends-function-menu > summary,
+.ui-menu > summary.ui-control-icon { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; min-height: 36px; padding: 0; border: 1px solid var(--ui-control-border); border-radius: var(--ui-radius); background: #ffffff05; line-height: 1; }
+.account-menu > summary .menu-glyph { margin-inline: 8px; }
+
+/* Settings follows the lobby's green surfaces, neutral controls and compact rows. */
+.ui-settings { max-width: 960px; box-sizing: border-box; color: var(--ui-control-text); background: #193f37; border: 1px solid var(--ui-card-border); border-radius: 24px; padding: clamp(20px, 4vw, 40px); }
+.ui-settings .settings-header { align-items: center; padding-bottom: 24px; border-bottom: 1px solid var(--ui-card-border); }
+.ui-settings .settings-header h2 { font-family: inherit; font-size: 24px; line-height: 1.2; margin: 0 0 18px; }
+.ui-settings .settings-header p { margin: 0; font-size: 14px; color: #c5d1ca; }
+.ui-settings .settings-card { background: #ffffff03; border: 1px solid var(--ui-card-border); border-radius: 16px; padding: 20px; }
+.ui-settings .settings-card h3 { font-family: inherit; font-size: 18px; margin: 0 0 16px; }
+.ui-settings :is(.settings-toggle, .settings-select-label) { padding: 14px 0; margin: 0; border-bottom: 1px solid #c5d1ca20; }
+.ui-settings :is(.settings-toggle, .settings-select-label):last-child { padding-bottom: 0; border-bottom: 0; }
+.ui-settings :is(strong, label) { font-size: 14px; font-weight: 500; }
+.ui-settings :is(small, .settings-language-help, .settings-rule-version, .settings-sync-status) { color: #c5d1ca; font-size: 13px; line-height: 1.5; }
+.ui-settings :is(.secondary-action, .text-action) { background: #ffffff05; border: 1px solid var(--ui-control-border); border-radius: var(--ui-radius); color: var(--ui-control-text); font-size: 14px; font-weight: 500; padding: 10px 16px; }
+.ui-settings > .secondary-action { margin-top: 18px; }
+.ui-settings input[type="checkbox"] { accent-color: var(--mahjong-gold); }
+.ui-settings select { background: #171c2c; color: var(--ui-control-text); border: 1px solid var(--ui-control-border); border-radius: var(--ui-radius); font: inherit; padding: 10px; max-width: 100%; }
+.ui-settings :is(button, select, input):focus-visible { outline: 2px solid var(--mahjong-gold); outline-offset: 3px; }
+@media (max-width: 540px) { .ui-settings .settings-select-label { align-items: stretch; flex-direction: column; gap: 10px; } .ui-settings .settings-select-label select { width: 100%; } }
+.account-menu-options, .friends-function-options { border: 1px solid var(--ui-control-border); border-radius: 10px; background: var(--ui-panel); padding: 8px; box-shadow: 0 12px 32px #0006; }
+.account-menu-options button, .friends-function-options button { color: var(--ui-control-text); font-size: 13px; font-weight: 500; border-radius: 6px; padding: 10px 12px; }
+.ui-settings .language-selector { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; box-sizing: border-box; border: 0; border-radius: 0; padding: 0; background: transparent; color: var(--ui-control-text); }
+.ui-settings .language-selector select { min-width: 160px; }

@@ -1,3 +1,4 @@
+import { MenuGlyph } from "./MenuGlyph";
 import { FloatingMenu } from "./FloatingMenu";
 import { useEffect, useRef, useState } from "react";
 import { profileHref, followLocalLink } from "./public-profile-route";
@@ -114,7 +115,7 @@ export function FriendsPanel({
           </span>
         )}
         {state.status === "ready" && <details ref={toolsRef} className="friends-function-menu" onKeyDown={event => { if (event.key === "Escape") { event.currentTarget.open = false; event.currentTarget.querySelector("summary")?.focus(); } }}>
-          <summary aria-label="Friends menu">☰{incoming.length > 0 && <span className="friends-menu-count">{incoming.length}</span>}</summary>
+          <summary aria-label="Friends menu"><MenuGlyph />{incoming.length > 0 && <span className="friends-menu-count">{incoming.length}</span>}</summary>
           <div
             className="friends-function-options"
             role="group"

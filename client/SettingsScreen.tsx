@@ -21,10 +21,9 @@ export function SettingsScreen({
   onSignOut,
 }: SettingsScreenProps) {
   return (
-    <section className="settings-screen" aria-labelledby="settings-title">
+    <section className="settings-screen ui-settings" aria-labelledby="settings-title">
       <header className="settings-header">
         <div>
-          <p className="status-label">{t("settings.account")}</p>
           <h2 id="settings-title">{t("settings.title")}</h2>
           <p>{t("settings.description")}</p>
         </div>
@@ -33,17 +32,15 @@ export function SettingsScreen({
         </button>
       </header>
 
-      {onSignOut && <button className="secondary-action" onClick={onSignOut}>Sign out of this browser</button>}
+      {onSignOut && <button className="secondary-action" onClick={onSignOut}>Sign Out</button>}
       <div className="settings-list">
         <section className="settings-card" aria-labelledby="settings-language-title">
-          <p className="status-label">{t("language.label")}</p>
           <h3 id="settings-language-title">{t("settings.displayLanguage")}</h3>
           <p className="settings-language-help">{t("settings.languageHelp")}</p>
           <LanguageSelector inline />
         </section>
 
         <section className="settings-card" aria-labelledby="settings-learning-title">
-          <p className="status-label">{t("settings.learning")}</p>
           <h3 id="settings-learning-title">{t("settings.tutorial")}</h3>
           <label className="settings-toggle">
             <span>
@@ -62,7 +59,6 @@ export function SettingsScreen({
         </section>
 
         <section className="settings-card" aria-labelledby="settings-table-title">
-          <p className="status-label">{t("settings.gameplay")}</p>
           <h3 id="settings-table-title">{t("settings.tablePreferences")}</h3>
           <label className="settings-toggle">
             <span><strong>UI debug mode</strong><small>Show dotted positioning boundaries around table UI components.</small></span>
@@ -164,7 +160,6 @@ export function SettingsScreen({
         </section>
 
         <section className="settings-card" aria-labelledby="settings-privacy-title">
-          <p className="status-label">{t("settings.privacy")}</p>
           <h3 id="settings-privacy-title">{t("settings.analytics")}</h3>
           <label className="settings-toggle">
             <span>
@@ -185,7 +180,6 @@ export function SettingsScreen({
         </section>
 
         <section className="settings-card" aria-labelledby="settings-rules-title">
-          <p className="status-label">{t("settings.rules")}</p>
           <h3 id="settings-rules-title">{RULES_NAME}</h3>
           <p className="settings-rule-version">{RULES_VERSION}</p>
         </section>
