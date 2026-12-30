@@ -1,3 +1,4 @@
+import { leaveMatchAndParty } from "./leave-match";
 import { NotificationCenter } from "./NotificationCenter";
 import { InviteFriends } from "./InviteFriends";
 import { referralClient, pendingReferral, type ReferralState } from "./referrals";
@@ -550,6 +551,8 @@ export function App(
     useState<PlayerSettings>(DEFAULT_PLAYER_SETTINGS);
   const [settingsSyncStatus, setSettingsSyncStatus] =
     useState<SettingsSyncStatus>("idle");
+  const [leavingMatch, setLeavingMatch] = useState(false);
+  const [leaveMatchError, setLeaveMatchError] = useState<string | null>(null);
   const [friendsState, setFriendsState] = useState<FriendsState>({ status: "idle" });
   const [partyState, setPartyState] = useState<PartyState>({ status: "idle" });
   const [partyInvitations, setPartyInvitations] = useState<Party[]>([]);
@@ -3183,6 +3186,21 @@ export function App(
     }
   }
 
+  async function leaveMatchExplicitly() {
+    if (leavingMatch) return;
+    setLeavingMatch(true);
+    setLeaveMatchError(null);
+    try {
+      const practice = matchRuntimeState.status === "joined" && isPracticeMatch(matchRuntimeState.view);
+      await leaveMatchAndParty(isGuestAccount || practice ? null : createAuthenticatedPartyClient(), () => leaveTable());
+      if (!practice && !isGuestAccount) await loadParty();
+    } catch {
+      setLeaveMatchError("Could not leave your party. Please retry Leave match.");
+    } finally {
+      setLeavingMatch(false);
+    }
+  }
+
   // Resolves true when the seat was released cleanly. Play Again reads that:
   // queueing for a new table while the previous seat is still held would
   // strand the old Session (and, for Quick Play, its Jade reservation).
@@ -4168,10 +4186,12 @@ export function App(
                 </button>
               </div>
               <div className="game-screen-topbar">
+                {leaveMatchError && <p role="alert">{leaveMatchError}</p>}
                 <button
                   className="leave-match-button"
                   type="button"
-                  onClick={() => void leaveTable()}
+                  onClick={() => void leaveMatchExplicitly()}
+                  disabled={leavingMatch}
                 >
                   {t("game.leaveMatch")}
                 </button>
@@ -4282,6 +4302,7 @@ export function App(
                   : `match_runtime_${matchRuntimeState.code}`,
               })}
             </p>
+            {leaveMatchError && <p role="alert">{leaveMatchError}</p>}
             <div className="game-screen-actions">
               <button
                 className="secondary-action"
@@ -4299,7 +4320,8 @@ export function App(
               <button
                 className="leave-match-button"
                 type="button"
-                onClick={() => void leaveTable()}
+                onClick={() => void leaveMatchExplicitly()}
+                disabled={leavingMatch}
               >
                 {t("game.leaveMatch")}
               </button>
