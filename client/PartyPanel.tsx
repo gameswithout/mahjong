@@ -261,7 +261,7 @@ export function PartyPanel({
             />
           ) : (
             <>
-              <p className="session-detail">
+              <p className="session-detail sr-only">
                 {t("party.seats", {
                   count: seatedCount(state.party),
                   full: partyIsFull(state.party) ? t("party.full") : "",

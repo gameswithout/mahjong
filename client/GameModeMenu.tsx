@@ -41,9 +41,8 @@ export function GameModeMenu({ partyPanel, friendsPanel, invitePanel, rankedSeas
         <section className={`game-mode-card game-mode-direct casual-party-card${partyComplete ? " is-full-party" : ""}`} aria-labelledby="unranked-title">
         <div className="casual-party-layout mode-card-layout">
         <div className="casual-play-pane mode-play-pane">
-          <span className="status-label">{tr("Play your way")}</span>
           <h2 id="unranked-title">{tr("Casual")}</h2>
-          <p>{tr("Play solo or with your party. Match with other players, with Bots filling any open seats.")}</p>
+          <p>{tr("Solo or with friends. Bots fill open seats.")}</p>
           <button className="primary-action" type="button" onClick={() => { resetSimulation(); onPlayUnranked(); }} disabled={unrankedBusy || rankedBusy || unrankedUnavailable}>
             {tr(unrankedBusy ? "Finding a table…" : "Play Casual")}
           </button>
@@ -58,13 +57,12 @@ export function GameModeMenu({ partyPanel, friendsPanel, invitePanel, rankedSeas
         {friendsPanel && !partyComplete && <div data-social-active={socialView === "friends"} className="casual-friends-pane">{friendsPanel}</div>}
         </div>
         </section>
-        {invitePanel && <div className="game-mode-invites">{invitePanel}</div>}
+        {invitePanel && <details className="game-mode-invites game-mode-card"><summary>Invite Friends <span aria-hidden="true">⌄</span></summary><div>{invitePanel}</div></details>}
         <section className="game-mode-card game-mode-direct ranked-leaderboard-card" aria-labelledby="ranked-title">
         <div className="mode-card-layout">
         <div className="mode-play-pane">
-          <span className="status-label">{tr("Test your skill")}</span>
           <h2 id="ranked-title">{tr("Ranked")}</h2>
-          <p>{tr(rankedSeasonLocked ? "Ranked play returns with Seasons. During Alpha, everyone plays together in Casual." : "Test your skills against other challengers. Queue solo against three human opponents for a full rotation.")}</p>
+          <p>{tr(rankedSeasonLocked ? "Coming with Seasons. Play Casual during Alpha." : "Test your skills against other challengers. Queue solo against three human opponents for a full rotation.")}</p>
           <button className="primary-action" type="button" onClick={() => { resetSimulation(); onPlayRanked(); }} disabled={rankedSeasonLocked || rankedBusy || unrankedBusy || rankedUnavailable}>
             {tr(rankedSeasonLocked ? "Ranked · Coming with Seasons" : rankedBusy ? "Finding a table…" : "Play Ranked")}
           </button>
@@ -75,7 +73,7 @@ export function GameModeMenu({ partyPanel, friendsPanel, invitePanel, rankedSeas
           </div>
         </div>
         <section className="leaderboard-pane" aria-labelledby="leaderboard-title">
-          <div className="ranked-card-heading"><span className="status-label">{tr("Leaderboard")}</span>{rankedBalance}</div>
+          <div className="ranked-card-heading">{rankedBalance}</div>
           <h2 id="leaderboard-title">{tr("Leaderboard")}</h2>
           <p>{tr("Coming soon")}</p>
         </section>

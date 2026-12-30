@@ -111,8 +111,11 @@ it("copies the full player ID while displaying a shortened ID", async () => {
       />,
     ),
   );
+  act(() => { node.querySelector<HTMLDetailsElement>(".friends-function-menu")!.open = true; });
+  act(() => { node.querySelector<HTMLButtonElement>(".friends-function-options button:last-child")!.click(); });
+  expect(node.querySelector<HTMLElement>(".friends-scroll-region")!.hidden).toBe(true);
   await act(async () => {
-    [...node.querySelectorAll("button")]
+    [...node.querySelectorAll<HTMLButtonElement>(".friends-share-id button")]
       .find((button) => button.textContent === "Copy ID")!
       .click();
   });
@@ -120,4 +123,24 @@ it("copies the full player ID while displaying a shortened ID", async () => {
   expect(node.textContent).toContain("Copied");
   act(() => root.unmount());
   Reflect.deleteProperty(navigator, "clipboard");
+});
+
+it("defaults to friends and switches functions through the collapsed menu", () => {
+ const node=document.createElement("div");const root=createRoot(node);const add=vi.fn(),noop=()=>{};
+ act(()=>root.render(<FriendsPanel state={{status:"ready",friends:Array.from({length:30},(_,i)=>({userId:`player-${i}`,presence:"offline" as const})),incoming:[],outgoing:[]}} ownUserId="self" onAdd={add} onAccept={noop} onReject={noop} onCancel={noop} onUnfriend={noop} onRetry={noop} />));
+ const menu=node.querySelector<HTMLDetailsElement>(".friends-function-menu")!;
+ const list=node.querySelector<HTMLElement>(".friends-scroll-region")!;
+ expect(menu.open).toBe(false);expect(list.hidden).toBe(false);
+ expect(list.querySelectorAll(".friend-row")).toHaveLength(30);
+ expect(node.querySelector<HTMLElement>(".friends-add-function")!.hidden).toBe(true);
+ act(()=>{menu.open=true;});
+ act(()=>[...menu.querySelectorAll("button")].find(b=>b.textContent==="Add a friend by player ID")!.click());
+ expect(menu.open).toBe(false);expect(list.hidden).toBe(true);
+ const input=node.querySelector<HTMLInputElement>("#friend-add")!;
+ act(()=>{Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value")!.set!.call(input,"new-player");input.dispatchEvent(new Event("input",{bubbles:true}));});
+ act(()=>node.querySelector("form")!.dispatchEvent(new Event("submit",{bubbles:true,cancelable:true})));
+ expect(add).toHaveBeenCalledWith("new-player");
+ act(()=>[...menu.querySelectorAll("button")].find(b=>b.textContent==="Your friends (30)")!.click());
+ expect(list.hidden).toBe(false);
+ act(()=>root.unmount());
 });

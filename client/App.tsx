@@ -4469,7 +4469,6 @@ export function App(
             {state.lobbyStatus === "connected" && (
               <div className="session-panel">
                 <div className="main-menu-play">
-                  <div className="main-menu-play-heading"><h2>{translateSource("Play Mahjong")}</h2></div>
                 <GameModeMenu
                   partyComplete={partyState.status === "ready" && partyHasFullRoster(partyState.party)}
                   partyPanel={<>{isGuestAccount && <GuestPartySignIn onRequestCode={requestEmailSignInCode} onConfirm={completeEmailSignIn} />}

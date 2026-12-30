@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { profileHref, followLocalLink } from "./public-profile-route";
 import type { Friend, FriendRequest, PresenceState } from "./friends";
 import { t, type MessageKey } from "./i18n";
@@ -51,9 +51,19 @@ export function FriendsPanel({
   onInviteToParty?: (id: string) => void;
   canInviteToParty?: boolean;
 }) {
+  const toolsRef = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    const close = (event: PointerEvent) => { if (toolsRef.current && !toolsRef.current.contains(event.target as Node)) toolsRef.current.open = false; };
+    document.addEventListener("pointerdown", close);
+    return () => document.removeEventListener("pointerdown", close);
+  }, []);
+  function chooseView(next: "friends" | "requests" | "add" | "id") {
+    setView(next);
+    if (toolsRef.current) toolsRef.current.open = false;
+  }
   const [addValue, setAddValue] = useState("");
   const [addError, setAddError] = useState<string | null>(null);
-  const [view, setView] = useState<"friends" | "requests">("friends");
+  const [view, setView] = useState<"friends" | "requests" | "add" | "id">("friends");
   const [query, setQuery] = useState("");
   const [onlineOnly, setOnlineOnly] = useState(false);
   const [menuId, setMenuId] = useState<string | null>(null);
@@ -103,6 +113,39 @@ export function FriendsPanel({
             })}
           </span>
         )}
+        {state.status === "ready" && <details ref={toolsRef} className="friends-function-menu" onKeyDown={event => { if (event.key === "Escape") { event.currentTarget.open = false; event.currentTarget.querySelector("summary")?.focus(); } }}>
+          <summary aria-label="Friends menu">☰{incoming.length > 0 && <span className="friends-menu-count">{incoming.length}</span>}</summary>
+          <div
+            className="friends-function-options"
+            role="group"
+            aria-label={t("friends.views")}
+          >
+            <button
+              type="button"
+              aria-pressed={view === "friends"}
+              onClick={() => chooseView("friends")}
+            >
+              {t("friends.yours", { count: friends.length })}
+            </button>
+            <button
+              type="button"
+              aria-pressed={view === "requests"}
+              onClick={() => chooseView("requests")}
+            >
+              {t("friends.requestsTab", {
+                count: incoming.length + outgoing.length,
+              })}
+              {incoming.length > 0 && (
+                <span
+                  className="friends-request-dot"
+                  aria-label={t("friends.newRequests")}
+                />
+              )}
+            </button>
+            <button type="button" aria-pressed={view === "add"} onClick={() => chooseView("add")}>{t("friends.addById")}</button>
+            {ownUserId && <button type="button" aria-pressed={view === "id"} onClick={() => chooseView("id")}>{t("friends.copyId")}</button>}
+          </div>
+        </details>}
       </div>
       {state.status === "loading" && (
         <p role="status">{t("friends.loading")}</p>
@@ -117,34 +160,6 @@ export function FriendsPanel({
       )}
       {state.status === "ready" && (
         <>
-          <div
-            className="friends-view-switch"
-            role="group"
-            aria-label={t("friends.views")}
-          >
-            <button
-              type="button"
-              aria-pressed={view === "friends"}
-              onClick={() => setView("friends")}
-            >
-              {t("friends.yours", { count: friends.length })}
-            </button>
-            <button
-              type="button"
-              aria-pressed={view === "requests"}
-              onClick={() => setView("requests")}
-            >
-              {t("friends.requestsTab", {
-                count: incoming.length + outgoing.length,
-              })}
-              {incoming.length > 0 && (
-                <span
-                  className="friends-request-dot"
-                  aria-label={t("friends.newRequests")}
-                />
-              )}
-            </button>
-          </div>
           {view === "friends" && (
             <div className="friends-tools">
               <input
@@ -166,6 +181,7 @@ export function FriendsPanel({
             </div>
           )}
           <div
+            hidden={view !== "friends" && view !== "requests"}
             className="friends-scroll-region"
             role="region"
             aria-label={
@@ -344,10 +360,9 @@ export function FriendsPanel({
               </>
             )}
           </div>
-          <details className="friends-add-disclosure">
-            <summary>{t("friends.addById")}</summary>
+          <div className="friends-add-function" hidden={view !== "add"}>
             <form className="friends-add" onSubmit={submitAdd}>
-              <label className="sr-only" htmlFor="friend-add">
+              <label htmlFor="friend-add">
                 {t("friends.addById")}
               </label>
               <div className="session-join-row">
@@ -368,9 +383,9 @@ export function FriendsPanel({
               </div>
               {addError && <p role="alert">{addError}</p>}
             </form>
-          </details>
+          </div>
           {ownUserId && (
-            <div className="friends-share-id">
+            <div className="friends-share-id" hidden={view !== "id"}>
               <span title={ownUserId}>
                 {t("friends.yourId", { id: shortId(ownUserId) })}
               </span>

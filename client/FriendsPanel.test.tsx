@@ -107,9 +107,9 @@ describe("PartyPanel", () => {
       <PartyPanel state={{ status: "none" }} {...partyHandlers} />,
     );
 
-    expect(markup).toContain("seated at the same table");
+    expect(markup).toContain("Invite friends or share a code.");
     expect(markup).toContain("Start a party");
-    expect(markup).toContain("invite code");
+    expect(markup).toContain("Join with a code");
   });
 
   it("counts held seats including an unanswered invite", () => {

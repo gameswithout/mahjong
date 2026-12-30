@@ -5949,3 +5949,41 @@ h1 {
 .main-menu-header .account-menu > .account-menu-options { width: min(240px, calc(100vw - 40px)); padding: 14px; z-index: 100; }
 @media (max-width: 760px) { .main-menu-header .account-menu > summary .player-profile-badge { inline-size: 180px; } }
 @media (max-width: 480px) { .main-menu-header .account-menu { width: 100%; } .main-menu-header .account-menu > summary .player-profile-badge { inline-size: auto; flex: 1; } }
+
+/* One heading per card, with tools revealed only when needed. */
+.game-mode-card h2 { font-size: clamp(26px, 2.8vw, 40px); line-height: 1.15; margin: 0 0 16px; }
+.game-mode-card .mode-play-pane > p { font-size: 14px; line-height: 1.5; margin: 0 0 20px; }
+.game-mode-invites.game-mode-card { padding: 0; }
+.game-mode-invites > summary { cursor: pointer; list-style: none; padding: 20px 26px; display: flex; align-items: center; justify-content: space-between; font-size: 18px; font-weight: 700; }
+.game-mode-invites > summary::-webkit-details-marker { display: none; }
+.game-mode-invites[open] > summary span { transform: rotate(180deg); }
+.game-mode-invites > div { padding: 0 26px 24px; }
+.game-mode-invites .friend-invites { padding: 0; border: 0; margin: 0; }
+.invite-goal { margin: 0 0 16px; color: #bdcec6; font-size: 14px; }
+.invite-rules { font-size: 12px; margin-top: 16px; color: #bdcec6; }
+.invite-rules summary { cursor: pointer; color: var(--mahjong-gold); }
+.invite-rules p { margin: 8px 0 0; max-width: 60ch; line-height: 1.5; }
+.friend-invites .friend-invite-reward { padding: 16px; gap: 14px; }
+.friend-invites .friend-invite-notice:empty { display: none; }
+.casual-party-card .friends-panel { height: 340px; display: flex; flex-direction: column; min-height: 0; }
+.friends-panel .social-panel-heading { gap: 10px; flex-shrink: 0; margin-bottom: 12px; }
+.friends-panel .social-panel-heading h2 { margin: 0; margin-right: auto; }
+.friends-panel .friends-tools { flex-shrink: 0; margin: 0 0 10px; gap: 8px; }
+.friends-panel .friends-scroll-region { flex: 1; min-height: 0; max-height: none; overflow-y: scroll; scrollbar-gutter: stable; }
+.friends-scroll-region[hidden], .friends-share-id[hidden], .friends-add-function[hidden] { display: none; }
+.friends-function-menu { position: relative; flex-shrink: 0; }
+.friends-function-menu > summary { cursor: pointer; list-style: none; border: 1px solid #ffffff26; border-radius: 7px; width: 36px; height: 36px; display: grid; place-items: center; color: #f2c66d; font-size: 18px; }
+.friends-function-menu > summary::-webkit-details-marker { display: none; }
+.friends-menu-count { position: absolute; top: -6px; right: -6px; border-radius: 50%; background: #f2c66d; color: #122e2a; font-size: 10px; padding: 2px 5px; }
+.friends-function-options { position: absolute; top: 42px; right: 0; z-index: 30; width: 220px; display: grid; gap: 4px; border-radius: 10px; padding: 8px; border: 1px solid #ffffff30; background: #102e29; box-shadow: 0 10px 28px #0005; }
+.friends-function-options button { text-align: left; background: transparent; padding: 10px; color: #f6f3e9; font-size: 12px; border-radius: 6px; }
+.friends-function-options button:hover, .friends-function-options button[aria-pressed="true"] { background: #ffffff10; color: #f2c66d; }
+.friends-add-function label { font-size: 13px; }
+.friends-add-function .friends-add { margin: 0; border: 0; padding: 0; }
+.friends-panel .friends-share-id { margin: 0; padding: 8px 0; align-items: center; }
+@media (max-width: 680px) { .game-mode-invites > summary { padding: 18px; } .game-mode-invites > div { padding: 0 18px 18px; } }
+.game-mode-card .mode-play-pane h2, .game-mode-card .leaderboard-pane h2 { font-family: inherit; font-size: 24px; font-weight: 700; }
+.main-menu-tab-content .journey-header h1 { font-family: inherit; font-size: 24px; }
+.main-menu-tab-content .journey-section h2 { font-family: inherit; font-size: 20px; }
+.main-menu-play .game-mode-invites.game-mode-card { display: block; padding: 0; }
+.game-mode-invites.game-mode-card > summary { flex-direction: row; align-items: center; }

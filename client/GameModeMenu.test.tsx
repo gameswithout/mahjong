@@ -91,6 +91,8 @@ it("locks Ranked for Seasons and promotes invites immediately after Casual", () 
  expect(button.disabled).toBe(true);act(()=>button.click());expect(ranked).not.toHaveBeenCalled();
  const casual=node.querySelector(".casual-party-card")!;
  expect(casual.nextElementSibling?.textContent).toContain("Share your invite link");
+ expect((casual.nextElementSibling as HTMLDetailsElement).open).toBe(false);
+ expect(casual.nextElementSibling?.querySelector("summary")?.textContent).toContain("Invite Friends");
  expect(casual.nextElementSibling?.nextElementSibling?.classList.contains("ranked-leaderboard-card")).toBe(true);
  act(()=>root.unmount());
 });

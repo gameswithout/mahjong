@@ -7,7 +7,7 @@ const data = { code: "a".repeat(32), count: 7, target: 8, unlocked: false, tile_
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 it("shows an eight-account goal and keeps the tile locked before the server award", () => {
  const html=renderToStaticMarkup(<InviteFriends state={{status:"ready",data}} guest={false} onRetry={vi.fn()} onEquip={vi.fn()}/>);
- expect(html).toContain("7 / 8");expect(html).toContain("Reward locked");expect(html).not.toContain("Equip tile");expect(html).toContain('max="8"');
+ expect(html).toContain("7 / 8");expect(html).toContain("Locked");expect(html).not.toContain("Equip tile");expect(html).toContain('max="8"');
 });
 it("copies the personal link and exposes equip only for a server-awarded tile", async () => {
  const writeText=vi.fn().mockResolvedValue(undefined);Object.defineProperty(navigator,"clipboard",{configurable:true,value:{writeText}});

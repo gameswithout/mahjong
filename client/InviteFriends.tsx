@@ -8,7 +8,7 @@ export function InviteFriends({ state, guest, signIn, onRetry, onEquip }: { stat
   const data = state.status === "ready" ? state.data : undefined;
   const link = data ? referralURL(data.code) : "";
   return <section className="friend-invites" aria-labelledby="invite-friends-title">
-    <header><h2 id="invite-friends-title">{tr("Invite Friends")}</h2><p>{tr("Bring friends to the table. Unlock Friend of Mahjong when 8 new friends create verified full accounts through your link.")}</p></header>
+    <h2 id="invite-friends-title" className="sr-only">{tr("Invite Friends")}</h2><p className="invite-goal">{tr("Invite 8 friends. Earn a profile tile.")}</p>
     <div className="friend-invites-layout"><div>
       {guest ? <>{signIn || <p>{tr("Sign in with email to get your invite link.")}</p>}</> : state.status === "loading" ? <p role="status">{tr("Loading your invite link…")}</p> : state.status === "error" ? <div role="alert"><p>{state.message}</p><button type="button" className="secondary-action" onClick={onRetry}>{tr("Retry")}</button></div> : <>
         <label htmlFor="friend-invite-link">{tr("Your invite link")}</label>
@@ -20,7 +20,7 @@ export function InviteFriends({ state, guest, signIn, onRetry, onEquip }: { stat
         <p className="friend-invite-notice" role="status">{tr(notice)}</p>
         {data && data.friendships_pending !== undefined && data.friendships_pending !== 0 && <p className="friend-invite-rules" role="status">{tr("A friend connection is pending. Refresh progress to retry; your referral credit is saved.")}</p>}
       </>}
-      <p className="friend-invite-rules">{tr("Share your link in a message or group chat. Each new, email-verified full account counts once. Existing accounts and self-invites do not count. Joining through your link also connects you as friends, ready for party invites. No gameplay required. Sign-ups must finish within 30 days of opening the link.")}</p>
-    </div><aside className="friend-invite-reward"><span className="friend-tile-preview"><ProfileTile id="friend-of-mahjong" /></span><div><strong>{tr("Friend of Mahjong")}</strong><p>{tr("Special achievement + permanent profile tile")}</p><span>{data ? `${Math.min(data.count, 8)} / 8` : "— / 8"} {tr("verified sign-ups")}</span><progress max={8} value={Math.min(data?.count ?? 0, 8)} aria-label={tr("Verified friend sign-ups")} /><small>{data?.unlocked ? tr("Unlocked") : tr("Reward locked")}</small>{data?.unlocked && onEquip && <button type="button" className="secondary-action" onClick={onEquip}>{tr("Equip tile")}</button>}</div></aside></div>
+      <details className="invite-rules"><summary>{tr("How it works")}</summary><p>{tr("New friends must verify their email within 30 days. Each account counts once; existing accounts and self-invites do not count. You’re automatically added as friends. No gameplay required.")}</p></details>
+    </div><aside className="friend-invite-reward"><span className="friend-tile-preview"><ProfileTile id="friend-of-mahjong" /></span><div><strong>{tr("Friend of Mahjong")}</strong><p>{tr("Achievement + profile tile")}</p><span>{data ? `${Math.min(data.count, 8)} / 8` : "— / 8"} {tr("joined")}</span><progress max={8} value={Math.min(data?.count ?? 0, 8)} aria-label={tr("Verified friend sign-ups")} /><small>{data?.unlocked ? tr("Unlocked") : tr("Locked")}</small>{data?.unlocked && onEquip && <button type="button" className="secondary-action" onClick={onEquip}>{tr("Equip tile")}</button>}</div></aside></div>
   </section>;
 }
