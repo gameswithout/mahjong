@@ -3,6 +3,8 @@ package referrals
 import (
 	"context"
 	"errors"
+	"fmt"
+	"github.com/gameswithout/mahjong/mahjong-match-service/pkg/social"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -94,5 +96,25 @@ func TestIAMProfileUsesCallerTokenAndServerFields(t *testing.T) {
 	profile, err := IAMProfile(server.URL, server.Client())(req)
 	if err != nil || !profile.Verified || profile.CreatedAt.IsZero() {
 		t.Fatalf("%+v %v", profile, err)
+	}
+}
+
+func TestIdentityFailureReferenceDoesNotExposePrivateError(t *testing.T) {
+	for _, tc := range []struct {
+		err       error
+		reference string
+	}{
+		{&social.DirectoryError{Stage: "login_profile_http", Status: 403}, "login_profile_http_403"},
+		{fmt.Errorf("wrapped: %w", &social.DirectoryError{Stage: "ags_links_http", Status: 403}), "ags_links_http_403"},
+		{errors.New("private-email-and-token"), "identity_unavailable"},
+		{&social.DirectoryError{Stage: "private-email-and-token", Status: 500}, "identity_unavailable"},
+	} {
+		repo := &fakeRepo{}
+		h := Handler{Namespace: "ns", Repo: repo, Authenticate: func(*http.Request) (string, error) { return "caller", nil }, Profile: func(*http.Request) (Profile, error) { return Profile{}, tc.err }}
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, httptest.NewRequest("GET", "/v1/namespaces/ns/referrals/status", nil))
+		if w.Code != 503 || !strings.Contains(w.Body.String(), tc.reference) || strings.Contains(w.Body.String(), "private-email-and-token") || repo.claims != 0 {
+			t.Fatalf("unsafe/missing diagnostic: %d %s", w.Code, w.Body.String())
+		}
 	}
 }

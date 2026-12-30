@@ -4,6 +4,10 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
+	"log/slog"
+
+	"github.com/gameswithout/mahjong/mahjong-match-service/pkg/social"
 	"net/http"
 	"regexp"
 	"strings"
@@ -94,7 +98,20 @@ func (h Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err != nil || profile.UserID != user {
-		fail(w, 503, "Account verification is temporarily unavailable.")
+		reference := "identity_mismatch"
+		if err != nil {
+			reference = "identity_unavailable"
+			var failure *social.DirectoryError
+			if errors.As(err, &failure) {
+				// Only fixed operation names and numeric status are safe to expose.
+				switch failure.Stage {
+				case "ags_profile_request", "ags_profile_http", "ags_profile_response", "ags_links_request", "ags_links_http", "ags_links_response", "login_token_request", "login_token_http", "login_token_response", "login_profile_request", "login_profile_http", "login_profile_response", "account_shape":
+					reference = fmt.Sprintf("%s_%d", failure.Stage, failure.Status)
+				}
+			}
+		}
+		slog.Warn("Referral identity verification failed", "reference", reference)
+		fail(w, 503, "Account verification is temporarily unavailable. Reference: "+reference+".")
 		return
 	}
 	if strings.TrimSpace(profile.Email) == "" || !profile.Verified {
