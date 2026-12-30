@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { AccelByteSDK } from "@accelbyte/sdk";
 
@@ -15,7 +15,9 @@ function fakeSocket() {
   let errorCallback: ((error: unknown) => unknown) | undefined;
   let disconnected = false;
 
+  const publish = vi.fn();
   const socket: LobbySocket = {
+    sendSetUserStatus: publish,
     connect() {},
     disconnect() {
       disconnected = true;
@@ -40,6 +42,7 @@ function fakeSocket() {
 
   return {
     socket,
+    publish,
     emitOpen() {
       openCallback?.();
     },
@@ -59,6 +62,30 @@ function fakeSocket() {
 }
 
 describe("createLobbyConnection", () => {
+  afterEach(() => vi.useRealTimers());
+  it("publishes online presence on connect and refreshes it until disconnect", () => {
+    vi.useFakeTimers();
+    const fake = fakeSocket();
+    const connection = createLobbyConnection({} as AccelByteSDK, {
+      onOpen() {}, onMessage() {}, onClose() {}, onError() {},
+    }, () => fake.socket);
+    expect(fake.publish).not.toHaveBeenCalled();
+    fake.emitOpen();
+    expect(fake.publish).toHaveBeenLastCalledWith({ id: "presence-1", availability: 1, activity: "" });
+    vi.advanceTimersByTime(30_000);
+    expect(fake.publish).toHaveBeenCalledTimes(2);
+    window.dispatchEvent(new Event("online"));
+    expect(fake.publish).toHaveBeenCalledTimes(3);
+    fake.emitClose();
+    vi.advanceTimersByTime(60_000);
+    expect(fake.publish).toHaveBeenCalledTimes(3);
+    fake.emitOpen();
+    expect(fake.publish).toHaveBeenCalledTimes(4);
+    connection.disconnect();
+    window.dispatchEvent(new Event("online"));
+    vi.advanceTimersByTime(60_000);
+    expect(fake.publish).toHaveBeenCalledTimes(4);
+  });
   it("reports open, messages, close, and cleans up listeners", () => {
     const fake = fakeSocket();
     const events: string[] = [];

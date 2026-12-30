@@ -22,6 +22,7 @@ interface ListenerHandle {
 
 export interface LobbySocket {
   connect(): void;
+  sendSetUserStatus(data: { id: string; availability: number; activity: string }): void;
   disconnect(code?: number, reason?: string): void;
   onOpen(callback: () => unknown): ListenerHandle;
   onClose(callback: (event: CloseEvent) => unknown): ListenerHandle;
@@ -67,6 +68,25 @@ export function createLobbyConnection(
 ): LobbyConnection {
   const socket = socketFactory(sdk);
   let closed = false;
+  let connected = false;
+  let presenceTimer: ReturnType<typeof setInterval> | undefined;
+  let presenceSequence = 0;
+  const publishPresence = () => {
+    if (closed || !connected) return;
+    try {
+      socket.sendSetUserStatus({ id: `presence-${++presenceSequence}`, availability: 1, activity: "" });
+    } catch {
+      // The socket lifecycle reports transport failures; never fabricate presence.
+    }
+  };
+  const onVisibility = () => {
+    if (document.visibilityState === "visible") publishPresence();
+  };
+  const stopPresence = () => {
+    connected = false;
+    clearInterval(presenceTimer);
+    presenceTimer = undefined;
+  };
   let openListener: ListenerHandle | undefined;
   let closeListener: ListenerHandle | undefined;
   let messageListener: ListenerHandle | undefined;
@@ -76,10 +96,21 @@ export function createLobbyConnection(
     // The SDK creates its WebSocket instance during connect(), after which its
     // lifecycle listeners can be registered.
     socket.connect();
-    openListener = socket.onOpen(() => callbacks.onOpen());
-    closeListener = socket.onClose((event) => callbacks.onClose(event));
+    openListener = socket.onOpen(() => {
+      stopPresence();
+      connected = true;
+      publishPresence();
+      presenceTimer = setInterval(publishPresence, 30_000);
+      callbacks.onOpen();
+    });
+    closeListener = socket.onClose((event) => {
+      stopPresence();
+      callbacks.onClose(event);
+    });
     messageListener = socket.onMessage((message) => callbacks.onMessage(message));
     errorListener = socket.onError((error) => callbacks.onError(safeLobbyError(error)));
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("online", publishPresence);
   } catch (error) {
     const safeError = safeLobbyError(error);
     callbacks.onError(safeError);
@@ -93,6 +124,9 @@ export function createLobbyConnection(
       }
 
       closed = true;
+      stopPresence();
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("online", publishPresence);
       removeListener(openListener);
       removeListener(closeListener);
       removeListener(messageListener);
