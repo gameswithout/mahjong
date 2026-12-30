@@ -27,7 +27,7 @@ func (d *Directory) ReferralIdentity(ctx context.Context, callerToken string) (R
 		return ReferralIdentity{}, err
 	}
 	if own.UserID == "" {
-		return ReferralIdentity{}, directoryFailure("account_shape", 200)
+		return ReferralIdentity{}, directoryFailure("ags_account_shape", 200)
 	}
 	identity := ReferralIdentity{UserID: own.UserID, Email: own.Email, Verified: own.Verified, CreatedAt: own.CreatedAt}
 	// Native verified IAM accounts remain supported. Xsolla accounts may have
@@ -73,10 +73,13 @@ func (d *Directory) ReferralIdentity(ctx context.Context, callerToken string) (R
 	if err := d.get(ctx, "login_profile", target, "X-SERVER-AUTHORIZATION", token, &account); err != nil {
 		return ReferralIdentity{}, err
 	}
-	if account.ID != platformUserID || account.Anonymous == nil || account.Active == nil || (account.ProjectID != "" && account.ProjectID != d.ProjectID) {
-		return ReferralIdentity{}, directoryFailure("account_shape", 200)
+	if account.ID != platformUserID || account.Active == nil || (account.ProjectID != "" && account.ProjectID != d.ProjectID) {
+		return ReferralIdentity{}, directoryFailure("login_account_shape", 200)
 	}
+	// Xsolla documents is_anonymous as optional. A confirmed email and active
+	// account prove eligibility when it is absent; explicit anonymous accounts
+	// are still rejected. Identity and project were checked above.
 	// Never substitute the newer AGS link date for an older Xsolla account.
 	registered, _ := time.Parse(time.RFC3339Nano, account.Registered)
-	return ReferralIdentity{UserID: own.UserID, Email: account.Email, Verified: d.userValid(account.xsollaUser) && account.Confirmed, CreatedAt: registered}, nil
+	return ReferralIdentity{UserID: own.UserID, Email: account.Email, Verified: account.Confirmed && *account.Active && strings.TrimSpace(account.Email) != "" && (account.Anonymous == nil || !*account.Anonymous), CreatedAt: registered}, nil
 }

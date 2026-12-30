@@ -17,6 +17,8 @@ func TestReferralIdentityUsesLinkedXsollaVerificationAndRegistration(t *testing.
 		wantErr                                                     bool
 	}{
 		{name: "confirmed email OTP account with empty IAM email", confirmed: "true", anonymous: "false", active: "true", project: "project", id: "xsolla-user", registered: "2020-01-01T00:00:00Z", wantVerified: true},
+		{name: "optional anonymous flag omitted", confirmed: "true", anonymous: "omit", active: "true", project: "project", id: "xsolla-user", registered: "2020-01-01T00:00:00Z", wantVerified: true},
+		{name: "omitted flag unconfirmed", confirmed: "false", anonymous: "omit", active: "true", project: "project", id: "xsolla-user"},
 		{name: "link lookup", confirmed: "true", anonymous: "false", active: "true", project: "project", id: "xsolla-user", registered: "2020-01-01T00:00:00Z", links: true, wantVerified: true},
 		{name: "unconfirmed", confirmed: "false", anonymous: "false", active: "true", project: "project", id: "xsolla-user"},
 		{name: "guest", confirmed: "true", anonymous: "true", active: "true", project: "project", id: "xsolla-user"},
@@ -45,7 +47,11 @@ func TestReferralIdentityUsesLinkedXsollaVerificationAndRegistration(t *testing.
 					if r.Header.Get("Authorization") != "" || r.Header.Get("X-SERVER-AUTHORIZATION") != "server-token" {
 						t.Error("credentials crossed provider boundary")
 					}
-					fmt.Fprintf(w, `{"id":%q,"email":"user@example.test","is_anonymous":%s,"is_user_active":%s,"project_id":%q,"is_last_email_confirmed":%s,"registered":%q}`, tc.id, tc.anonymous, tc.active, tc.project, tc.confirmed, tc.registered)
+					anonymousField := fmt.Sprintf(`"is_anonymous":%s,`, tc.anonymous)
+					if tc.anonymous == "omit" {
+						anonymousField = ""
+					}
+					fmt.Fprintf(w, `{"id":%q,"email":"user@example.test",%s"is_user_active":%s,"project_id":%q,"is_last_email_confirmed":%s,"registered":%q}`, tc.id, anonymousField, tc.active, tc.project, tc.confirmed, tc.registered)
 				default:
 					t.Errorf("unexpected path %s", r.URL.Path)
 					http.NotFound(w, r)

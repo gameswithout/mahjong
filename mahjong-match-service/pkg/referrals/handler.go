@@ -105,7 +105,7 @@ func (h Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			if errors.As(err, &failure) {
 				// Only fixed operation names and numeric status are safe to expose.
 				switch failure.Stage {
-				case "ags_profile_request", "ags_profile_http", "ags_profile_response", "ags_links_request", "ags_links_http", "ags_links_response", "login_token_request", "login_token_http", "login_token_response", "login_profile_request", "login_profile_http", "login_profile_response", "account_shape":
+				case "ags_profile_request", "ags_profile_http", "ags_profile_response", "ags_links_request", "ags_links_http", "ags_links_response", "login_token_request", "login_token_http", "login_token_response", "login_profile_request", "login_profile_http", "login_profile_response", "account_shape", "ags_account_shape", "login_account_shape":
 					reference = fmt.Sprintf("%s_%d", failure.Stage, failure.Status)
 				}
 			}
