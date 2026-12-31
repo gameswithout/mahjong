@@ -36,7 +36,7 @@ it("keeps unread bubbles until read, persists read state, and dismisses outside 
  act(() => { details.open = true; details.dispatchEvent(new Event("toggle")); });
  expect(host.querySelectorAll(".is-unread")).toHaveLength(1);
  expect(host.querySelector(".notification-list")?.getAttribute("tabindex")).toBe("0");
- act(() => host.querySelector<HTMLButtonElement>(".notification-mark-read")!.click());
+ act(() => host.querySelector<HTMLElement>(".notification-bubble p")!.click());
  expect(host.querySelectorAll(".is-unread")).toHaveLength(0);
  expect(host.querySelector(".notification-read-state")?.textContent).toBe("Read");
  expect(JSON.parse(localStorage.getItem("mahjong-notifications-read:reader")!)).toEqual(["notice-1"]);

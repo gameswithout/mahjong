@@ -35,7 +35,7 @@ it("groups share and help together and refreshes from the reward card", () => {
 it("offers an earned reward for claim without exposing equip before claim", async () => {
  const host=document.createElement("div"); const root=createRoot(host); const claim=vi.fn().mockResolvedValue(undefined);
  act(()=>root.render(<InviteFriends state={{status:"ready",data:{...data,count:8,unlocked:true}}} guest={false} onRetry={vi.fn()} onClaim={claim} onEquip={vi.fn()}/>));
- expect(host.textContent).toContain("Ready to Claim"); expect(host.textContent).not.toContain("Equip Tile");
- await act(async()=>[...host.querySelectorAll<HTMLButtonElement>("button")].find(button=>button.textContent==="Claim")!.click());
+ expect(host.querySelector('button[aria-label="Claim Friend of Mahjong"]')).not.toBeNull(); expect(host.textContent).not.toContain("Equip Tile");
+ await act(async()=>host.querySelector<HTMLButtonElement>('button[aria-label="Claim Friend of Mahjong"]')!.click());
  expect(claim).toHaveBeenCalledOnce(); act(()=>root.unmount());
 });

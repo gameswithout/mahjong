@@ -1,3 +1,4 @@
+import { ScrollControls, useEmbeddedScroll } from "./EmbeddedScroll";
 import { MenuGlyph } from "./MenuGlyph";
 import { FloatingMenu } from "./FloatingMenu";
 import { useEffect, useRef, useState } from "react";
@@ -87,6 +88,7 @@ export function FriendsPanel({
         Number(available(b)) - Number(available(a)) ||
         (a.displayName || a.userId).localeCompare(b.displayName || b.userId),
     );
+  const scrollState = useEmbeddedScroll(`${view}:${query}:${onlineOnly}:${friends.length}:${incoming.length}:${outgoing.length}`);
   const name = (friend: Friend | FriendRequest) =>
     friend.displayName || shortId(friend.userId);
 
@@ -183,7 +185,9 @@ export function FriendsPanel({
           )}
           <div
             hidden={view !== "friends" && view !== "requests"}
-            className="friends-scroll-region"
+            ref={scrollState.ref}
+            onScroll={scrollState.measure}
+            className={`friends-scroll-region embedded-scroll${scrollState.bounds.up ? " can-scroll-up" : ""}${scrollState.bounds.down ? " can-scroll-down" : ""}`}
             role="region"
             aria-label={
               view === "friends"
@@ -344,6 +348,7 @@ export function FriendsPanel({
               </>
             )}
           </div>
+          {(view === "friends" || view === "requests") && <ScrollControls state={scrollState} label="friends" />}
           <div className="friends-add-function" hidden={view !== "add"}>
             <form className="friends-add" onSubmit={submitAdd}>
               <label htmlFor="friend-add">

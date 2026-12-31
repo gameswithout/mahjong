@@ -349,14 +349,14 @@ describe("App Practice journey", () => {
     } as unknown as BrowserIam;
     act(() => root.render(<App iam={iam} />));
     await clickAndFlush(container, "Continue as Guest");
-    await vi.waitFor(() => expect(container.textContent).toContain("Play Casual"));
+    await vi.waitFor(() => expect(container.textContent).toContain("Play Mahjong"));
     expect(renew).toHaveBeenCalledOnce();
     await act(async () => { window.dispatchEvent(new Event("focus")); });
     expect(renew).toHaveBeenCalledTimes(2);
     act(() => expire!());
     await vi.waitFor(() => expect(container.textContent).toContain("Your session expired"));
     expect(container.querySelector("#email-code-address")).not.toBeNull();
-    expect(container.textContent).not.toContain("Play Casual");
+    expect(container.textContent).not.toContain("Play Mahjong");
     expect(expire).toBeUndefined();
   });
 
@@ -367,7 +367,7 @@ describe("App Practice journey", () => {
       clearSession, getAuthenticatedSdk: vi.fn().mockReturnValue({}), getAccessToken: vi.fn().mockReturnValue("token"),
     } as unknown as BrowserIam;
     act(() => root.render(<App iam={iam} />));
-    await vi.waitFor(() => expect(container.textContent).toContain("Play Casual"));
+    await vi.waitFor(() => expect(container.textContent).toContain("Play Mahjong"));
     expect(iam.restoreRememberedSession).toHaveBeenCalledOnce();
     const settings = [...container.querySelectorAll<HTMLButtonElement>(".account-menu button")].find(button => button.textContent === "Settings")!;
     act(() => settings.click());
@@ -385,7 +385,7 @@ describe("App Practice journey", () => {
       loginAsGuest, getAuthenticatedSdk: vi.fn().mockReturnValue({}), getAccessToken: vi.fn().mockReturnValue("email-token"),
     } as unknown as BrowserIam;
     act(() => root.render(<App iam={iam} />));
-    await vi.waitFor(() => expect(container.textContent).toContain("Play Casual"));
+    await vi.waitFor(() => expect(container.textContent).toContain("Play Mahjong"));
     expect(loginAsGuest).not.toHaveBeenCalled();
     expect(container.querySelector(".guest-party-signin")).toBeNull();
     expect(browserMatchResumeStore.load()).toBeNull();
@@ -403,7 +403,7 @@ describe("App Practice journey", () => {
     expect(container.querySelector("#email-code-address")).not.toBeNull();
     expect(loginAsGuest).not.toHaveBeenCalled();
     expect(browserMatchResumeStore.load()).toBeNull();
-    expect(container.textContent).not.toContain("Play Casual");
+    expect(container.textContent).not.toContain("Play Mahjong");
   });
 
   it("reuses a restored identity to resume its own match without another device login", async () => {
@@ -415,7 +415,7 @@ describe("App Practice journey", () => {
       loginAsGuest, getAuthenticatedSdk: vi.fn().mockReturnValue({}), getAccessToken: vi.fn().mockReturnValue("restored-token"),
     } as unknown as BrowserIam;
     act(() => root.render(<App iam={iam} />));
-    await vi.waitFor(() => expect(container.textContent).toContain("Play Casual"));
+    await vi.waitFor(() => expect(container.textContent).toContain("Play Mahjong"));
     expect(loginAsGuest).not.toHaveBeenCalled();
     expect(sessionClient.getSession).toHaveBeenCalledWith("old-guest-match");
   });
@@ -427,8 +427,8 @@ describe("App Practice journey", () => {
     vi.mocked(sessionClient.getSession).mockResolvedValue({ sessionId: "casual-table", members: [{ userId: "guest-1" }, { userId: "human-2" }], attributes: { game_mode: "unranked", ai_practice: true, full_rotation: true } });
     const iam = { loginAsGuest: vi.fn().mockResolvedValue({ userId: "guest-1", deviceId: "device-1", isGuest: true }), getAuthenticatedSdk: vi.fn().mockReturnValue({}), getAccessToken: vi.fn().mockReturnValue("token") } as unknown as BrowserIam;
     act(() => root.render(<App iam={iam} />)); await clickAndFlush(container, "Continue as Guest");
-    await vi.waitFor(() => expect(container.textContent).toContain("Play Casual"));
-    await clickAndFlush(container, "Play Casual");
+    await vi.waitFor(() => expect(container.textContent).toContain("Play Mahjong"));
+    await clickAndFlush(container, "Play");
     await vi.waitFor(() => expect(calls).toContain("connect:casual-table"));
     expect(createTicket).toHaveBeenCalledOnce();
     expect(sessionClient.createSession).not.toHaveBeenCalled();
@@ -538,9 +538,9 @@ describe("App Practice journey", () => {
 
     act(() => root.render(<App iam={iam} />));
     await clickAndFlush(container, "Continue as Guest");
-    await vi.waitFor(() => expect(container.textContent).toContain("Play Casual"));
+    await vi.waitFor(() => expect(container.textContent).toContain("Play Mahjong"));
 
-    await clickAndFlush(container, "Play Casual");
+    await clickAndFlush(container, "Play");
     await vi.waitFor(() => expect(container.textContent).toContain("Practice result"));
     expect(savedMatchReviewIds("guest-1").has("practice-1")).toBe(true);
     expect(calls).toEqual([
@@ -566,7 +566,7 @@ describe("App Practice journey", () => {
       new JadeError("unauthenticated", "Jade service request failed with HTTP 401."),
     );
     await clickAndFlush(container, "Return to Lobby");
-    await vi.waitFor(() => expect(container.textContent).toContain("Play Casual"));
+    await vi.waitFor(() => expect(container.textContent).toContain("Play Mahjong"));
     expect(calls.at(-1)).toBe("leave:practice-2");
     expect(refreshAccessToken).toHaveBeenCalledOnce();
     // Sign-in hydrates once immediately and once more when Lobby confirms the
@@ -586,7 +586,7 @@ describe("App Practice journey", () => {
 
     act(() => root.render(<App iam={iam} />));
     await clickAndFlush(container, "Continue as Guest");
-    await vi.waitFor(() => expect(container.textContent).toContain("Play Casual"));
+    await vi.waitFor(() => expect(container.textContent).toContain("Play Mahjong"));
     expect(container.textContent).not.toContain("Guided Practice");
   });
 
@@ -599,8 +599,8 @@ describe("App Practice journey", () => {
 
     act(() => root.render(<App iam={iam} />));
     await clickAndFlush(container, "Continue as Guest");
-    await vi.waitFor(() => expect(container.textContent).toContain("Play Casual"));
-    await clickAndFlush(container, "Play Casual");
+    await vi.waitFor(() => expect(container.textContent).toContain("Play Mahjong"));
+    await clickAndFlush(container, "Play");
     await vi.waitFor(() => expect(container.textContent).toContain("Practice result"));
 
     // The live four-human stall: the service answered a routine poll with a
@@ -664,8 +664,8 @@ describe("App Practice journey", () => {
 
     act(() => root.render(<App iam={iam} />));
     await clickAndFlush(container, "Continue as Guest");
-    await vi.waitFor(() => expect(container.textContent).toContain("Play Casual"));
-    await clickAndFlush(container, "Play Casual");
+    await vi.waitFor(() => expect(container.textContent).toContain("Play Mahjong"));
+    await clickAndFlush(container, "Play");
     await act(async () => {
       await new Promise((resolve) => window.setTimeout(resolve, 360));
     });
@@ -713,8 +713,8 @@ describe("App Practice journey", () => {
 
     act(() => root.render(<App iam={iam} />));
     await clickAndFlush(container, "Continue as Guest");
-    await vi.waitFor(() => expect(container.textContent).toContain("Play Casual"));
-    await clickAndFlush(container, "Play Casual");
+    await vi.waitFor(() => expect(container.textContent).toContain("Play Mahjong"));
+    await clickAndFlush(container, "Play");
     const discardTile = await vi.waitFor(() => {
       const candidate = container.querySelector<HTMLButtonElement>(
         '.essential-hand button[aria-label^="Inspect 1 of characters"]',
@@ -772,8 +772,8 @@ describe("App Practice journey", () => {
 
     act(() => root.render(<App iam={iam} />));
     await clickAndFlush(container, "Continue as Guest");
-    await vi.waitFor(() => expect(container.textContent).toContain("Play Casual"));
-    await clickAndFlush(container, "Play Casual");
+    await vi.waitFor(() => expect(container.textContent).toContain("Play Mahjong"));
+    await clickAndFlush(container, "Play");
     await vi.waitFor(() => expect(container.textContent).toContain("Draw now"));
     await clickAndFlush(container, "Draw now");
     await act(async () => {
@@ -837,8 +837,8 @@ describe("App Practice journey", () => {
 
     act(() => root.render(<App iam={iam} />));
     await clickAndFlush(container, "Continue as Guest");
-    await vi.waitFor(() => expect(container.textContent).toContain("Play Casual"));
-    await clickAndFlush(container, "Play Casual");
+    await vi.waitFor(() => expect(container.textContent).toContain("Play Mahjong"));
+    await clickAndFlush(container, "Play");
     await vi.waitFor(() => expect(container.textContent).toContain("Chow"));
     await clickAndFlush(container, "Pass");
     await act(async () => {
@@ -867,8 +867,8 @@ describe("App Practice journey", () => {
 
     act(() => root.render(<App iam={iam} />));
     await clickAndFlush(container, "Continue as Guest");
-    await vi.waitFor(() => expect(container.textContent).toContain("Play Casual"));
-    await clickAndFlush(container, "Play Casual");
+    await vi.waitFor(() => expect(container.textContent).toContain("Play Mahjong"));
+    await clickAndFlush(container, "Play");
     await vi.waitFor(() => expect(container.textContent).toContain("Practice result"));
 
     vi.mocked(sessionClient.leaveSession).mockRejectedValueOnce(
@@ -901,8 +901,8 @@ describe("App Practice journey", () => {
 
     act(() => root.render(<App iam={iam} />));
     await clickAndFlush(container, "Continue as Guest");
-    await vi.waitFor(() => expect(container.textContent).toContain("Play Casual"));
-    await clickAndFlush(container, "Play Casual");
+    await vi.waitFor(() => expect(container.textContent).toContain("Play Mahjong"));
+    await clickAndFlush(container, "Play");
     await vi.waitFor(() => expect(container.textContent).toContain("Practice result"));
 
     vi.mocked(sessionClient.leaveSession)
@@ -916,12 +916,12 @@ describe("App Practice journey", () => {
       expect(container.textContent).toContain("Second leave failed."),
     );
 
-    expect(button(container, "Play Casual").disabled).toBe(true);
+    expect(button(container, "Play").disabled).toBe(true);
     expect(button(container, "Find a table").disabled).toBe(true);
     expect(sessionClient.createSession).toHaveBeenCalledOnce();
 
     await clickAndFlush(container, "Retry leaving table");
-    await vi.waitFor(() => expect(button(container, "Play Casual").disabled).toBe(false));
+    await vi.waitFor(() => expect(button(container, "Play").disabled).toBe(false));
     expect(button(container, "Find a table").disabled).toBe(false);
     expect(sessionClient.leaveSession).toHaveBeenCalledTimes(3);
   });

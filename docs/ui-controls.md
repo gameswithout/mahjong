@@ -16,3 +16,9 @@ Use `HelpTip` for short explanations (category definitions, achievement metadata
 Journey overview cards use the same order: category + explanation, primary metric, Latest Achievement, Next Achievement. Achievement marks share the outlined tile/diamond language with the collection list. Unavailable tracking stays a dash; no earned achievement is inferred from an unavailable rating.
 
 Achievement detail triggers sit in a fixed-size row action slot so opening and closing a popover does not move the trigger. Implemented cosmetic rewards include a tile preview and explicit claim state. Eligibility and claim persistence are separate server fields; only a confirmed claim enables equip. Journey and category badges count earned, unclaimed implemented rewards. Friend of Mahjong can also be claimed from Invite Friends. Proposed definitions and unimplemented cosmetic eligibility never create claim badges.
+
+## Embedded scrolling
+
+Use `useEmbeddedScroll` and `ScrollControls` for bounded lists (Friends, Notifications, Journey). Short lists fit naturally without scroll controls. When content exceeds its height limit, show the native scrollbar rail, a subtle fade only at edges with more content, and neutral up/down icon buttons below the list. Disable an arrow at its boundary. Do not add scrolling instructions or gold decoration. Keep search, titles, filters, and actions outside the scrolling body. Regions must be keyboard-focusable and named; preserve native wheel/touch/keyboard behavior, contain overscroll, and respect reduced motion. Re-measure on content changes and resize so cues also disappear after filtering to a short list.
+
+Clicking a notification body marks only that message read, without closing the panel or activating its action. Enter/Space on the focused bubble does the same. Explicit actions also mark it read; merely opening the panel does not.

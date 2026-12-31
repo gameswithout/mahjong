@@ -25,7 +25,7 @@ describe("simple main-menu NEO widget", () => {
     expect(node.querySelectorAll(".neo-path-actions button")).toHaveLength(3);
     expect(node.textContent).toContain("What is your familiarity with Mahjong?");
     expect(node.textContent).toContain("Main menu");
-    expect(node.textContent).toContain("Play Casual");
+    expect(node.textContent).toContain("Play Mahjong");
     expect(node.textContent).toContain("Play Ranked");
   });
   it("opens only a blank tutorial placeholder and completes on return", () => {
@@ -53,7 +53,7 @@ describe("simple main-menu NEO widget", () => {
     click("Got it"); expect(readNeo("guest-neo")).toMatchObject({path:"experienced",step:"home"});
   });
   it("completes the chosen path when the recommended game is started", () => {
-    const {node,click,play}=mount(); click("Casual Player"); click("Play Casual");
+    const {node,click,play}=mount(); click("Casual Player"); click("Play");
     expect(play).toHaveBeenCalledOnce(); expect(node.querySelector(".neo-familiarity")).toBeNull();
     expect(readNeo("guest-neo").step).toBe("home");
   });

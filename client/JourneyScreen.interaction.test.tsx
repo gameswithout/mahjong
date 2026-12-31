@@ -88,7 +88,7 @@ it("filters completed and incomplete achievements without changing saved progres
   expect(panel().querySelectorAll(".journey-achievement-card")).toHaveLength(initial);
   expect(fixture.journey.completed_hands).toBe(12);
   expect(fixture.journey.completed_rotations).toBe(3);
-  expect(panel().querySelectorAll(".journey-scroll-controls button")).toHaveLength(2);
+  expect(panel().querySelectorAll(".embedded-scroll-controls button")).toHaveLength(0); // jsdom has no overflowing layout; measured overflow is covered by EmbeddedScroll.test.
   click("Completed"); click("Skill");
   expect(host.querySelector("#journey-collection-panel-skill")?.textContent).toContain("No completed Skill achievements yet.");
 });
@@ -142,6 +142,6 @@ it("previews an earned tile, counts it as claimable, and removes the count after
  expect(row.querySelector(".achievement-row-actions")).toBe(actions);
  await act(async()=>row.querySelector<HTMLButtonElement>(".achievement-claim")!.click());
  expect(host.querySelector(".journey-score-legacy .claimable-count")).toBeNull();
- expect(host.querySelector(".achievement-reward-preview")?.textContent).toContain("Claimed");
+ expect(host.querySelector(".achievement-reward-preview > [role=img]")?.getAttribute("aria-label")).toContain("Claimed");
  act(()=>root.unmount());host.remove();
 });

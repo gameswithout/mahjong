@@ -45,7 +45,7 @@ export function GameModeMenu({ partyPanel, friendsPanel, invitePanel, showRanked
           <h2 id="unranked-title">{tr("Play Mahjong")}</h2>
           <p>{tr("Solo or with friends. Bots fill open seats.")}</p>
           <button className="primary-action ui-hero" type="button" onClick={() => { resetSimulation(); onPlayUnranked(); }} disabled={unrankedBusy || rankedBusy || unrankedUnavailable}>
-            {tr(unrankedBusy ? "Finding a table…" : "Play Casual")}
+            {tr(unrankedBusy ? "Finding a table…" : "Play")}
           </button>
           <div className="game-mode-feedback">
           <QueueTimer active={unrankedBusy} />

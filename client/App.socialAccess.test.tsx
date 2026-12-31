@@ -174,7 +174,7 @@ describe("App social feature access", () => {
       await Promise.resolve();
       await Promise.resolve();
     });
-    await vi.waitFor(() => expect(container.textContent).toContain("Play Casual"));
+    await vi.waitFor(() => expect(container.textContent).toContain("Play Mahjong"));
     return iam;
   }
 
@@ -216,7 +216,7 @@ describe("App social feature access", () => {
     expect(container.querySelector('#email-code-address')).toBeNull();
     expect(document.activeElement?.textContent).toBe("Sign in with email");
     expect(iam.loginWithEmailCode).not.toHaveBeenCalled();
-    expect(container.textContent).toContain("Play Casual");
+    expect(container.textContent).toContain("Play Mahjong");
   });
 
   it("shows Store errors in the signed-in Store without a guest-login message", async () => {

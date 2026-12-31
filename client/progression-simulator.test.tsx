@@ -44,7 +44,7 @@ it("collects random sample Highlights, deduplicates rewards, and clears them on 
   act(() => simulateRotation("Unranked", false, () => 0));
   expect(node.querySelector(".journey-score-highlights .journey-score-kpi strong")?.textContent).toBe("1");
   expect(node.querySelector("#journey-collection-panel-highlights")?.textContent).toContain("1 humans · 3 Bots");
-  expect(node.querySelector("#journey-collection-panel-highlights")?.textContent).toContain("Ready to Claim");
+  expect(node.querySelector('#journey-collection-panel-highlights button[aria-label="Claim Self Draw"]')).not.toBeNull();
   act(() => claimSimulationReward("highlight-self-draw"));
   act(() => simulateRotation("Ranked", true, () => 0));
   expect(node.querySelector(".journey-score-highlights .journey-score-kpi strong")?.textContent).toBe("1");

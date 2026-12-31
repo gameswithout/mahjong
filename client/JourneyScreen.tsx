@@ -1,3 +1,5 @@
+import { ScrollControls, useEmbeddedScroll } from "./EmbeddedScroll";
+import { LockIcon, RewardPreview } from "./RewardPreview";
 import { HelpTip } from "./HelpTip";
 import { MatchHistoryTable, displayMatchMode, type HistorySocial } from "./MatchHistoryTable";
 import type { MatchHistoryEntry } from "./match-history";
@@ -8,7 +10,7 @@ import type { PlayerStatSummary } from "./player-stats";
 import type { PlayerProfileConfig } from "./player-profile";
 import { TileFace } from "./TileFace";
 import { useJourneyPreviewDraft } from "./journey-preview-context";
-import { ProfileTile, PlayerProfileBadge } from "./PlayerProfile";
+import { PlayerProfileBadge } from "./PlayerProfile";
 import { formatNumber, t, translateSource as tr } from "./i18n";
 import {
   CHRONICLE_STAGES, DEFAULT_SHOWCASE_CAPACITY,
@@ -242,7 +244,6 @@ export function ChronicleIllustration({ stage, title }: { stage: number; title?:
 export function AchievementCard({ achievement: item, onClaim, children, className = "", metadata }: { achievement: JourneyAchievement; onClaim?: (id: string) => Promise<void>; children?: ReactNode; className?: string; metadata?: ReactNode }) {
   const [claiming, setClaiming] = useState(false);
   const [claimError, setClaimError] = useState("");
-  const claimable = item.unlocked && !!item.rewardTileId && !item.rewardDelivered;
   async function claim() {
     if (!onClaim || claiming) return;
     setClaiming(true); setClaimError("");
@@ -250,13 +251,12 @@ export function AchievementCard({ achievement: item, onClaim, children, classNam
   }
   const status = item.status === "proposed" ? "Proposed · not active" : item.unlocked ? "Unlocked" : item.unavailableReason ? "Tracking unavailable" : "Locked";
   return <article className={`journey-achievement-card ${item.unlocked ? "is-earned" : ""} ${className}`} data-definition-status={item.status}>
-    <div className="journey-achievement-state" title={tr(status)}><span aria-hidden="true" data-artwork-id={`achievement-${item.id}`}>{item.unlocked ? "◆" : "◇"}</span><small>{tr(status)}</small></div>
+    <div className={`journey-achievement-state${item.unlocked ? "" : " is-locked"}`} title={tr(status)}><span aria-hidden="true" data-artwork-id={`achievement-${item.id}`}>{item.unlocked ? "◆" : <LockIcon />}</span><small className="sr-only">{tr(status)}</small></div>
     <div className="journey-achievement-copy"><h4>{tr(item.name)}</h4><p>{tr(item.description)}</p>
     {item.unavailableReason && <p className="journey-muted">{tr(item.unavailableReason)}</p>}{metadata}</div>
     {item.current !== undefined && item.target !== undefined && <div className="journey-achievement-meter"><p className="journey-achievement-progress">{number(Math.min(item.current, item.target))} / {number(item.target)}</p><progress max={item.target} value={Math.min(item.current, item.target)} aria-label={tr(`${item.name} progress`)} /></div>}
-    {item.rewardTileId && <div className="achievement-reward-preview"><ProfileTile id={item.rewardTileId} /><span>{tr(item.rewardDelivered ? "Claimed" : claimable ? "Ready to Claim" : "Reward Locked")}</span></div>}
+    {item.rewardTileId && <div className="achievement-reward-preview"><RewardPreview id={item.rewardTileId} name={item.name} unlocked={item.unlocked} claimed={item.rewardDelivered === true} busy={claiming} onClaim={onClaim ? () => void claim() : undefined} /></div>}
     <div className="achievement-row-actions">
-    {claimable && <button type="button" className="secondary-action achievement-claim" disabled={claiming || !onClaim} onClick={() => void claim()}>{tr(claiming ? "Claiming…" : "Claim")}</button>}
     <HelpTip iconOnly label={tr("Achievement Details")}><p>{tr(item.description)}</p>
       {item.unlocked && <p>{item.unlockedAt ? <>{tr("Unlocked")}: <time dateTime={item.unlockedAt}>{item.unlockedAt.slice(0, 10)}</time></> : tr("Unlock date not recorded")}</p>}
       {item.reward && <p>{tr("Recognition")}: {tr(item.reward)}</p>}
@@ -292,31 +292,9 @@ function JourneyScoreCard({ claimableCount = 0, active, title, description, kpi,
 function AchievementListPanel({ id, labelledBy, active, resetKey, children }: {
   id: string; labelledBy: string; active: boolean; resetKey: string; children: ReactNode;
 }) {
-  const scroller = useRef<HTMLDivElement>(null);
-  const [bounds, setBounds] = useState({ up: false, down: false, overflow: false });
-  const measure = () => {
-    const node = scroller.current;
-    if (!node) return;
-    const next = { up: node.scrollTop > 2, down: node.scrollTop + node.clientHeight < node.scrollHeight - 2, overflow: node.scrollHeight > node.clientHeight + 2 };
-    setBounds((previous) => previous.up === next.up && previous.down === next.down && previous.overflow === next.overflow ? previous : next);
-  };
-  useEffect(() => {
-    if (!active) return;
-    if (scroller.current) scroller.current.scrollTop = 0;
-    measure();
-    const observer = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(measure);
-    if (scroller.current) {
-      observer?.observe(scroller.current);
-      if (scroller.current.firstElementChild) observer?.observe(scroller.current.firstElementChild);
-    }
-    window.addEventListener("resize", measure);
-    return () => { observer?.disconnect(); window.removeEventListener("resize", measure); };
-  }, [active, resetKey]);
-  const scroll = (direction: number) => scroller.current?.scrollBy({ top: direction * scroller.current.clientHeight * .75, behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  const scrollState = useEmbeddedScroll(`${active}:${resetKey}`);
   return <div id={id} role="tabpanel" aria-labelledby={labelledBy} hidden={!active} className="journey-list-panel">
-    <div ref={scroller} className="journey-collection-scroll" tabIndex={0} role="region" aria-labelledby={labelledBy} onScroll={measure}><div>{children}</div></div>
-    <div className="journey-scroll-controls">
-      <div><button type="button" aria-label={tr("Scroll achievements up")} disabled={!bounds.up} onClick={() => scroll(-1)}>↑</button><button type="button" aria-label={tr("Scroll achievements down")} disabled={!bounds.down} onClick={() => scroll(1)}>↓</button></div>
-    </div>
+    <div ref={scrollState.ref} className={`journey-collection-scroll embedded-scroll${scrollState.bounds.up ? " can-scroll-up" : ""}${scrollState.bounds.down ? " can-scroll-down" : ""}`} tabIndex={0} role="region" aria-labelledby={labelledBy} onScroll={scrollState.measure}><div>{children}</div></div>
+    <ScrollControls state={scrollState} label="achievements" />
   </div>;
 }

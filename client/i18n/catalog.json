@@ -992,7 +992,7 @@
   "gameModes.menu11": {"context": "Two-mode main menu", "en": "Guided bot play is available now. Unified party matchmaking and rotation rematches are being updated.", "zh-CN": "目前可进行引导式机器人对局。统一组队匹配与轮庄后的再战功能正在更新。", "zh-TW": "目前可進行引導式機器人對局。統一組隊配對與輪莊後的再戰功能正在更新。", "status": "ai_draft"},
   "gameModes.menu12": {"context": "Two-mode main menu", "en": "Ranked is being updated. The existing table options below do not yet implement the new Elo and Jade stake rules.", "zh-CN": "排位模式正在更新。下列现有牌桌选项尚未实现新的评分与玉筹码规则。", "zh-TW": "排位模式正在更新。下列現有牌桌選項尚未實現新的評分與玉籌碼規則。", "status": "ai_draft"},
   "unranked.play0": {"context": "Direct Unranked matchmaking", "en": "Play solo or with your party. Match with other players, with Bots filling any open seats.", "zh-CN": "独自或与队友一起，与其他玩家匹配，空位由机器人补齐。", "zh-TW": "獨自或與隊友一起，與其他玩家配對，空位由機器人補齊。", "status": "ai_draft"},
-  "unranked.play1": {"context": "Direct Unranked matchmaking", "en": "Play Casual", "zh-CN": "开始休闲对局", "zh-TW": "開始休閒對局", "status": "ai_draft"},
+  "unranked.play1": {"context": "Direct Unranked matchmaking", "en": "Play", "zh-CN": "开始游戏", "zh-TW": "開始遊戲", "status": "ai_draft"},
   "unranked.play2": {"context": "Direct Unranked matchmaking", "en": "Finding a table…", "zh-CN": "寻找牌桌中…", "zh-TW": "尋找牌桌中…", "status": "ai_draft"},
   "unranked.play3": {"context": "Direct Unranked matchmaking", "en": "Looking for players…", "zh-CN": "寻找玩家中…", "zh-TW": "尋找玩家中…", "status": "ai_draft"},
   "unranked.play4": {"context": "Direct Unranked matchmaking", "en": "Starting your table with bots…", "zh-CN": "正在安排机器人入座…", "zh-TW": "正在安排機器人入座…", "status": "ai_draft"},

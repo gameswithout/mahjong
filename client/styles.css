@@ -6151,7 +6151,39 @@ h1 {
 .help-tip .ui-popover ul { list-style: none; padding: 0 8px; margin: 8px 0; }
 .help-tip .ui-popover li + li { margin-top: 4px; }
 @media (max-width: 680px) { .journey-screen .journey-highlight-row { grid-template-columns: 36px minmax(0, 1fr) 84px; gap: 10px; } .journey-screen .journey-highlight-row .achievement-reward-preview { grid-column: 3; grid-row: 1; } .journey-screen .journey-highlight-row .achievement-row-actions { grid-column: 2 / -1; grid-row: 2; } }
-.game-mode-invites .friend-invite-reward { justify-content: center; align-items: center; padding: 20px 52px; text-align: center; }
-.game-mode-invites .friend-invite-reward > div { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+/* Center the reward card against the full Invite Friends card, including its heading. */
+.game-mode-invites .friend-invites { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); column-gap: 28px; }
+.game-mode-invites .friend-invites > h2, .game-mode-invites .invite-goal { grid-column: 1; }
+.game-mode-invites .friend-invites-layout { display: contents; }
+.game-mode-invites .friend-invites-layout > div { grid-column: 1; grid-row: 3; }
+.game-mode-invites .friend-invite-reward { grid-column: 2; grid-row: 1 / 4; align-self: center; justify-content: flex-start; align-items: center; padding: 20px 52px 20px 20px; text-align: left; }
+.game-mode-invites .friend-invite-reward > div { min-width: 0; }
 .game-mode-invites .friend-invite-reward progress { width: min(220px, 100%); }
-@media (max-width: 480px) { .game-mode-invites .friend-invite-reward { padding: 20px 40px; } }
+@media (max-width: 680px) { .game-mode-invites .friend-invites { grid-template-columns: minmax(0, 1fr); row-gap: 0; } .game-mode-invites .friend-invite-reward { grid-column: 1; grid-row: 4; margin-top: 18px; } }
+
+/* Reward state is visual: muted lock, collectible tile action, owned full color. */
+.reward-preview { position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none; border-radius: 8px; line-height: 1; vertical-align: middle; }
+.reward-artwork { display: inline-flex; }
+.reward-preview.is-locked .reward-artwork { filter: grayscale(1); opacity: .38; }
+.reward-state-icon { position: absolute; right: -6px; bottom: -6px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #233c36; color: #c5d1ca; border: 1px solid var(--ui-control-border); }
+.reward-preview.is-claimable .reward-state-icon { background: var(--mahjong-gold); color: #171c2c; border-color: var(--mahjong-gold); }
+.journey-screen button.reward-preview.achievement-claim,
+.friend-invite-reward button.reward-preview.achievement-claim { width: auto; height: auto; min-height: 0; padding: 4px; margin: 0; border: 2px solid var(--mahjong-gold); border-radius: 9px; background: #f2c66d14; box-shadow: 0 0 0 3px #f2c66d15; cursor: pointer; }
+button.reward-preview.is-claimable:hover { box-shadow: 0 0 0 4px #f2c66d30; transform: translateY(-1px); }
+button.reward-preview:focus-visible { outline: 2px solid var(--mahjong-gold); outline-offset: 5px; }
+button.reward-preview:disabled { cursor: wait; opacity: .65; }
+.journey-screen .journey-achievement-state.is-locked > span { border-color: #c5d1ca45; color: #9caaa4; }
+.journey-achievement-state > span > .reward-lock-icon { width: 20px; height: 20px; }
+
+/* Shared bounded-list language: native rail, edge fades, overflow-only arrows. */
+.embedded-scroll { overflow-y: auto !important; overscroll-behavior-y: contain; scrollbar-gutter: stable; scrollbar-width: thin; scrollbar-color: #b6c9bf80 #ffffff08; }
+.embedded-scroll.can-scroll-down { mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 18px), transparent); }
+.embedded-scroll.can-scroll-up { mask-image: linear-gradient(to bottom, transparent, #000 18px); }
+.embedded-scroll.can-scroll-up.can-scroll-down { mask-image: linear-gradient(to bottom, transparent, #000 18px, #000 calc(100% - 18px), transparent); }
+.embedded-scroll-controls { display: flex; flex: none; justify-content: flex-end; gap: 6px; padding: 8px; border-top: 1px solid #ffffff20; }
+.embedded-scroll-controls button { display: grid; place-items: center; width: 32px; height: 32px; min-height: 32px; padding: 0; margin: 0; border: 1px solid #ffffff30; border-radius: 6px; background: #ffffff08; color: #f6f4e9; font-size: 18px; }
+.embedded-scroll-controls button:disabled { opacity: .3; cursor: default; }
+.notification-scroll { max-height: min(420px, 55dvh); }
+.notification-center .notification-scroll .notification-list { max-height: none; overflow: visible; scrollbar-gutter: auto; }
+.notification-bubble { cursor: pointer; }
+.notification-bubble:focus-visible, .embedded-scroll:focus-visible { outline: 2px solid var(--mahjong-gold); outline-offset: -2px; }
