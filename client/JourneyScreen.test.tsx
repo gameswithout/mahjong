@@ -13,7 +13,7 @@ describe("focused Journey sections", () => {
   it("gives Legacy, Skill, and Highlights the same four information slots and no name badge", () => {
     const node = render();
     const cards = [...node.querySelectorAll(".journey-score-card")];
-    expect(cards.map((card) => card.querySelector("h2")?.textContent)).toEqual(["Legacy", "Skill", "Highlights"]);
+    expect(cards.map((card) => card.querySelector("h2")?.textContent)).toEqual(["Legacy", "Highlights", "Skill"]);
     for (const card of cards) {
       expect(card.querySelector(".journey-score-kpi strong")).not.toBeNull();
       expect(card.querySelector(".journey-score-highlight")).not.toBeNull();

@@ -1,3 +1,4 @@
+import type { JourneyAchievement } from "./journey-model";
 import type { MatchHistoryEntry } from "./match-history";
 import { useSyncExternalStore } from "react";
 import type { PlayerJourney } from "../protocol/envelope";
@@ -13,12 +14,13 @@ export const SIMULATED_HIGHLIGHTS = [
   { id: "taiwanese-pattern", name: "Special Taiwanese Pattern", description: "A sample unusual Taiwanese pattern. The pattern catalog is not finalized." },
 ] as const;
 export type SimulatedHighlight = { id: string; matchId: string; rotation: number; mode: "Unranked" | "Ranked"; humanSeats: number; botSeats: number };
-export type Simulation = { rotations: number; xp: number; rankedWins: number; rankedLosses: number; elo: number; equipment: Record<number, string>; highlights: SimulatedHighlight[]; matches: MatchHistoryEntry[] };
+export type Simulation = { sessionId: number; claimedRewards: string[]; rotations: number; xp: number; rankedWins: number; rankedLosses: number; elo: number; equipment: Record<number, string>; highlights: SimulatedHighlight[]; matches: MatchHistoryEntry[] };
 let snapshot: Simulation | undefined;
+let sessionId = 0;
 const listeners = new Set<() => void>();
 function emit() { listeners.forEach((listener) => listener()); }
 export function simulateRotation(mode: "Unranked" | "Ranked", win: boolean, random: () => number = Math.random) {
-  const previous = snapshot ?? { rotations: 0, xp: 0, rankedWins: 0, rankedLosses: 0, elo: 1200, equipment: {}, highlights: [], matches: [] };
+  const previous = snapshot ?? { sessionId: ++sessionId, claimedRewards: [], rotations: 0, xp: 0, rankedWins: 0, rankedLosses: 0, elo: 1200, equipment: {}, highlights: [], matches: [] };
   const matchId = `sample-match-${previous.rotations + 1}`;
   const event: SimulatedHighlight[] = random() < 0.6 ? [{
     id: SIMULATED_HIGHLIGHTS[Math.min(SIMULATED_HIGHLIGHTS.length - 1, Math.max(0, Math.floor(random() * SIMULATED_HIGHLIGHTS.length)))].id,
@@ -47,10 +49,31 @@ export function useProgressionSimulation() {
 export function simulationJourney(state: Simulation): PlayerJourney {
   return { completed_hands: state.rotations * 4, completed_rotations: state.rotations, rotation_prestige: previewPrestige.map((step) => ({ ...step, title: `${step.games} Full Rotations` })), prestige: previewPrestige, anniversaries: [] };
 }
+export function simulationAchievements(state: Simulation): JourneyAchievement[] {
+  const reward = (item: JourneyAchievement): JourneyAchievement => ({ ...item,
+    reward: "Simulation profile tile", rewardTileId: `preview-achievement:${item.name}`,
+    rewardDelivered: state.claimedRewards.includes(item.id),
+  });
+  return [
+    ...previewPrestige.map(step => reward({ id: `prestige-${step.games}`, collection: "legacy", category: "Completed Hands", name: step.title, description: `Complete ${step.games} hands.`, status: "approved", unlocked: state.rotations * 4 >= step.games, current: state.rotations * 4, target: step.games })),
+    reward({ id: "preview-first-ranked-victory", collection: "skill", category: "Ranked", name: "First Ranked Victory", description: "Win one simulated Ranked rotation.", status: "approved", unlocked: state.rankedWins > 0, current: state.rankedWins, target: 1 }),
+    ...SIMULATED_HIGHLIGHTS.map(definition => {
+      const events = state.highlights.filter(event => event.id === definition.id);
+      const latest = events.at(-1);
+      return reward({ id: `highlight-${definition.id}`, collection: "highlights", category: "Highlights", name: definition.name, description: definition.description, status: "approved", unlocked: events.length > 0,
+        provenance: latest ? { mode: latest.mode, humanSeats: latest.humanSeats, botSeats: latest.botSeats, sourceMatchId: latest.matchId } : undefined });
+    }),
+  ];
+}
+export function simulationClaimable(state: Simulation) {
+  return simulationAchievements(state).filter(item => item.unlocked && !item.rewardDelivered);
+}
+export function claimSimulationReward(id: string) {
+  if (!snapshot || !simulationClaimable(snapshot).some(item => item.id === id)) return;
+  snapshot = { ...snapshot, claimedRewards: [...snapshot.claimedRewards, id] };
+  emit();
+}
 export function simulationTiles(state: Simulation) {
-  const names = previewPrestige.filter((step) => state.rotations * 4 >= step.games).map((step) => step.title);
-  if (state.rankedWins > 0) names.push("First Ranked Victory");
-  names.push(...SIMULATED_HIGHLIGHTS.filter((definition) => state.highlights.some((event) => event.id === definition.id)).map((definition) => definition.name));
-  return names.map((label) => ({ id: `preview-achievement:${label}`, label }));
+  return simulationAchievements(state).filter(item => item.unlocked && item.rewardDelivered).map(item => ({ id: item.rewardTileId!, label: item.name }));
 }
 export function simulationTileLabel(id: string) { return id.startsWith("preview-achievement:") ? id.slice(20) : undefined; }

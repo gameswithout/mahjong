@@ -1,3 +1,4 @@
+import { simulationClaimable, useProgressionSimulation } from "./progression-simulator";
 import { MenuGlyph } from "./MenuGlyph";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { JourneyPreviewProvider } from "./journey-preview-context";
@@ -24,6 +25,8 @@ export function MainMenuTabs({ journey, inventory, chronicle, social, store, inv
   invites?: ReactNode;
   onSelect?: (tab: MenuTab) => void;
 }) {
+  const simulation = useProgressionSimulation();
+  if (simulation) claimableCount = simulationClaimable(simulation).length;
   const tabs = menuTabs.filter((tab) => (tab.id !== "social" || social !== undefined) && (tab.id !== "history" || history !== undefined) && (tab.id !== "invites" || history === undefined));
   const [selected, setSelected] = useState<MenuTab>(history === undefined ? "journey" : "history");
   const refs = useRef<(HTMLButtonElement | null)[]>([]);

@@ -118,14 +118,14 @@ it("uses the three overview boxes as the only collection tabs with keyboard navi
  expect(combined.querySelector(".journey-collection-tabs")).toBeNull();
  expect(host.querySelector("#journey-collections-title")).toBeNull();
  const legacy = host.querySelector<HTMLButtonElement>("#journey-collection-legacy")!;
- const skill = host.querySelector<HTMLButtonElement>("#journey-collection-skill")!;
+ const highlights = host.querySelector<HTMLButtonElement>("#journey-collection-highlights")!;
  act(() => legacy.dispatchEvent(new KeyboardEvent("keydown", {key:"ArrowRight",bubbles:true})));
- expect(skill.getAttribute("aria-selected")).toBe("true");
- expect(document.activeElement).toBe(skill);
- expect(host.querySelector<HTMLElement>("#journey-collection-panel-skill")!.hidden).toBe(false);
+ expect(highlights.getAttribute("aria-selected")).toBe("true");
+ expect(document.activeElement).toBe(highlights);
+ expect(host.querySelector<HTMLElement>("#journey-collection-panel-highlights")!.hidden).toBe(false);
  expect(host.querySelector<HTMLElement>("#journey-collection-panel-legacy")!.hidden).toBe(true);
- act(() => skill.dispatchEvent(new KeyboardEvent("keydown", {key:"End",bubbles:true})));
- expect(host.querySelector("#journey-collection-highlights")?.getAttribute("aria-selected")).toBe("true");
+ act(() => highlights.dispatchEvent(new KeyboardEvent("keydown", {key:"End",bubbles:true})));
+ expect(host.querySelector("#journey-collection-skill")?.getAttribute("aria-selected")).toBe("true");
 });
 
 it("previews an earned tile, counts it as claimable, and removes the count after server confirmation", async () => {

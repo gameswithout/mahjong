@@ -1,3 +1,5 @@
+import { MainMenuTabs } from "./MainMenu";
+import { NotificationCenter } from "./NotificationCenter";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, it, vi } from "vitest";
@@ -6,7 +8,7 @@ import { GameModeMenu } from "./GameModeMenu";
 import { JourneyScreen } from "./JourneyScreen";
 import { PlayerProfileBadge, PlayerProfileEditor } from "./PlayerProfile";
 import { defaultPlayerProfile } from "./player-profile";
-import { resetSimulation, simulateRotation } from "./progression-simulator";
+import { claimSimulationReward, resetSimulation, simulateRotation } from "./progression-simulator";
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 afterEach(() => resetSimulation());
 it("simulates both modes, unlocks and equips tiles, and restores account presentation on exit", () => {
@@ -18,6 +20,7 @@ it("simulates both modes, unlocks and equips tiles, and restores account present
   expect(node.textContent).toContain("0 Wins / 1 Games Played · Simulation");
   expect(node.querySelector(".journey-score-legacy .journey-score-kpi strong")?.textContent).toBe("4");
   expect(node.querySelector(".journey-score-skill .journey-score-kpi strong")?.textContent).toBe("1,200");
+  act(() => claimSimulationReward("prestige-1"));
   click("Equip Newcomer in slot 1");
   expect(node.querySelector(".player-profile-badge .achievement-tile-face")?.textContent).toBe("Newcomer");
   expect(change).not.toHaveBeenCalled();
@@ -41,7 +44,8 @@ it("collects random sample Highlights, deduplicates rewards, and clears them on 
   act(() => simulateRotation("Unranked", false, () => 0));
   expect(node.querySelector(".journey-score-highlights .journey-score-kpi strong")?.textContent).toBe("1");
   expect(node.querySelector("#journey-collection-panel-highlights")?.textContent).toContain("1 humans · 3 Bots");
-  expect(node.querySelector("#journey-collection-panel-highlights")?.textContent).toContain("Unlocked · simulation");
+  expect(node.querySelector("#journey-collection-panel-highlights")?.textContent).toContain("Ready to Claim");
+  act(() => claimSimulationReward("highlight-self-draw"));
   act(() => simulateRotation("Ranked", true, () => 0));
   expect(node.querySelector(".journey-score-highlights .journey-score-kpi strong")?.textContent).toBe("1");
   expect(node.querySelector("#journey-collection-panel-highlights")?.textContent).toContain("2 sample moments · latest rotation 2 · Ranked · 4 humans · 0 Bots");
@@ -70,4 +74,43 @@ it("opens a Highlight's source match even outside the ten latest games", () => {
   expect(detail?.textContent).toContain("Casual · Win");
   expect(document.activeElement).toBe(detail);
   act(() => root.unmount()); node.remove();
+});
+
+
+it("shows simulated claim notifications and per-category badges, then claims without a server mutation", async () => {
+ const host=document.createElement("div"); document.body.append(host); const root=createRoot(host); const serverClaim=vi.fn();
+ act(()=>root.render(<><NotificationCenter userId="sim-user" invitations={[]} notices={[]} names={{}} busy={false} inParty={false} onAccept={vi.fn()} onDecline={vi.fn()} /><MainMenuTabs history="History" journey={<JourneyScreen onClose={vi.fn()} onClaimReward={serverClaim}/>} store="Store" claimableCount={1}/></>));
+ act(()=>simulateRotation("Ranked",true,()=>0));
+ expect(host.querySelector("#menu-tab-journey .claimable-count")?.textContent).toBe("3");
+ for (const category of ["legacy","skill","highlights"]) expect(host.querySelector(`.journey-score-${category} .claimable-count`)?.textContent).toBe("1");
+ expect(host.querySelector(".menu-notifications summary")?.getAttribute("aria-label")).toBe("Notifications: 3 unread");
+ expect(host.querySelectorAll(".notification-list li")).toHaveLength(3);
+ const viewJourney=host.querySelector<HTMLButtonElement>(".notification-actions button")!;
+ act(()=>viewJourney.click());
+ expect(host.querySelector("#menu-tab-journey")?.getAttribute("aria-selected")).toBe("true");
+ const rows=host.querySelectorAll(".journey-achievement-card");
+ for(const name of ["Newcomer","First Ranked Victory","Self Draw"]) {
+  const row=[...rows].find(row=>row.querySelector("h4")?.textContent===name)!;
+  expect(row.querySelector('.achievement-reward-preview [role="img"]')).not.toBeNull();
+  await act(async()=>row.querySelector<HTMLButtonElement>(".achievement-claim")!.click());
+ }
+ expect(host.querySelector("#menu-tab-journey .claimable-count")).toBeNull();
+ expect(host.querySelectorAll(".journey-score-card .claimable-count")).toHaveLength(0);
+ expect(host.querySelectorAll(".notification-list li")).toHaveLength(0);
+ expect(serverClaim).not.toHaveBeenCalled();
+ act(()=>resetSimulation());
+ expect(host.querySelector("#menu-tab-journey .claimable-count")?.textContent).toBe("1");
+ act(()=>root.unmount());host.remove();
+});
+
+it("shows compact Highlight metadata and opens the latest source hand directly", () => {
+ const host=document.createElement("div"); document.body.append(host); const root=createRoot(host);
+ act(()=>root.render(<JourneyScreen onClose={vi.fn()}/>));
+ act(()=>simulateRotation("Unranked",true,()=>0));
+ const row=[...host.querySelectorAll(".journey-highlight-row")].find(row=>row.querySelector("h4")?.textContent==="Self Draw")!;
+ expect(row.querySelector(".highlight-metadata")?.textContent).toContain("1 moment");
+ expect(row.querySelector(".highlight-metadata")?.textContent).toContain("Latest: Casual · Rotation 1");
+ act(()=>row.querySelector<HTMLButtonElement>(".highlight-view-match")!.click());
+ expect(host.querySelector("#journey-match-detail")?.textContent).toContain("sample-match-1");
+ act(()=>root.unmount());host.remove();
 });

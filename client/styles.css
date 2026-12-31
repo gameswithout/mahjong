@@ -6137,3 +6137,21 @@ h1 {
 .achievement-reward-preview .friend-cosmetic-tile { width: 32px; height: 46px; min-width: 32px; padding: 4px; box-sizing: border-box; }
 .achievement-reward-preview .friend-cosmetic-tile > span { font-size: 24px; }
 .achievement-reward-preview .friend-cosmetic-tile > small { font-size: 8px; }
+
+/* Highlights share the achievement row structure, with a compact source summary. */
+.journey-highlight-note { margin: 0; padding: 12px 16px; color: #bdcec6; font-size: 12px; }
+.journey-screen .journey-highlight-row { grid-template-columns: 56px minmax(0, 1fr) 100px 110px; align-items: center; gap: 16px; padding: 18px 12px; }
+.journey-screen .journey-highlight-row .journey-achievement-copy { grid-column: 2; }
+.journey-screen .journey-highlight-row .achievement-reward-preview { grid-column: 3; }
+.journey-screen .journey-highlight-row .achievement-row-actions { grid-column: 4; }
+.journey-screen .highlight-metadata { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 12px; color: #bdcec6; font-size: 11px; }
+.journey-screen .highlight-metadata > span:first-child { padding: 3px 7px; border-radius: 5px; background: #ffffff08; }
+.journey-screen .highlight-view-match { margin: 0; padding: 6px 10px; border: 1px solid var(--ui-control-border); border-radius: 6px; background: transparent; color: var(--ui-control-text); font-size: 11px; font-weight: 500; }
+.achievement-reward-preview .achievement-tile-face { display: grid; place-items: center; width: 44px; height: 60px; min-width: 44px; padding: 5px; margin: 0; box-sizing: border-box; font-size: 10px; line-height: 1.15; text-align: center; white-space: normal; overflow-wrap: anywhere; }
+.help-tip .ui-popover ul { list-style: none; padding: 0 8px; margin: 8px 0; }
+.help-tip .ui-popover li + li { margin-top: 4px; }
+@media (max-width: 680px) { .journey-screen .journey-highlight-row { grid-template-columns: 36px minmax(0, 1fr) 84px; gap: 10px; } .journey-screen .journey-highlight-row .achievement-reward-preview { grid-column: 3; grid-row: 1; } .journey-screen .journey-highlight-row .achievement-row-actions { grid-column: 2 / -1; grid-row: 2; } }
+.game-mode-invites .friend-invite-reward { justify-content: center; align-items: center; padding: 20px 52px; text-align: center; }
+.game-mode-invites .friend-invite-reward > div { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.game-mode-invites .friend-invite-reward progress { width: min(220px, 100%); }
+@media (max-width: 480px) { .game-mode-invites .friend-invite-reward { padding: 20px 40px; } }
