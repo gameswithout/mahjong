@@ -1,3 +1,4 @@
+import { HelpTip } from "./HelpTip";
 import { MatchHistoryTable, displayMatchMode, type HistorySocial } from "./MatchHistoryTable";
 import type { MatchHistoryEntry } from "./match-history";
 import { SIMULATED_HIGHLIGHTS, simulationJourney, simulationTiles, useProgressionSimulation } from "./progression-simulator";
@@ -7,7 +8,7 @@ import type { PlayerStatSummary } from "./player-stats";
 import type { PlayerProfileConfig } from "./player-profile";
 import { TileFace } from "./TileFace";
 import { useJourneyPreviewDraft } from "./journey-preview-context";
-import { PlayerProfileBadge } from "./PlayerProfile";
+import { ProfileTile, PlayerProfileBadge } from "./PlayerProfile";
 import { formatNumber, t, translateSource as tr } from "./i18n";
 import {
   CHRONICLE_STAGES, DEFAULT_SHOWCASE_CAPACITY,
@@ -19,7 +20,8 @@ import {
 export interface JourneyScreenProps {
  historySocial?: HistorySocial;
   journey?: PlayerJourney;
-  referral?: { count: number; unlocked: boolean; unlocked_at?: string };
+  referral?: { count: number; unlocked: boolean; unlocked_at?: string; claimed?: boolean };
+  onClaimReward?: (id: string) => Promise<void>;
   matches?: readonly MatchHistoryEntry[];
   historyStatus?: "loading" | "ready" | "error";
   onRetryHistory?: () => void;
@@ -39,7 +41,7 @@ export interface JourneyScreenProps {
 
 const number = (value: number | undefined) => typeof value === "number" && Number.isFinite(value) ? formatNumber(value) : "—";
 
-export function JourneyScreen({ historySocial, view = "journey", journey, referral, matches = [], historyStatus = "ready", onRetryHistory, profile, statistics, inventory, inventoryStatus = "ready", loadState = "ready", onRetry, onRefreshInventory, onCustomize, onClose, embedded = false }: JourneyScreenProps) {
+export function JourneyScreen({ historySocial, view = "journey", journey, referral, onClaimReward, matches = [], historyStatus = "ready", onRetryHistory, profile, statistics, inventory, inventoryStatus = "ready", loadState = "ready", onRetry, onRefreshInventory, onCustomize, onClose, embedded = false }: JourneyScreenProps) {
   const simulation = useProgressionSimulation();
   if (simulation) {
     journey = simulationJourney(simulation);
@@ -77,6 +79,7 @@ export function JourneyScreen({ historySocial, view = "journey", journey, referr
   const currentStage = chronicleStage(earned.length - 1);
   const upcomingStage = CHRONICLE_STAGES.find((stage) => stage.milestoneIndex > earned.length - 1 && steps[stage.milestoneIndex]);
   const achievements = journey ? legacyAchievements(journey, simulation ? undefined : referral) : [];
+  const claimable = achievements.filter(item => item.rewardTileId && item.unlocked && !item.rewardDelivered);
   const visibleLegacy = achievements.filter((item) => item.category !== "Anniversaries" && matchesCompletion(item.unlocked));
   const preview = journey ? publicProfilePreview(profile, journey, inventory ?? [], showcased) : undefined;
   const owned = (inventory ?? []).filter((item) => item.owned === true);
@@ -101,19 +104,7 @@ export function JourneyScreen({ historySocial, view = "journey", journey, referr
       {view === "journey" && <>
       {simulation && <p role="status">Local progression simulation · placeholder rewards and draft rating</p>}
       {loadState === "error" && <p role="alert">Saved progress could not be loaded. {onRetry && <button className="text-action" onClick={onRetry}>Retry Journey</button>}</p>}
-      <section className="journey-overview journey-scoreboard" aria-label={tr("Journey overview")}>
-        <JourneyScoreCard title="Legacy" kpi={number(games)} unit="completed hands"
-          highlight={current?.title ?? "Your first seat awaits"}
-          action={next ? `Next: ${next.title} · ${number(Math.max(0, next.games - (games ?? 0)))} hands to go` : "View Prestige achievements"} onAction={() => { setCollection("legacy"); document.getElementById("journey-collections-title")?.scrollIntoView?.({ behavior: "smooth" }); }}
-          secondary={`${number(journey?.completed_rotations)} ${tr("full rotations")}`}
-          explanation="Completed hands build Prestige titles. Full rotations, anniversaries, and community milestones are tracked separately." />
-        <JourneyScoreCard title="Skill" kpi={simulation ? number(simulation.elo) : "—"} unit="Elo" highlight={simulation ? "Preview rating" : "Unrated"}
-          action={simulation?.rankedWins ? "Next: explore Ranked achievement goals" : "Next: First Ranked Victory"} onAction={() => { setCollection("skill"); document.getElementById("journey-collections-title")?.scrollIntoView?.({ behavior: "smooth" }); }}
-          explanation="Build your competitive record in Ranked. Ratings will appear when Ranked is available." />
-        <JourneyScoreCard title="Highlights" kpi={simulation ? number(new Set(simulation.highlights.map((event) => event.id)).size) : "—"} unit={simulation ? "sample achievements" : "verified moments"} highlight={simulation?.highlights.length ? SIMULATED_HIGHLIGHTS.find((item) => item.id === simulation.highlights.at(-1)?.id)?.name ?? "Your extraordinary moments" : "Your extraordinary moments"}
-          action="Explore Highlight achievements" onAction={() => { setCollection("highlights"); document.getElementById("journey-collections-title")?.scrollIntoView?.({ behavior: "smooth" }); }}
-          explanation={simulation ? "Random sample Highlights from simulated rotations. Names, frequency, and eligibility are provisional; these are not verified game events." : "Commemorate extraordinary hands, high Tai, and unusual Mahjong feats. Verified Highlight tracking and achievement definitions are still being designed."} />
-      </section>
+
 
       </>}
       {view === "chronicle" && <section className="journey-section" aria-labelledby="journey-chronicle-title">
@@ -147,25 +138,31 @@ export function JourneyScreen({ historySocial, view = "journey", journey, referr
       </section>}
 
       {view === "journey" && <>
-      <section className="journey-section" aria-labelledby="journey-collections-title">
-        <div className="journey-section-heading"><div><h2 id="journey-collections-title">{tr("Achievements")}</h2></div></div>
-        <div className="journey-collection-tabs" role="tablist" aria-label={tr("Achievement collections")}>
-          {(["legacy", "skill", "highlights"] as const).map((id, index, all) => <button key={id} id={`journey-collection-${id}`} role="tab" aria-selected={collection === id} aria-controls={`journey-collection-panel-${id}`} tabIndex={collection === id ? 0 : -1} onClick={() => setCollection(id)} onKeyDown={(event) => {
-            const nextIndex = event.key === "ArrowRight" ? (index + 1) % all.length : event.key === "ArrowLeft" ? (index + all.length - 1) % all.length : event.key === "Home" ? 0 : event.key === "End" ? all.length - 1 : -1;
-            if (nextIndex < 0) return; event.preventDefault(); setCollection(all[nextIndex]); document.getElementById(`journey-collection-${all[nextIndex]}`)?.focus();
-          }}>{tr(id === "legacy" ? "Legacy" : id === "skill" ? "Skill" : "Highlights")}</button>)}
-        </div>
+      <section className="journey-achievements-combined" aria-label={tr("Achievements")}>
+      <section className="journey-overview journey-scoreboard" role="tablist" aria-label={tr("Achievement collections")}>
+        <JourneyScoreCard claimableCount={claimable.filter(item => item.collection === "legacy").length} active={collection === "legacy"} description="Time at the table" title="Legacy" kpi={number(games)} unit="completed hands"
+          highlight={current?.title ?? "No achievements yet"}
+          action={next ? `Next: ${next.title} · ${number(Math.max(0, next.games - (games ?? 0)))} hands to go` : "View Prestige achievements"} onAction={() => { setCollection("legacy"); }}
+          secondary={`${number(journey?.completed_rotations)} ${tr("full rotations")}`}
+          explanation="Completed hands build Prestige titles. Full rotations, anniversaries, and community milestones are tracked separately." />
+        <JourneyScoreCard active={collection === "skill"} description="Ranked performance" title="Skill" kpi={simulation ? number(simulation.elo) : "—"} unit="Elo" highlight={simulation?.rankedWins ? "Preview Ranked victory" : "No achievements yet"}
+          action={simulation?.rankedWins ? "Next: explore Ranked achievement goals" : "Next: First Ranked Victory"} onAction={() => { setCollection("skill"); }}
+          explanation="Build your competitive record in Ranked. Ratings will appear when Ranked is available." />
+        <JourneyScoreCard active={collection === "highlights"} description="Memorable hands" title="Highlights" kpi={simulation ? number(new Set(simulation.highlights.map((event) => event.id)).size) : "—"} unit={simulation ? "sample achievements" : "verified moments"} highlight={simulation?.highlights.length ? SIMULATED_HIGHLIGHTS.find((item) => item.id === simulation.highlights.at(-1)?.id)?.name ?? "Sample Highlight" : "No achievements yet"}
+          action="Explore Highlight achievements" onAction={() => { setCollection("highlights"); }}
+          explanation={simulation ? "Random sample Highlights from simulated rotations. Names, frequency, and eligibility are provisional; these are not verified game events." : "Commemorate extraordinary hands, high Tai, and unusual Mahjong feats. Verified Highlight tracking and achievement definitions are still being designed."} />
+      </section>
         <div className="journey-list-toolbar">
           <div className="journey-completion-filter" role="group" aria-label={tr("Achievement completion")}>
             {([ ["all", "All"], ["completed", "Completed"], ["incomplete", "Not completed"] ] as const).map(([value, label]) => <button key={value} type="button" aria-pressed={completion === value} onClick={() => setCompletion(value)}>{tr(label)}</button>)}
           </div>
-          <details className="journey-terms"><summary>{tr("Hands & rotations")}</summary><p>{tr("A hand is one deal, ending in a win or a draw. A full rotation is complete when all four players have finished their turn as dealer. Dealer repeats can add more hands. Every completed hand counts toward your progress.")}</p></details>
+          <HelpTip className="journey-terms" label={tr("Hands & Rotations")}><p>{tr("A hand is one deal, ending in a win or a draw. A full rotation is complete when all four players have finished their turn as dealer. Dealer repeats can add more hands. Every completed hand counts toward your progress.")}</p></HelpTip>
         </div>
         {(["legacy", "skill", "highlights"] as const).map((id) => <AchievementListPanel key={id} id={`journey-collection-panel-${id}`} labelledBy={`journey-collection-${id}`} active={collection === id} resetKey={completion}>
-          {id === "legacy" ? <><div className="journey-achievement-grid">{visibleLegacy.map((item) => <AchievementCard key={item.id} achievement={item} />)}</div>
+          {id === "legacy" ? <><div className="journey-achievement-grid">{visibleLegacy.map((item) => <AchievementCard key={item.id} achievement={item} onClaim={onClaimReward} />)}</div>
             {!visibleLegacy.length && <p className="journey-filter-empty" role="status">{tr(!journey ? "Verified hand progress is not available yet." : "No achievements match this filter.")}</p>}
           </> : id === "skill" ? <><div className="journey-empty"><strong>{tr("Your competitive story is ahead")}</strong><p>{tr("Ranked progression is separate from Legacy. Current ratings may fall; personal peaks will remain.")}</p></div>
-            {completion === "completed" ? <p className="journey-filter-empty" role="status">{tr("No completed Skill achievements yet.")}</p> : <details className="journey-candidate-definitions"><summary>{tr("Proposed Skill achievements · not active")}</summary><p>{tr("These are candidates for review. No unlocks or rewards are issued for them.")}</p><div className="journey-achievement-grid">{SKILL_CANDIDATES.filter((item) => matchesCompletion(item.unlocked)).map((item) => <AchievementCard key={item.id} achievement={item} />)}</div></details>}
+            {completion === "completed" ? <p className="journey-filter-empty" role="status">{tr("No completed Skill achievements yet.")}</p> : <details className="journey-candidate-definitions"><summary>{tr("Proposed Skill achievements · not active")}</summary><p>{tr("These are candidates for review. No unlocks or rewards are issued for them.")}</p><div className="journey-achievement-grid">{SKILL_CANDIDATES.filter((item) => matchesCompletion(item.unlocked)).map((item) => <AchievementCard key={item.id} achievement={item} onClaim={onClaimReward} />)}</div></details>}
           </> : simulation ? <><p>Simulation only · provisional achievement examples. A rotation can contain a memorable hand even when you lose overall.</p><div className="journey-achievement-grid">{SIMULATED_HIGHLIGHTS.filter((definition) => matchesCompletion(simulation.highlights.some((event) => event.id === definition.id))).map((definition) => {
             const events = simulation.highlights.filter((event) => event.id === definition.id);
             const latest = events.at(-1);
@@ -238,29 +235,52 @@ export function ChronicleIllustration({ stage, title }: { stage: number; title?:
   </div>;
 }
 
-export function AchievementCard({ achievement: item }: { achievement: JourneyAchievement }) {
+export function AchievementCard({ achievement: item, onClaim }: { achievement: JourneyAchievement; onClaim?: (id: string) => Promise<void> }) {
+  const [claiming, setClaiming] = useState(false);
+  const [claimError, setClaimError] = useState("");
+  const claimable = item.unlocked && !!item.rewardTileId && !item.rewardDelivered;
+  async function claim() {
+    if (!onClaim || claiming) return;
+    setClaiming(true); setClaimError("");
+    try { await onClaim(item.id); } catch { setClaimError("Could not claim reward. Please retry."); } finally { setClaiming(false); }
+  }
   const status = item.status === "proposed" ? "Proposed · not active" : item.unlocked ? "Unlocked" : item.unavailableReason ? "Tracking unavailable" : "Locked";
   return <article className={`journey-achievement-card ${item.unlocked ? "is-earned" : ""}`} data-definition-status={item.status}>
     <div className="journey-achievement-state" title={tr(status)}><span aria-hidden="true" data-artwork-id={`achievement-${item.id}`}>{item.unlocked ? "◆" : "◇"}</span><small>{tr(status)}</small></div>
     <div className="journey-achievement-copy"><h4>{tr(item.name)}</h4><p>{tr(item.description)}</p>
     {item.unavailableReason && <p className="journey-muted">{tr(item.unavailableReason)}</p>}</div>
     {item.current !== undefined && item.target !== undefined && <div className="journey-achievement-meter"><p className="journey-achievement-progress">{number(Math.min(item.current, item.target))} / {number(item.target)}</p><progress max={item.target} value={Math.min(item.current, item.target)} aria-label={tr(`${item.name} progress`)} /></div>}
-    <details><summary>{tr("Achievement details")}</summary>
+    {item.rewardTileId && <div className="achievement-reward-preview"><ProfileTile id={item.rewardTileId} /><span>{tr(item.rewardDelivered ? "Claimed" : claimable ? "Ready to Claim" : "Reward Locked")}</span></div>}
+    <div className="achievement-row-actions">
+    {claimable && <button type="button" className="secondary-action achievement-claim" disabled={claiming || !onClaim} onClick={() => void claim()}>{tr(claiming ? "Claiming…" : "Claim")}</button>}
+    <HelpTip iconOnly label={tr("Achievement Details")}><p>{tr(item.description)}</p>
       {item.unlocked && <p>{item.unlockedAt ? <>{tr("Unlocked")}: <time dateTime={item.unlockedAt}>{item.unlockedAt.slice(0, 10)}</time></> : tr("Unlock date not recorded")}</p>}
       {item.reward && <p>{tr("Recognition")}: {tr(item.reward)}</p>}
       {item.provenance && <p>{tr(item.provenance.mode)} · {item.provenance.humanSeats} {tr("humans")} · {item.provenance.botSeats} {tr("Bots")}</p>}
-    </details>
+    </HelpTip></div>
+    {claimError && <p className="achievement-claim-error" role="alert">{tr(claimError)}</p>}
   </article>;
 }
 
-function JourneyScoreCard({ title, kpi, unit, highlight, explanation, action, onAction, secondary }: { title: string; kpi: string; unit: string; highlight: string; explanation: string; action: string; onAction: () => void; secondary?: string }) {
-  return <article className={`journey-score-card journey-score-${title.toLowerCase()}`} aria-label={tr(title)}>
-    <h2>{tr(title)}</h2>
+function JourneyScoreCard({ claimableCount = 0, active, title, description, kpi, unit, highlight, explanation, action, onAction, secondary }: { claimableCount?: number; active: boolean; title: string; description: string; kpi: string; unit: string; highlight: string; explanation: string; action: string; onAction: () => void; secondary?: string }) {
+  const earned = highlight !== "No achievements yet";
+  const id = title.toLowerCase();
+  return <article className={`journey-score-card journey-score-${id}${active ? " is-selected" : ""}`} role="presentation">
+    <button type="button" className="journey-score-tab" id={`journey-collection-${id}`} role="tab" aria-label={tr(title)} aria-selected={active} aria-controls={`journey-collection-panel-${id}`} tabIndex={active ? 0 : -1} onClick={onAction} onKeyDown={event => {
+      const ids = ["legacy", "skill", "highlights"];
+      const index = ids.indexOf(id);
+      const nextIndex = event.key === "ArrowRight" ? (index + 1) % 3 : event.key === "ArrowLeft" ? (index + 2) % 3 : event.key === "Home" ? 0 : event.key === "End" ? 2 : -1;
+      if (nextIndex < 0) return;
+      event.preventDefault();
+      const target = document.getElementById(`journey-collection-${ids[nextIndex]}`);
+      target?.click(); target?.focus();
+    }} />
+    <div className="journey-score-heading"><h2>{tr(title)}{claimableCount > 0 && <span className="claimable-count" aria-label={`${claimableCount} rewards to claim`}>{claimableCount}</span>}</h2><HelpTip iconOnly className="journey-score-info" label={tr(`About ${title}`)}><p className="journey-score-explanation">{tr(explanation)}</p></HelpTip></div>
+    <p className="journey-score-description">{tr(description)}</p>
     <p className="journey-score-kpi"><strong>{kpi}</strong>{" "}<span>{tr(unit)}</span></p>
-    {secondary && <span className="journey-score-secondary">{secondary}</span>}
-    <p className="journey-score-highlight">{tr(highlight)}</p>
-    <details className="journey-score-info"><summary>{tr("Achievement details")}</summary><p className="journey-score-explanation">{tr(explanation)}</p></details>
-    <button className="secondary-action" onClick={onAction}>{tr(action)}</button>
+    <span className="journey-score-secondary" aria-hidden={!secondary}>{secondary || "\u00a0"}</span>
+    <div className="journey-milestone"><small>{tr("Latest Achievement")}</small><p className="journey-score-highlight"><span className="journey-milestone-icon" aria-hidden="true">{earned ? "◆" : "◇"}</span>{tr(highlight)}</p></div>
+    <div className="journey-milestone journey-milestone-next"><small>{tr("Next Achievement")}</small><div className="journey-next-label"><span className="journey-milestone-icon" aria-hidden="true">◇</span><span>{tr(action.replace(/^Next: /, ""))}</span><span aria-hidden="true">→</span></div></div>
   </article>;
 }
 

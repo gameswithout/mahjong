@@ -17,7 +17,7 @@ function mount(includeChronicle = false) {
     chronicle={<JourneyScreen embedded view="chronicle" {...fixture} onClose={() => undefined} />}
     social="Social" store="Store" />{includeChronicle && <div id="retained-chronicle"><JourneyScreen embedded view="chronicle" {...fixture} onClose={() => undefined} /></div>}</>));
   cleanup = () => { act(() => root.unmount()); host.remove(); };
-  const click = (text: string) => { const button = [...host.querySelectorAll("button")].find((item) => item.textContent === text)!; expect(button).toBeTruthy(); act(() => button.click()); };
+  const click = (text: string) => { const button = [...host.querySelectorAll("button")].find((item) => item.textContent === text || item.getAttribute("aria-label") === text)!; expect(button).toBeTruthy(); act(() => button.click()); };
   return { host, click, fixture };
 }
 it("switches collections and never renders proposed achievements as unlocked", () => {
@@ -56,7 +56,7 @@ it("viewing an older earned chapter never downgrades the player's public preview
   const { host, click } = mount(true);
   act(() => host.querySelector<HTMLButtonElement>(".journey-chapters button")!.click());
   expect(host.querySelector(".journey-chronicle-copy h3")?.textContent).toBe("First Seat");
-  expect(host.querySelector(".journey-score-legacy .journey-score-highlight")?.textContent).toBe("Table Regular");
+  expect(host.querySelector(".journey-score-legacy .journey-score-highlight")?.textContent).toContain("Table Regular");
   click("Preview public profile");
   expect(host.querySelector('dialog [role="img"]')?.getAttribute("aria-label")).toBe("Living Chronicle: Familiar Table");
 });
@@ -65,12 +65,12 @@ it("routes dimension actions to their collections and omits XP-based Legacy leve
   const { host, click } = mount();
   expect(host.querySelector(".journey-scoreboard")?.textContent).not.toContain("XP");
   expect(host.querySelector(".journey-score-prestige")).toBeNull();
-  click("Explore Highlight achievements");
+  click("Highlights");
   expect(host.querySelector<HTMLElement>("#journey-collection-panel-highlights")!.hidden).toBe(false);
   expect(host.querySelector(".journey-score-highlights .journey-score-kpi strong")?.textContent).toBe("—");
-  click("Next: First Ranked Victory");
+  click("Skill");
   expect(host.querySelector<HTMLElement>("#journey-collection-panel-skill")!.hidden).toBe(false);
-  click("Next: Familiar Face · 38 hands to go");
+  click("Legacy");
   expect(host.querySelector<HTMLElement>("#journey-collection-panel-legacy")!.hidden).toBe(false);
 });
 
@@ -91,4 +91,57 @@ it("filters completed and incomplete achievements without changing saved progres
   expect(panel().querySelectorAll(".journey-scroll-controls button")).toHaveLength(2);
   click("Completed"); click("Skill");
   expect(host.querySelector("#journey-collection-panel-skill")?.textContent).toContain("No completed Skill achievements yet.");
+});
+
+it("labels milestone roles and opens terminology help without expanding the toolbar", () => {
+ const { host } = mount();
+ const cards = host.querySelectorAll(".journey-score-card");
+ for (const card of cards) {
+   expect(card.querySelector(".journey-score-description")).not.toBeNull();
+   expect(card.textContent).toContain("Latest Achievement");
+   expect(card.textContent).toContain("Next Achievement");
+ }
+ const tip = host.querySelector<HTMLDetailsElement>(".journey-terms.help-tip")!;
+ expect(tip.querySelector("summary")?.getAttribute("aria-label")).toBe("Hands & Rotations");
+ const parent = tip.parentElement;
+ act(() => { tip.open = true; tip.dispatchEvent(new Event("toggle")); });
+ expect(tip.querySelector(".ui-popover")?.textContent).toContain("A hand is one deal");
+ expect(tip.parentElement).toBe(parent);
+ act(() => document.body.dispatchEvent(new Event("pointerdown", { bubbles: true })));
+ expect(tip.open).toBe(false);
+});
+
+it("uses the three overview boxes as the only collection tabs with keyboard navigation", () => {
+ const { host } = mount();
+ const combined = host.querySelector(".journey-achievements-combined")!;
+ expect(combined.querySelectorAll('[role="tab"]')).toHaveLength(3);
+ expect(combined.querySelector(".journey-collection-tabs")).toBeNull();
+ expect(host.querySelector("#journey-collections-title")).toBeNull();
+ const legacy = host.querySelector<HTMLButtonElement>("#journey-collection-legacy")!;
+ const skill = host.querySelector<HTMLButtonElement>("#journey-collection-skill")!;
+ act(() => legacy.dispatchEvent(new KeyboardEvent("keydown", {key:"ArrowRight",bubbles:true})));
+ expect(skill.getAttribute("aria-selected")).toBe("true");
+ expect(document.activeElement).toBe(skill);
+ expect(host.querySelector<HTMLElement>("#journey-collection-panel-skill")!.hidden).toBe(false);
+ expect(host.querySelector<HTMLElement>("#journey-collection-panel-legacy")!.hidden).toBe(true);
+ act(() => skill.dispatchEvent(new KeyboardEvent("keydown", {key:"End",bubbles:true})));
+ expect(host.querySelector("#journey-collection-highlights")?.getAttribute("aria-selected")).toBe("true");
+});
+
+it("previews an earned tile, counts it as claimable, and removes the count after server confirmation", async () => {
+ const host=document.createElement("div"); document.body.append(host); const root=createRoot(host);
+ const claim=async()=>{ render(true); };
+ const render=(claimed:boolean)=>root.render(<JourneyScreen embedded {...journeyFixture(3)} referral={{count:8,unlocked:true,claimed}} onClaimReward={claim} onClose={()=>undefined}/>);
+ act(()=>render(false));
+ expect(host.querySelector(".journey-score-legacy .claimable-count")?.textContent).toBe("1");
+ expect(host.querySelector('.achievement-reward-preview [role="img"]')?.getAttribute("aria-label")).toBe("Friend of Mahjong tile");
+ const row=host.querySelector(".achievement-reward-preview")!.closest("article")!;
+ const actions=row.querySelector(".achievement-row-actions")!;
+ const tip=actions.querySelector<HTMLDetailsElement>("details")!;
+ act(()=>{tip.open=true;tip.dispatchEvent(new Event("toggle"));});
+ expect(row.querySelector(".achievement-row-actions")).toBe(actions);
+ await act(async()=>row.querySelector<HTMLButtonElement>(".achievement-claim")!.click());
+ expect(host.querySelector(".journey-score-legacy .claimable-count")).toBeNull();
+ expect(host.querySelector(".achievement-reward-preview")?.textContent).toContain("Claimed");
+ act(()=>root.unmount());host.remove();
 });

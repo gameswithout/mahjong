@@ -112,11 +112,7 @@ export function PartyPanel({
         <h2 id="party-title">
           {complete ? t("party.tableComplete") : t("party.title")}
         </h2>
-        <span>
-          {state.status === "ready"
-            ? `${seatedCount(state.party)} / 4`
-            : t("party.upToFour")}
-        </span>
+        {state.status === "ready" && <span>{`${seatedCount(state.party)} / 4`}</span>}
       </div>
       <p className="sr-only" role="status">
         {celebrate ? t("party.tableComplete") : ""}

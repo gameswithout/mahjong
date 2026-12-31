@@ -16,6 +16,12 @@ import (
 
 var ErrIdentityConfiguration = errors.New("referral identity verification is not configured")
 
+var ErrRewardNotEligible = errors.New("reward not eligible")
+
+type RewardRepository interface {
+	ClaimReferralReward(context.Context, string) (Status, error)
+}
+
 const Target = 8
 const TileID = "friend-of-mahjong"
 
@@ -27,6 +33,8 @@ type ReferralNotice struct {
 }
 
 type Status struct {
+	Claimed            bool             `json:"claimed"`
+	ClaimedAt          *time.Time       `json:"claimed_at,omitempty"`
 	Notifications      []ReferralNotice `json:"notifications,omitempty"`
 	Code               string           `json:"code"`
 	Count              int              `json:"count"`
@@ -66,7 +74,7 @@ func (h Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	action := strings.TrimPrefix(r.URL.Path[at:], path)
-	if action != "capture" && action != "status" && action != "claim" {
+	if action != "capture" && action != "status" && action != "claim" && action != "reward" {
 		http.NotFound(w, r)
 		return
 	}
@@ -124,6 +132,24 @@ func (h Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	if strings.TrimSpace(profile.Email) == "" || !profile.Verified {
 		fail(w, 403, "A verified full account is required.")
+		return
+	}
+	if action == "reward" {
+		repo, ok := h.Repo.(RewardRepository)
+		if !ok {
+			fail(w, 503, "Reward claims are unavailable.")
+			return
+		}
+		result, err := repo.ClaimReferralReward(r.Context(), user)
+		if errors.Is(err, ErrRewardNotEligible) {
+			fail(w, 409, "Complete eight verified referrals before claiming.")
+			return
+		}
+		if err != nil {
+			fail(w, 503, "Reward could not be claimed. Please retry.")
+			return
+		}
+		respond(w, result)
 		return
 	}
 	if action == "claim" {

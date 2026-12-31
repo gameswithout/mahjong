@@ -48,13 +48,13 @@ describe("focused Journey sections", () => {
   it("welcomes first-time and unconnected players without inventing saved progress", () => {
     const html = renderToStaticMarkup(<JourneyScreen onClose={vi.fn()} />);
     expect(html).not.toContain("Your Journey is just beginning");
-    expect(html).toContain("Next: First Ranked Victory");
+    expect(html).toContain("First Ranked Victory");
     expect(html).not.toContain("Your Journey is unavailable");
     const node = document.createElement("div"); node.innerHTML = html;
     expect(node.querySelector(".journey-score-legacy .journey-score-kpi strong")?.textContent).toBe("—");
     const empty = renderToStaticMarkup(<JourneyScreen {...journeyFixture(0)} onClose={vi.fn()} />);
     expect(empty).not.toContain("Your Journey is just beginning");
-    expect(empty).toContain("Your first seat awaits");
+    expect(empty).toContain("No achievements yet");
   });
   it("uses a compact earned lifetime tag, not a sixty-year milestone ladder", () => {
     const node = render();

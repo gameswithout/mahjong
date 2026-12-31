@@ -15,3 +15,13 @@ it("renews an expired game session once before loading referral progress", async
  const client=referralClient("https://service.test","ns",()=>token,fetcher,refresh);
  expect((await client.sync()).count).toBe(0);expect(refresh).toHaveBeenCalledOnce();expect(fetcher.mock.calls[1][1].headers.Authorization).toBe("Bearer renewed");
 });
+
+it("claims the reward through the authenticated server endpoint without client eligibility fields", async () => {
+ const fetcher=vi.fn().mockResolvedValue(new Response(JSON.stringify({count:8,unlocked:true,claimed:true,tile_id:"friend-of-mahjong"})));
+ const client=referralClient("https://service.test","ns",()=>"caller-token",fetcher);
+ expect((await client.claimReward()).claimed).toBe(true);
+ expect(fetcher.mock.calls[0][0]).toBe("https://service.test/v1/namespaces/ns/referrals/reward");
+ expect(fetcher.mock.calls[0][1].method).toBe("POST");
+ expect(fetcher.mock.calls[0][1].headers.Authorization).toBe("Bearer caller-token");
+ expect(fetcher.mock.calls[0][1].body).toBe("{}");
+});

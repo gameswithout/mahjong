@@ -13,7 +13,8 @@ const menuTabs: { id: MenuTab; label: string }[] = [
   { id: "store", label: "Store" },
 ];
 
-export function MainMenuTabs({ journey, inventory, chronicle, social, store, invites, history, onSelect }: {
+export function MainMenuTabs({ journey, inventory, chronicle, social, store, invites, history, claimableCount = 0, onSelect }: {
+  claimableCount?: number;
   journey: ReactNode;
   history?: ReactNode;
   inventory?: ReactNode;
@@ -37,7 +38,7 @@ export function MainMenuTabs({ journey, inventory, chronicle, social, store, inv
           const next = event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1 : delta ? (index + delta + tabs.length) % tabs.length : -1;
           if (next < 0) return;
           event.preventDefault(); select(tabs[next].id); refs.current[next]?.focus();
-        }}>{tr(tab.label)}</button>)}
+        }}>{tr(tab.label)}{tab.id === "journey" && claimableCount > 0 && <span className="claimable-count" aria-label={`${claimableCount} rewards to claim`}>{claimableCount}</span>}</button>)}
     </div>
     {tabs.map((tab) => <div key={tab.id} role="tabpanel" id={`menu-panel-${tab.id}`} aria-labelledby={`menu-tab-${tab.id}`}
       hidden={selected !== tab.id} tabIndex={0} className="main-menu-tab-content">

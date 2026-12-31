@@ -712,8 +712,8 @@ export function App(
   useEffect(() => {
     if (state.status !== "signed_in") return;
     const founderTileUnlocked = storeState.status === "ready" && storeState.pack.owned;
-    setPlayerProfile(loadPlayerProfile(state.userId, isGuestAccount, founderTileUnlocked, referralState.status === "ready" && referralState.data.unlocked));
-  }, [state.status, state.status === "signed_in" ? state.userId : null, isGuestAccount, storeState, referralState.status === "ready" && referralState.data.unlocked]);
+    setPlayerProfile(loadPlayerProfile(state.userId, isGuestAccount, founderTileUnlocked, referralState.status === "ready" && referralState.data.claimed === true));
+  }, [state.status, state.status === "signed_in" ? state.userId : null, isGuestAccount, storeState, referralState.status === "ready" && referralState.data.claimed === true]);
 
   const settingsRequestRef = useRef(0);
   const statisticsRequestRef = useRef(0);
@@ -3912,6 +3912,7 @@ export function App(
         <JourneyScreen
           historySocial={state.status === "signed_in" && !isGuestAccount ? { ownUserId: state.userId, state: friendsState, onAdd: id => mutateFriends(c => c.sendRequest(id)), onAccept: id => mutateFriends(c => c.accept(id)) } : undefined}
           referral={referralState.status === "ready" ? referralState.data : undefined}
+    onClaimReward={claimAchievementReward}
           journey={progressionState.snapshot.progression.journey}
           progression={progressionState.snapshot.progression}
           profile={playerProfile}
@@ -3919,7 +3920,7 @@ export function App(
     matches={statisticsState.status === "ready" ? statisticsState.history : []}
     historyStatus={statisticsState.status === "idle" ? "loading" : statisticsState.status}
     onRetryHistory={() => void loadStatistics()}
-          inventory={storeState.status === "ready" ? [...founderCosmetics(storeState.pack.owned), ...(referralState.status === "ready" && referralState.data.unlocked ? [{ id: "friend-of-mahjong", name: "Friend of Mahjong tile", type: "profile_tile" as const, source: "8 verified friend sign-ups", owned: true, compatibleDisplays: ["showcase" as const] }] : [])] : undefined}
+          inventory={storeState.status === "ready" ? [...founderCosmetics(storeState.pack.owned), ...(referralState.status === "ready" && referralState.data.claimed === true ? [{ id: "friend-of-mahjong", name: "Friend of Mahjong tile", type: "profile_tile" as const, source: "8 verified friend sign-ups", owned: true, compatibleDisplays: ["showcase" as const] }] : [])] : undefined}
           inventoryStatus={storeState.status}
           onRefreshInventory={() => void loadStore()}
           onCustomize={() => { setProgressionOpen(false); setProfileEditorOpen(true); }}
@@ -4352,11 +4353,18 @@ export function App(
     connectLobbyAfterSignIn(identity.userId);
   }
 
+  async function claimAchievementReward(id: string) {
+    if (id !== "friend-of-mahjong") throw new Error("This reward is not available yet.");
+    const data = await invitesClient.claimReward();
+    setReferralState({ status: "ready", data });
+  }
+
   const menuJourney = (view: "history" | "journey" | "inventory" | "chronicle") => <JourneyScreen
           historySocial={state.status === "signed_in" && !isGuestAccount ? { ownUserId: state.userId, state: friendsState, onAdd: id => mutateFriends(c => c.sendRequest(id)), onAccept: id => mutateFriends(c => c.accept(id)) } : undefined}
     view={view}
     embedded
     referral={referralState.status === "ready" ? referralState.data : undefined}
+    onClaimReward={claimAchievementReward}
     journey={progressionState.status === "ready" ? progressionState.snapshot.progression.journey : undefined}
     progression={progressionState.status === "ready" ? progressionState.snapshot.progression : undefined}
     profile={playerProfile}
@@ -4364,7 +4372,7 @@ export function App(
     matches={statisticsState.status === "ready" ? statisticsState.history : []}
     historyStatus={statisticsState.status === "idle" ? "loading" : statisticsState.status}
     onRetryHistory={() => void loadStatistics()}
-    inventory={storeState.status === "ready" ? [...founderCosmetics(storeState.pack.owned), ...(referralState.status === "ready" && referralState.data.unlocked ? [{ id: "friend-of-mahjong", name: "Friend of Mahjong tile", type: "profile_tile" as const, source: "8 verified friend sign-ups", owned: true, compatibleDisplays: ["showcase" as const] }] : [])] : undefined}
+    inventory={storeState.status === "ready" ? [...founderCosmetics(storeState.pack.owned), ...(referralState.status === "ready" && referralState.data.claimed === true ? [{ id: "friend-of-mahjong", name: "Friend of Mahjong tile", type: "profile_tile" as const, source: "8 verified friend sign-ups", owned: true, compatibleDisplays: ["showcase" as const] }] : [])] : undefined}
     inventoryStatus={storeState.status}
     loadState={progressionState.status === "idle" ? "loading" : progressionState.status}
     onRetry={() => void loadProgression()}
@@ -4424,7 +4432,7 @@ export function App(
                       guest={isGuestAccount}
                       onChange={updatePlayerProfile}
                       founderTileUnlocked={storeState.status === "ready" && storeState.pack.owned}
-                      friendTileUnlocked={referralState.status === "ready" && referralState.data.unlocked}
+                      friendTileUnlocked={referralState.status === "ready" && referralState.data.claimed === true}
                     />
                     {isGuestAccount && <button className="secondary-action" onClick={() => setAccountUpgradeOpen(true)}>{t("header.createAccount")}</button>}
                   </>} />
@@ -4544,7 +4552,7 @@ export function App(
                   unrankedStatus={unrankedState.message ?? (casualParty && casualParty.leaderId !== state.userId ? "Your party leader starts Casual matchmaking for everyone." : undefined)}
                   onCancelUnranked={unrankedState.message === "Looking for players…" ? () => unrankedRequestRef.current?.abort() : undefined}
                   rankedBalance={<div className="main-menu-jade" aria-label={t("header.walletLabel")}><span aria-hidden="true" data-artwork-id="menu-jade-icon">◆</span> <strong>{jadeState.status === "ready" ? formatNumber(jadeState.account.available) : jadeState.status === "loading" ? "…" : t("common.unavailable")}</strong> {t("common.jade")}</div>}
-                  invitePanel={<InviteFriends state={referralState} guest={isGuestAccount} onRetry={() => void loadReferrals()} onEquip={() => setProfileEditorOpen(true)} signIn={<button type="button" className="secondary-action" onClick={() => setAccountUpgradeOpen(true)}>Sign in to invite friends</button>} />}
+                  invitePanel={<InviteFriends onClaim={() => claimAchievementReward("friend-of-mahjong")} state={referralState} guest={isGuestAccount} onRetry={() => void loadReferrals()} onEquip={() => setProfileEditorOpen(true)} signIn={<button type="button" className="secondary-action" onClick={() => setAccountUpgradeOpen(true)}>Sign in to invite friends</button>} />}
                   rankedSeasonLocked={alphaCasualOnly}
                   onPlayRanked={() => void findRotationTable()}
                   rankedBusy={matchmakingModeRef.current === "full_rotation" && matchmakingBlocksSessionActions}
@@ -4700,6 +4708,7 @@ export function App(
 
 
                 <MainMenuTabs
+                  claimableCount={referralState.status === "ready" && referralState.data.unlocked && !referralState.data.claimed ? 1 : 0}
                   history={menuJourney("history")}
                   onSelect={(tab) => { if (tab === "history") void loadStatistics(); if (tab === "store" || tab === "inventory") void loadStore(); if (tab === "invites" || tab === "inventory") void loadReferrals(); }}
                   journey={menuJourney("journey")}

@@ -15,8 +15,9 @@ function QueueTimer({ active, ranked = false }: { active: boolean; ranked?: bool
   return <p className="game-mode-timer" aria-label={active ? "Matchmaking duration" : undefined}>{active ? `${duration} elapsed${ranked ? " · 2:00 maximum" : ""}` : "\u00a0"}</p>;
 }
 
-export function GameModeMenu({ partyPanel, friendsPanel, invitePanel, rankedSeasonLocked = false, partyComplete = false, onPlayRanked, rankedBusy = false, rankedUnavailable = false, rankedStatus, rankedBalance, onCancelRanked, onPlayUnranked, unrankedBusy = false, unrankedUnavailable = false, unrankedStatus, onCancelUnranked }: {
+export function GameModeMenu({ partyPanel, friendsPanel, invitePanel, showRanked = false, rankedSeasonLocked = false, partyComplete = false, onPlayRanked, rankedBusy = false, rankedUnavailable = false, rankedStatus, rankedBalance, onCancelRanked, onPlayUnranked, unrankedBusy = false, unrankedUnavailable = false, unrankedStatus, onCancelUnranked }: {
   invitePanel?: ReactNode;
+  showRanked?: boolean;
   rankedSeasonLocked?: boolean;
   partyComplete?: boolean;
   partyPanel?: ReactNode;
@@ -58,7 +59,7 @@ export function GameModeMenu({ partyPanel, friendsPanel, invitePanel, rankedSeas
         </div>
         </section>
         {invitePanel && <section className="game-mode-invites game-mode-card" aria-label="Invite Friends">{invitePanel}</section>}
-        <section className="game-mode-card game-mode-direct ranked-leaderboard-card" aria-labelledby="ranked-title">
+        <section hidden={!showRanked} className="game-mode-card game-mode-direct ranked-leaderboard-card" aria-labelledby="ranked-title">
         <div className="mode-card-layout">
         <div className="mode-play-pane">
           <h2 id="ranked-title">{tr("Ranked Play")}</h2>

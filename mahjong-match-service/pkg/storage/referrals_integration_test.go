@@ -24,6 +24,9 @@ func TestReferralConversionsAreUniqueAndAwardAtEight(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	if _, err := p.ClaimReferralReward(ctx, owner); err == nil {
+		t.Fatal("unearned reward could be claimed")
+	}
 	ticket, err := p.CaptureReferral(ctx, s.Code)
 	if err != nil {
 		t.Fatal(err)
@@ -63,6 +66,17 @@ func TestReferralConversionsAreUniqueAndAwardAtEight(t *testing.T) {
 	final, err := p.ReferralStatus(ctx, owner)
 	if err != nil || final.Count != 8 || !final.Unlocked || final.UnlockedAt == nil {
 		t.Fatalf("%+v %v", final, err)
+	}
+	if final.Claimed {
+		t.Fatal("eligible reward was claimed automatically")
+	}
+	claimed, err := p.ClaimReferralReward(ctx, owner)
+	if err != nil || !claimed.Claimed || claimed.ClaimedAt == nil {
+		t.Fatalf("claim: %+v %v", claimed, err)
+	}
+	again, err := p.ClaimReferralReward(ctx, owner)
+	if err != nil || !again.ClaimedAt.Equal(*claimed.ClaimedAt) {
+		t.Fatal("retry changed claim time")
 	}
 	before := *final.UnlockedAt
 	ticket3, _ := p.CaptureReferral(ctx, s.Code)

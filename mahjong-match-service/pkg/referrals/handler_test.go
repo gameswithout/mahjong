@@ -118,3 +118,37 @@ func TestIdentityFailureReferenceDoesNotExposePrivateError(t *testing.T) {
 		}
 	}
 }
+
+type rewardRepo struct {
+	fakeRepo
+	eligible bool
+	claimed  bool
+}
+
+func (r *rewardRepo) ClaimReferralReward(_ context.Context, user string) (Status, error) {
+	r.user = user
+	if !r.eligible {
+		return Status{}, ErrRewardNotEligible
+	}
+	r.claimed = true
+	return Status{Count: 8, Unlocked: true, Claimed: true, TileID: TileID}, nil
+}
+func TestRewardClaimUsesAuthenticatedIdentityAndEligibility(t *testing.T) {
+	for _, eligible := range []bool{false, true} {
+		repo := &rewardRepo{eligible: eligible}
+		h := Handler{Namespace: "ns", Repo: repo, Authenticate: func(*http.Request) (string, error) { return "caller", nil }, Profile: func(*http.Request) (Profile, error) {
+			return Profile{UserID: "caller", Email: "test@example.test", Verified: true}, nil
+		}}
+		for attempt := 0; attempt < 2; attempt++ {
+			w := httptest.NewRecorder()
+			h.ServeHTTP(w, httptest.NewRequest("POST", "/v1/namespaces/ns/referrals/reward", strings.NewReader(`{"userId":"forged"}`)))
+			want := 409
+			if eligible {
+				want = 200
+			}
+			if w.Code != want || repo.user != "caller" || repo.claimed != eligible {
+				t.Fatalf("code=%d repo=%+v body=%s", w.Code, repo, w.Body.String())
+			}
+		}
+	}
+}

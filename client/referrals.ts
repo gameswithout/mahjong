@@ -1,5 +1,6 @@
 export interface ReferralNotice { id: string; friend_id: string; inviter: boolean; created_at: string }
 export interface ReferralStatus {
+ claimed?: boolean; claimed_at?: string;
  notifications?: ReferralNotice[];
   code: string; count: number; target: number; unlocked: boolean; unlocked_at?: string; tile_id: string; friendships_pending?: number;
 }
@@ -52,6 +53,7 @@ export function referralClient(base: string, namespace: string, token: () => str
   }
   return {
     capture,
+    claimReward: () => request<ReferralStatus>("reward", {}),
     async sync(): Promise<ReferralStatus> {
       await capture();
       const value = pending();

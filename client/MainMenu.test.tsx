@@ -93,3 +93,11 @@ it("opens account options before profile customization and supports sign out", (
  const signout=[...host.querySelectorAll("button")].find(b=>b.textContent==="Sign Out")!;
  act(()=>signout.click());expect(signOut).toHaveBeenCalledOnce();
 });
+
+it("signals claimable rewards on Journey while another tab is active", () => {
+ const host=document.createElement("div");const root=createRoot(host);
+ act(()=>root.render(<MainMenuTabs history="History" journey="Journey" store="Store" claimableCount={2}/>));
+ cleanup=()=>act(()=>root.unmount());
+ expect(host.querySelector("#menu-tab-journey .claimable-count")?.textContent).toBe("2");
+ expect(host.querySelector("#menu-tab-history")?.getAttribute("aria-selected")).toBe("true");
+});

@@ -96,3 +96,12 @@ it("locks Ranked for Seasons and promotes invites immediately after Casual", () 
  expect(casual.nextElementSibling?.nextElementSibling?.classList.contains("ranked-leaderboard-card")).toBe(true);
  act(()=>root.unmount());
 });
+
+it("hides the Ranked card by default while retaining the future implementation", () => {
+ const host = document.createElement("div"); const root = createRoot(host);
+ act(() => root.render(<GameModeMenu onPlayUnranked={vi.fn()} onPlayRanked={vi.fn()} />));
+ expect(host.querySelector<HTMLElement>(".ranked-leaderboard-card")?.hidden).toBe(true);
+ act(() => root.render(<GameModeMenu showRanked onPlayUnranked={vi.fn()} onPlayRanked={vi.fn()} />));
+ expect(host.querySelector<HTMLElement>(".ranked-leaderboard-card")?.hidden).toBe(false);
+ act(() => root.unmount());
+});

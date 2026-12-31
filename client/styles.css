@@ -6061,3 +6061,79 @@ h1 {
 .account-menu-options button, .friends-function-options button { color: var(--ui-control-text); font-size: 13px; font-weight: 500; border-radius: 6px; padding: 10px 12px; }
 .ui-settings .language-selector { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; box-sizing: border-box; border: 0; border-radius: 0; padding: 0; background: transparent; color: var(--ui-control-text); }
 .ui-settings .language-selector select { min-width: 160px; }
+
+/* Notification inbox: stationary header, bounded message list, separate bubbles. */
+.main-menu-header .notification-center { width: min(380px, calc(100vw - 40px)); padding: 16px; box-sizing: border-box; overflow: hidden; max-height: none; background: var(--ui-panel); border: 1px solid var(--ui-control-border); border-radius: 14px; }
+.notification-center .notification-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 12px; }
+.notification-center .notification-heading > strong { font-size: 18px; }
+.notification-center .notification-list { display: grid; gap: 12px; max-height: min(420px, 55dvh); overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; padding: 2px 6px 2px 2px; margin: 0; }
+.notification-center .notification-bubble { display: block; min-width: 0; background: #ffffff05; border: 1px solid #c5d1ca25; border-radius: 14px 14px 14px 4px; padding: 14px; overflow-wrap: anywhere; }
+.notification-center .notification-bubble.is-unread { background: #ffffff0c; border-color: #c5d1ca60; box-shadow: inset 3px 0 0 var(--mahjong-gold); }
+.notification-message-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.notification-message-heading > strong { font-size: 14px; font-weight: 600; }
+.notification-center .notification-read-state { color: #bacbc6; font-size: 11px; white-space: nowrap; }
+.notification-center .is-unread .notification-read-state { color: var(--mahjong-gold); }
+.notification-center p { font-size: 13px; line-height: 1.55; margin: 8px 0 12px; color: #d4dfd8; }
+.notification-center time { display: inline-block; font-size: 11px; }
+.notification-center .text-action { color: var(--ui-control-text); background: transparent; border: 0; border-radius: 6px; padding: 6px 4px; font-size: 12px; font-weight: 500; }
+.notification-center .notification-mark-read { display: block; margin-top: 8px; }
+.notification-center .notification-actions button { color: var(--ui-control-text); background: #ffffff05; border: 1px solid var(--ui-control-border); border-radius: var(--ui-radius); font-size: 13px; font-weight: 500; padding: 8px 12px; }
+.notification-center :is(button, .notification-list):focus-visible { outline: 2px solid var(--mahjong-gold); outline-offset: 2px; }
+.ranked-leaderboard-card[hidden] { display: none !important; }
+.game-mode-invites .friend-invite-share { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.game-mode-invites .friend-invite-share > .secondary-action,
+.game-mode-invites .friend-invite-share .ui-control-text { height: 40px; min-height: 40px; min-width: 130px; box-sizing: border-box; padding: 10px 16px; font: inherit; font-size: 13px; font-weight: 500; line-height: 18px; }
+.game-mode-invites .friend-invite-share .invite-rules { margin: 0; }
+.friend-invite-reward { position: relative; }
+.game-mode-invites .friend-invite-reward { padding-right: 56px; }
+.game-mode-invites .friend-invite-reward .invite-refresh { position: absolute; right: 12px; top: 12px; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; min-height: 32px; padding: 0; border-radius: 50%; }
+.game-mode-invites .friend-invite-share > .secondary-action { margin: 0; }
+
+/* Help tips never participate in expanded layout; all use the shared popover. */
+.help-tip > summary.ui-control { color: var(--ui-control-text); font-weight: 500; }
+.help-tip > summary.help-tip-icon { width: 28px; height: 28px; min-height: 28px; border: 0; background: transparent; padding: 0; }
+.help-tip .ui-popover { text-transform: none; letter-spacing: normal; text-align: left; }
+.journey-screen .journey-achievement-card > .help-tip,
+.journey-screen .journey-achievement-card > .help-tip[open] { grid-column: 4; align-self: center; }
+.journey-screen .journey-achievement-card > .help-tip > summary { min-height: 36px; font-size: 12px; }
+.journey-screen .journey-score-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.journey-screen .journey-score-heading h2 { margin: 0; font-size: 16px; text-transform: none; letter-spacing: normal; color: var(--ui-control-text); }
+.journey-screen .journey-score-description { color: #bdcec6; font-size: 12px; margin: 4px 0 18px; }
+.journey-screen .journey-score-card .journey-score-kpi { margin: 0 0 4px; min-height: 38px; }
+.journey-screen .journey-score-secondary { min-height: 20px; margin: 0; font-size: 11px; color: #bdcec6; }
+.journey-screen .journey-milestone { margin-top: 18px; border-top: 1px solid #c5d1ca25; padding-top: 12px; }
+.journey-screen .journey-milestone > small { display: block; font-size: 11px; color: #bdcec6; margin-bottom: 8px; }
+.journey-screen .journey-score-card .journey-score-highlight { display: flex; align-items: center; gap: 8px; margin: 0; min-height: 32px; font-size: 13px; }
+.journey-milestone-icon { display: inline-grid; place-items: center; flex: none; width: 26px; height: 30px; border: 1px solid #f2c66d66; border-radius: 6px; color: var(--mahjong-gold); font-size: 18px; }
+.journey-screen .journey-milestone-next { margin-top: auto; padding-top: 12px; border-top: 0; }
+.journey-screen .journey-milestone-next > button { display: flex; align-items: center; gap: 8px; width: 100%; margin: 0; padding: 6px 0; background: transparent; border: 0; font-size: 13px; font-weight: 500; color: var(--ui-control-text); text-align: left; }
+.journey-screen .journey-milestone-next > button > span:last-child { margin-left: auto; }
+@media (max-width: 680px) { .journey-screen .journey-achievement-card > .help-tip, .journey-screen .journey-achievement-card > .help-tip[open] { grid-column: 2 / -1; } }
+.journey-screen .journey-achievement-card > .help-tip > summary.help-tip-icon { width: 28px; min-height: 28px; height: 28px; padding: 0; }
+
+/* Overview cards are the achievement tabs, attached to their shared list. */
+.journey-achievements-combined { border: 1px solid var(--ui-card-border); border-radius: 14px; overflow: visible; }
+.journey-screen .journey-achievements-combined .journey-scoreboard { margin: 0; border: 0; border-radius: 14px 14px 0 0; border-bottom: 1px solid var(--ui-card-border); }
+.journey-screen .journey-score-card { position: relative; }
+.journey-screen .journey-score-card.is-selected { background: #ffffff07; box-shadow: inset 0 -3px var(--mahjong-gold); }
+.journey-screen .journey-score-card > .journey-score-tab { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; margin: 0; border: 0; border-radius: 0; background: transparent; cursor: pointer; z-index: 1; }
+.journey-screen .journey-score-tab:hover { background: #ffffff04; }
+.journey-screen .journey-score-tab:focus-visible { outline: 2px solid var(--mahjong-gold); outline-offset: -4px; }
+.journey-screen .journey-score-card .help-tip { position: relative; z-index: 2; }
+.journey-screen .journey-next-label { display: flex; align-items: center; gap: 8px; padding: 6px 0; min-height: 30px; font-size: 13px; }
+.journey-next-label > span:last-child { margin-left: auto; }
+.journey-achievements-combined > .journey-list-toolbar { margin: 0; padding: 16px; }
+.journey-achievements-combined > .journey-list-panel { margin: 0 16px 16px; }
+.claimable-count { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; margin-left: 8px; border-radius: 999px; background: var(--mahjong-gold); color: #171c2c; font: 700 12px/1 sans-serif; vertical-align: middle; }
+.journey-screen .journey-achievement-card { grid-template-columns: 56px minmax(150px, 1fr) minmax(100px, 180px) 90px 100px; }
+.journey-screen .journey-achievement-card .achievement-reward-preview { grid-column: 4; display: flex; align-items: center; flex-direction: column; gap: 4px; font-size: 10px; text-align: center; }
+.achievement-reward-preview > .tile-face, .achievement-reward-preview > svg { width: 32px; height: 46px; }
+.journey-screen .journey-achievement-card .achievement-row-actions { grid-column: 5; display: flex; align-items: center; justify-content: flex-end; gap: 6px; min-height: 36px; }
+.achievement-row-actions > .help-tip { flex: 0 0 28px; width: 28px; height: 28px; position: relative; }
+.achievement-row-actions > .help-tip > summary.ui-control { width: 28px; height: 28px; min-height: 28px; padding: 0; margin: 0; }
+.journey-screen .achievement-claim { padding: 6px 10px; margin: 0; font-size: 12px; font-weight: 500; color: var(--ui-control-text); background: #ffffff08; border: 1px solid var(--ui-control-border); border-radius: 6px; }
+.journey-screen .achievement-claim-error { grid-column: 2 / -1; font-size: 12px; }
+@media (max-width: 680px) { .journey-screen .journey-achievement-card { grid-template-columns: 44px minmax(0, 1fr) 100px; } .journey-screen .journey-achievement-card .achievement-row-actions { grid-column: 3; grid-row: 1; } .journey-screen .journey-achievement-card .achievement-reward-preview { grid-column: 2; } }
+.achievement-reward-preview .friend-cosmetic-tile { width: 32px; height: 46px; min-width: 32px; padding: 4px; box-sizing: border-box; }
+.achievement-reward-preview .friend-cosmetic-tile > span { font-size: 24px; }
+.achievement-reward-preview .friend-cosmetic-tile > small { font-size: 8px; }

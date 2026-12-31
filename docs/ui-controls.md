@@ -8,3 +8,11 @@
 - Friend lists stay bounded and scroll internally. Referral links use a shrinking input column and an intrinsically sized Copy Link button; neither may overlap the reward panel.
 
 Menu icons use `MenuGlyph`: a hamburger for account/friend function menus, centered horizontal dots for contextual actions. SVG geometry avoids font baseline differences. All use the neutral control text color; gold is reserved for the hero action, progress, and focus. Settings has one lobby entry point in the account menu and uses the same green surfaces and compact neutral controls.
+
+## Help tips
+
+Use `HelpTip` for short explanations (category definitions, achievement metadata, and rules terminology). Use a neutral labeled button where the topic needs a name, or the shared info-circle beside a heading. Keep explanations short. The panel floats over content with a 320px maximum width, viewport bounds, neutral green surface, and body text. Opening it must never resize a card or row. Outside click, Escape, page scrolling, and opening another tip dismiss it. Keep focus visible and retain an accessible label for icon-only triggers. Use a dialog or dedicated page for longer workflows rather than putting forms into a help tip.
+
+Journey overview cards use the same order: category + explanation, primary metric, Latest Achievement, Next Achievement. Achievement marks share the outlined tile/diamond language with the collection list. Unavailable tracking stays a dash; no earned achievement is inferred from an unavailable rating.
+
+Achievement detail triggers sit in a fixed-size row action slot so opening and closing a popover does not move the trigger. Implemented cosmetic rewards include a tile preview and explicit claim state. Eligibility and claim persistence are separate server fields; only a confirmed claim enables equip. Journey and category badges count earned, unclaimed implemented rewards. Friend of Mahjong can also be claimed from Invite Friends. Proposed definitions and unimplemented cosmetic eligibility never create claim badges.

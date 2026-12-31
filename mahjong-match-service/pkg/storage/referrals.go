@@ -26,8 +26,9 @@ func (p *PostgreSQLStorage) ReferralStatus(ctx context.Context, user string) (re
 	if err != nil {
 		return result, err
 	}
-	err = p.pool.QueryRow(ctx, `SELECT c.code,(SELECT COUNT(*) FROM referral_conversions WHERE inviter=c.user_id),r.unlocked_at FROM referral_codes c LEFT JOIN referral_rewards r USING(user_id) WHERE c.user_id=$1`, user).Scan(&result.Code, &result.Count, &result.UnlockedAt)
+	err = p.pool.QueryRow(ctx, `SELECT c.code,(SELECT COUNT(*) FROM referral_conversions WHERE inviter=c.user_id),r.unlocked_at,r.claimed_at FROM referral_codes c LEFT JOIN referral_rewards r USING(user_id) WHERE c.user_id=$1`, user).Scan(&result.Code, &result.Count, &result.UnlockedAt, &result.ClaimedAt)
 	result.Unlocked = result.UnlockedAt != nil
+	result.Claimed = result.ClaimedAt != nil
 	if err != nil {
 		return result, err
 	}
@@ -146,4 +147,16 @@ func (p *PostgreSQLStorage) PendingReferralFriends(ctx context.Context, user str
 func (p *PostgreSQLStorage) MarkReferralFriendAdded(ctx context.Context, pair referrals.Friendship) error {
 	_, err := p.pool.Exec(ctx, `UPDATE referral_conversions SET friendship_added_at=NOW() WHERE invitee=$1 AND inviter=$2 AND friendship_added_at IS NULL`, pair.Invitee, pair.Inviter)
 	return err
+}
+
+// The server owns eligibility and records one durable claim, including retries.
+func (p *PostgreSQLStorage) ClaimReferralReward(ctx context.Context, user string) (referrals.Status, error) {
+	tag, err := p.pool.Exec(ctx, `UPDATE referral_rewards SET claimed_at=COALESCE(claimed_at,NOW()) WHERE user_id=$1 AND (SELECT COUNT(*) FROM referral_conversions WHERE inviter=$1)>=$2`, user, referrals.Target)
+	if err != nil {
+		return referrals.Status{}, err
+	}
+	if tag.RowsAffected() != 1 {
+		return referrals.Status{}, referrals.ErrRewardNotEligible
+	}
+	return p.ReferralStatus(ctx, user)
 }
