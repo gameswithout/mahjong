@@ -6,7 +6,6 @@ import type { MatchCommandRequest, SeatView } from "../protocol/envelope";
 import type { BrowserIam } from "./iam";
 import { JadeError } from "./jade";
 import { MatchHistoryError } from "./match-history";
-import { simulateRotation, useProgressionSimulation } from "./progression-simulator";
 import { savedMatchReviewIds } from "./match-reviews";
 import { MatchRuntimeError } from "./match-runtime";
 import { PlayerStatsError, summarisePlayerStats } from "./player-stats";
@@ -365,21 +364,22 @@ describe("App Practice journey", () => {
     const clearSession = vi.fn();
     const iam = {
       restoreRememberedSession: vi.fn().mockResolvedValue({ userId: "same-player", isGuest: false }),
+      loginAsGuest: vi.fn().mockResolvedValue({ userId: "guest-1", isGuest: true }),
       clearSession, getAuthenticatedSdk: vi.fn().mockReturnValue({}), getAccessToken: vi.fn().mockReturnValue("token"),
     } as unknown as BrowserIam;
     act(() => root.render(<App iam={iam} />));
     await vi.waitFor(() => expect(container.textContent).toContain("Play Mahjong"));
     expect(iam.restoreRememberedSession).toHaveBeenCalledOnce();
-    act(() => simulateRotation("Unranked", true, () => 0));
-    expect(container.textContent).toContain("Simulation Preview");
+    await clickAndFlush(container, "Simulate Casual Win");
+    await vi.waitFor(() => expect(container.textContent).toContain("Simulation Preview"));
     const signOut = [...container.querySelectorAll<HTMLButtonElement>(".account-menu button")].find(button => button.textContent === "Sign Out")!;
     await act(async () => { signOut.click(); });
     expect(container.querySelector("#email-code-address")).not.toBeNull();
-    let simulation: ReturnType<typeof useProgressionSimulation>;
-    function SimulationProbe() { simulation = useProgressionSimulation(); return null; }
-    act(() => root.render(<SimulationProbe />));
-    expect(simulation!).toBeUndefined();
     expect(clearSession).toHaveBeenCalledOnce();
+    await clickAndFlush(container, "Continue as Guest");
+    await vi.waitFor(() => expect(container.textContent).toContain("Play Mahjong"));
+    expect(container.textContent).not.toContain("Simulation Preview");
+    expect(container.textContent).not.toContain("Exit and reset simulation");
   });
 
   it("restores a remembered email identity before an old guest match pointer", async () => {
