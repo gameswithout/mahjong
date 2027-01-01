@@ -6211,7 +6211,7 @@ button.reward-preview:disabled { cursor: wait; opacity: .65; }
 .inventory-grid .inventory-item { position: relative; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 20px 12px 16px; text-align: center; border-color: var(--ui-card-border); }
 .inventory-item-art { display: grid; place-items: center; height: 104px; width: 100%; }
 .inventory-item-art .achievement-tile-face { width: 72px; height: 100px; font-size: 12px; padding: 8px; overflow-wrap: normal; }
-.inventory-grid .inventory-item h3 { margin: 0; font-size: 14px; line-height: 1.35; overflow-wrap: anywhere; }
+.inventory-grid .inventory-item h3, .inventory-grid .inventory-item .inventory-item-name { margin: 0; color: var(--ui-control-text); font-size: 14px; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
 .inventory-grid .inventory-item .inventory-equipped { display: inline-block; margin: 0; padding: 3px 8px; border-radius: 4px; background: #ffffff0c; color: #c5d1ca; font-size: 11px; }
 @media (max-width: 480px) {
   [data-journey-view="inventory"] .journey-header { flex-wrap: wrap; gap: 12px; }
@@ -6292,9 +6292,9 @@ button.reward-preview:disabled { cursor: wait; opacity: .65; }
 .profile-tile-search input { width: 100%; }
 .profile-collection-body { min-height: 0; display: flex; flex-direction: column; border: 1px solid var(--ui-card-border); border-radius: 10px; overflow: hidden; }
 .profile-collection-scroll { flex: 1; min-height: 0; padding: 0 12px 12px; }
-.profile-tile-group h3 { position: sticky; top: 0; z-index: 1; background: #122e2a; margin: 0; padding: 12px 0; color: #c5d1ca; font-size: 13px; font-weight: 500; }
-.profile-traditional-row { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 8px; }
-.profile-earned-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 12px; }
+.profile-tile-group > h3:not(.visually-hidden) { position: sticky; top: 0; z-index: 1; background: #122e2a; margin: 0; padding: 12px 0; color: #c5d1ca; font-size: 13px; font-weight: 500; }
+.profile-traditional-row { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 8px; width: min(100%, 658px); justify-content: start; }
+
 .profile-collection-tile { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; min-width: 0; margin: 0; padding: 12px 8px; border: 1px solid var(--ui-card-border); border-radius: 8px; background: #ffffff05; color: var(--ui-control-text); font-size: 12px; font-weight: 500; }
 .profile-collection-tile:hover { background: #ffffff0c; }
 .profile-collection-tile.is-selected { border-color: var(--mahjong-gold); background: #f2c66d0c; }
@@ -6302,10 +6302,10 @@ button.reward-preview:disabled { cursor: wait; opacity: .65; }
 .profile-collection-art > :is(.tile-face, .achievement-tile-face, .friend-cosmetic-tile) { width: 100%; height: 100%; margin: 0; }
 .profile-collection-art .achievement-tile-face { font-size: 10px; overflow-wrap: normal; }
 .profile-collection-name { overflow-wrap: anywhere; line-height: 1.3; }
-.profile-traditional-row .profile-collection-tile { display: block; max-width: 80px; aspect-ratio: 2 / 3; padding: 5px; }
+.profile-traditional-row .profile-collection-tile { display: block; aspect-ratio: 66 / 86; padding: 4px; }
 .profile-traditional-row .profile-collection-art { width: 100%; height: 100%; }
 .profile-editor-footer { display: flex; justify-content: flex-end; gap: 8px; }
-.profile-editor-footer button { margin: 0; padding: 10px 18px; font-size: 14px; }
+.profile-editor-footer button { margin: 0; min-height: 44px; padding: 10px 18px; font-size: 14px; }
 .profile-editor-v2 button:focus-visible { outline: 2px solid var(--mahjong-gold); outline-offset: 2px; }
 @media (max-width: 640px) {
   .menu-profile-dialog { width: calc(100vw - 16px); height: calc(100dvh - 16px); max-height: calc(100dvh - 16px); padding: 14px; border-radius: 12px; }
@@ -6319,7 +6319,6 @@ button.reward-preview:disabled { cursor: wait; opacity: .65; }
   .profile-collection-scroll { padding: 0 8px 8px; }
   .profile-traditional-row { gap: 3px; }
   .profile-traditional-row .profile-collection-tile { padding: 2px; border-radius: 5px; }
-  .profile-earned-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .profile-collection-art { width: 48px; height: 66px; }
 }
 .profile-collection-toolbar { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(160px, 220px); }
@@ -6334,5 +6333,11 @@ button.reward-preview:disabled { cursor: wait; opacity: .65; }
 }
 .menu-profile-dialog { max-width: none; }
 .profile-collection-art .achievement-tile-face { padding: 3px; }
-@media (max-width: 640px) { .profile-earned-grid .profile-collection-art { width: 56px; height: 76px; } }
 @media (max-width: 640px) { .profile-editor-v2 input { font-size: 16px; } }
+
+/* Both collection surfaces use the same card and artwork sizes. */
+.inventory-grid .inventory-item { width: 100%; min-width: 0; margin: 0; font-family: inherit; background: #0000000c; border: 1px solid var(--ui-card-border); border-radius: 12px; }
+.inventory-grid button.inventory-item:hover { background: #ffffff0a; }
+.inventory-grid .inventory-item.is-selected { border-color: var(--mahjong-gold); background: #f2c66d0c; }
+.inventory-item-art > :is(.tile-face, .achievement-tile-face, .friend-cosmetic-tile) { width: 72px; height: 100px; }
+.profile-earned-grid { margin-top: 12px; }

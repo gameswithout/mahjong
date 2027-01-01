@@ -1,3 +1,4 @@
+import { InventoryItemCard } from "./InventoryItemCard";
 import { RefreshIcon } from "./RefreshIcon";
 import { ScrollControls, useEmbeddedScroll } from "./EmbeddedScroll";
 import { LockIcon, RewardPreview } from "./RewardPreview";
@@ -222,11 +223,7 @@ export function JourneyScreen({ historySocial, view = "journey", journey, referr
           </div>
           <div className="inventory-grid">{filtered.map(item => {
             const equipped = simulation ? Object.values(simulation.equipment).includes(item.id) : profile?.tileSlotIds.includes(item.id);
-            return <article className="journey-cosmetic inventory-item" key={item.id} title={`${tr(item.source)} · ${tr(item.type.replaceAll("_", " "))}`}>
-              <span className="inventory-item-art" aria-hidden="true" data-artwork-id={`cosmetic-${item.id}`}>{item.id === "founder-og" ? <TileFace id="founder-og" size="sm" /> : <span className="achievement-tile-face">{item.name}</span>}</span>
-              <h3>{tr(item.name)}</h3>
-              {equipped && <span className="inventory-equipped">{tr("Equipped")}</span>}
-            </article>;
+            return <InventoryItemCard key={item.id} id={item.id} name={item.name} equipped={equipped} title={`${tr(item.source)} · ${tr(item.type.replaceAll("_", " "))}`} />;
           })}</div>
           {!filtered.length && <p className="journey-empty">{tr(owned.length ? "No items match your filters." : "Your earned items will appear here.")}</p>}
         </>}

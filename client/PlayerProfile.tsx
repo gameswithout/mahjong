@@ -1,8 +1,10 @@
+import { InventoryItemCard } from "./InventoryItemCard";
+import { ProfileTile } from "./ProfileTile";
+export { ProfileTile } from "./ProfileTile";
 import { ScrollControls, useEmbeddedScroll } from "./EmbeddedScroll";
-import { clearSimulationSlot, equipSimulationTile, simulationTileLabel, simulationTiles, useProgressionSimulation } from "./progression-simulator";
+import { clearSimulationSlot, equipSimulationTile, simulationTiles, useProgressionSimulation } from "./progression-simulator";
 import { useState } from "react";
 
-import { TileFace } from "./TileFace";
 import {
   MAX_PROFILE_NICKNAME_LENGTH,
   FOUNDER_PROFILE_TILE_OPTION,
@@ -111,9 +113,9 @@ export function PlayerProfileEditor({ profile, guest, onChange, onClose, founder
 
   function tileButton(option: ProfileTileOption, earnedTile = false) {
     const selected = draft.tileSlotIds[activeSlot] === option.id;
+    if (earnedTile) return <InventoryItemCard key={option.id} id={option.id} name={option.id === "founder-og" ? "OG Founder profile tile" : option.label} equipped={draft.tileSlotIds.includes(option.id)} selected={selected} title={option.label} label={option.id.startsWith("preview-achievement:") ? `Equip ${option.label} in slot ${activeSlot + 1}` : t("profile.useTile", { tile: option.label, slot: activeSlot + 1 })} onSelect={() => setDraft(updateSlot(draft, activeSlot, option.id))} />;
     return <button type="button" key={option.id} className={`profile-collection-tile${selected ? " is-selected" : ""}`} aria-label={option.id.startsWith("preview-achievement:") ? `Equip ${option.label} in slot ${activeSlot + 1}` : t("profile.useTile", { tile: option.label, slot: activeSlot + 1 })} aria-pressed={selected} title={option.label} onClick={() => setDraft(updateSlot(draft, activeSlot, option.id))}>
       <span className="profile-collection-art" aria-hidden="true"><ProfileTile id={option.id} /></span>
-      {earnedTile && <span className="profile-collection-name">{option.label}</span>}
     </button>;
   }
 
@@ -138,22 +140,16 @@ export function PlayerProfileEditor({ profile, guest, onChange, onClose, founder
           document.getElementById(`profile-collection-tab-${next}`)?.focus();
         }}>{tr(tab.label)}</button>)}
       </div>
-      <span className="profile-collection-count">{count} {tr("tiles")} · {t("profile.slot", { slot: activeSlot + 1 })}</span>
+      <span className="profile-collection-count">{count} {tr(category === "inventory" ? count === 1 ? "item" : "items" : "tiles")} · {t("profile.slot", { slot: activeSlot + 1 })}</span>
       <label className="profile-tile-search"><span className="visually-hidden">{tr("Search tiles")}</span><input type="search" value={query} placeholder={tr("Search tiles")} onChange={event => { setQuery(event.target.value); if (scroll.ref.current) scroll.ref.current.scrollTop = 0; }} /></label>
     </div>
     <div className="profile-collection-body" id="profile-tile-panel" role="tabpanel" aria-labelledby={`profile-collection-tab-${category}`}>
       <div ref={scroll.ref} className={`profile-collection-scroll embedded-scroll${scroll.bounds.up ? " can-scroll-up" : ""}${scroll.bounds.down ? " can-scroll-down" : ""}`} tabIndex={0} role="region" aria-label={tr("Profile tile collection")} onScroll={scroll.measure}><div>
-        {groups.map(group => <section key={group.id} className="profile-tile-group" aria-labelledby={`profile-group-${group.id}`}><h3 id={`profile-group-${group.id}`}>{tr(group.name)}</h3><div className={group.id === "earned" ? "profile-earned-grid" : "profile-traditional-row"}>{group.items.map(option => tileButton(option, group.id === "earned"))}</div></section>)}
+        {groups.map(group => <section key={group.id} className="profile-tile-group" aria-labelledby={`profile-group-${group.id}`}><h3 className={group.id === "earned" ? "visually-hidden" : undefined} id={`profile-group-${group.id}`}>{tr(group.name)}</h3><div className={group.id === "earned" ? "profile-earned-grid inventory-grid" : "profile-traditional-row"}>{group.items.map(option => tileButton(option, group.id === "earned"))}</div></section>)}
         {!count && <p className="journey-empty">{tr(category === "inventory" && !query.trim() ? "Your earned tiles will appear here." : "No tiles match your search.")}</p>}
       </div></div>
       <ScrollControls state={scroll} label="profile tiles" />
     </div>
     <footer className="profile-editor-footer"><button type="button" className="secondary-action ui-control" onClick={cancel}>{tr("Cancel")}</button><button type="button" className="secondary-action ui-control" onClick={save}>{tr("Save Profile")}</button></footer>
   </section>;
-}
-
-export function ProfileTile({ id }: { id: string }) {
-  if (id === "friend-of-mahjong") return <span className="friend-cosmetic-tile" role="img" aria-label="Friend of Mahjong tile"><span>友</span><small>8</small></span>;
-  const label = simulationTileLabel(id);
-  return label ? <span className="achievement-tile-face" role="img" aria-label={label}>{label}</span> : <TileFace id={id} size="sm" />;
 }
