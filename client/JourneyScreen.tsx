@@ -1,9 +1,10 @@
+import { RefreshIcon } from "./RefreshIcon";
 import { ScrollControls, useEmbeddedScroll } from "./EmbeddedScroll";
 import { LockIcon, RewardPreview } from "./RewardPreview";
 import { HelpTip } from "./HelpTip";
 import { MatchHistoryTable, displayMatchMode, type HistorySocial } from "./MatchHistoryTable";
 import type { MatchHistoryEntry } from "./match-history";
-import { SIMULATED_HIGHLIGHTS, claimSimulationReward, simulationAchievements, simulationJourney, simulationTiles, useProgressionSimulation } from "./progression-simulator";
+import { SIMULATED_HIGHLIGHTS, resetSimulation, claimSimulationReward, simulationAchievements, simulationJourney, simulationTiles, useProgressionSimulation } from "./progression-simulator";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { PlayerJourney, PlayerProgression } from "../protocol/envelope";
 import type { PlayerStatSummary } from "./player-stats";
@@ -89,7 +90,11 @@ export function JourneyScreen({ historySocial, view = "journey", journey, referr
   const visibleLegacy = achievements.filter((item) => item.category !== "Anniversaries" && matchesCompletion(item.unlocked));
   const preview = journey ? publicProfilePreview(profile, journey, inventory ?? [], showcased) : undefined;
   const owned = (inventory ?? []).filter((item) => item.owned === true);
-  const filtered = owned.filter((item) => (cosmeticType === "all" || item.type === cosmeticType) && (cosmeticSource === "all" || item.source === cosmeticSource));
+  const cosmeticTypes = [...new Set(owned.map(item => item.type))];
+  const cosmeticSources = [...new Set(owned.map(item => item.source))];
+  const activeType = cosmeticTypes.some(type => type === cosmeticType) ? cosmeticType : "all";
+  const activeSource = cosmeticSources.includes(cosmeticSource) ? cosmeticSource : "all";
+  const filtered = owned.filter(item => (activeType === "all" || item.type === activeType) && (activeSource === "all" || item.source === activeSource));
   const title = view === "history" ? "Match History" : view === "inventory" ? "Inventory" : view === "chronicle" ? "Chronicle" : "My Mahjong Journey";
   const titleId = view === "journey" ? "journey-title" : `${view}-title`;
   const previewId = `${view}-public-preview`;
@@ -103,12 +108,19 @@ export function JourneyScreen({ historySocial, view = "journey", journey, referr
   return <Root className={`journey-screen${embedded ? " journey-embedded" : ""}`} aria-labelledby={titleId} data-journey-view={view} aria-busy={loadState === "loading" && view !== "inventory" && view !== "history"}>
     <header className="journey-header">
       <div><h1 id={titleId}>{tr(title)}</h1></div>
+      {view === "inventory" && <div className="inventory-header-actions">
+        {onCustomize && <button type="button" className="secondary-action ui-control" onClick={onCustomize}>{tr("Edit Profile")}</button>}
+        {onRefreshInventory && <button type="button" className="inventory-refresh ui-control" aria-label={tr("Refresh collection")} title={tr("Refresh collection")} disabled={inventoryStatus === "loading"} onClick={onRefreshInventory}><RefreshIcon /></button>}
+      </div>}
       {!embedded && <button className="secondary-action" onClick={onClose}>{t("progression.back")}</button>}
     </header>
-    {view !== "journey" && view !== "history" && <p className="journey-intro">{tr(view === "inventory" ? "Your collection. Choose what you bring to the table." : view === "chronicle" ? "Your Mahjong home and the story you share." : "Your history, your achievements, your place in Mahjong. At your own pace.")}</p>}
+    {simulation && <div className="journey-simulation-notice" role="status">
+      <span>Simulation Preview · sample data</span>
+      <button type="button" className="secondary-action ui-control" onClick={() => { resetSimulation(); setSelectedMatchId(null); if (view === "history") onRetryHistory?.(); }}>Return to Account</button>
+    </div>}
+    {view === "chronicle" && <p className="journey-intro">{tr("Your Mahjong home and the story you share.")}</p>}
     {loadState === "loading" && view !== "inventory" && view !== "history" ? <div className="journey-empty" role="status">{tr("Loading your Journey…")}</div> : <>
       {view === "journey" && <>
-      {simulation && <p role="status">Local progression simulation · placeholder rewards and draft rating</p>}
       {loadState === "error" && <p role="alert">Saved progress could not be loaded. {onRetry && <button className="text-action" onClick={onRetry}>Retry Journey</button>}</p>}
 
 
@@ -198,18 +210,26 @@ export function JourneyScreen({ historySocial, view = "journey", journey, referr
           {simulation && <><p>Sample completed rotation · simulation only</p><h4>Highlights from this match</h4><ul>{simulation.highlights.filter((event) => event.matchId === selectedMatch.matchId).map((event) => <li key={event.id}>{SIMULATED_HIGHLIGHTS.find((definition) => definition.id === event.id)?.name}</li>)}</ul></>}
           <button className="text-action" onClick={() => setSelectedMatchId(null)}>Close match details</button>
         </article>}
-      {view === "inventory" && <section className="journey-section" aria-labelledby="journey-cosmetics-title"><div className="journey-section-heading"><div><p className="status-label">{tr("Owned, equipped, showcased")}</p><h2 id="journey-cosmetics-title">{tr("Cosmetic collection")}</h2></div>{onRefreshInventory && <button className="secondary-action" onClick={onRefreshInventory}>{tr("Refresh collection")}</button>}</div>
-        <p>{tr("Browse your owned cosmetics and manage your gameplay identity.")}</p>
-        {inventoryStatus === "loading" ? <p role="status">{tr("Loading your connected collection…")}</p> : inventoryStatus === "error" ? <p role="alert">{tr("Your collection could not be verified. Refresh to try again.")}</p> : !inventory ? <p className="journey-empty">{tr("The cosmetic inventory service is not connected yet. No ownership is inferred from XP or anniversary eligibility.")}</p> : <>
-          <div className="journey-cosmetic-filters"><label>{tr("Type")}<select value={cosmeticType} onChange={(event) => setCosmeticType(event.target.value)}><option value="all">{tr("All types")}</option>{[...new Set(owned.map((item) => item.type))].map((type) => <option key={type} value={type}>{tr(type.replaceAll("_", " "))}</option>)}</select></label>
-            <label>{tr("Source")}<select value={cosmeticSource} onChange={(event) => setCosmeticSource(event.target.value)}><option value="all">{tr("All sources")}</option>{[...new Set(owned.map((item) => item.source))].map((source) => <option key={source} value={source}>{tr(source)}</option>)}</select></label>
+      {view === "inventory" && <section className="inventory-collection" aria-labelledby="journey-cosmetics-title">
+        <h2 id="journey-cosmetics-title" className="visually-hidden">{tr("Your items")}</h2>
+        {inventoryStatus === "loading" ? <p role="status">{tr("Loading items…")}</p> : inventoryStatus === "error" ? <p role="alert">{tr("Items could not be loaded. Try refreshing.")}</p> : !inventory ? <p className="journey-empty">{tr("Your collection is unavailable. Try refreshing.")}</p> : <>
+          <div className="inventory-toolbar">
+            <span className="inventory-count" role="status">{filtered.length} {tr(filtered.length === 1 ? "item" : "items")}</span>
+            <div className="journey-cosmetic-filters">
+              {cosmeticTypes.length > 1 && <label>{tr("Type")}<select value={activeType} onChange={(event) => setCosmeticType(event.target.value)}><option value="all">{tr("All types")}</option>{cosmeticTypes.map(type => <option key={type} value={type}>{tr(type.replaceAll("_", " "))}</option>)}</select></label>}
+              {cosmeticSources.length > 1 && <label>{tr("Source")}<select value={activeSource} onChange={(event) => setCosmeticSource(event.target.value)}><option value="all">{tr("All sources")}</option>{cosmeticSources.map(source => <option key={source} value={source}>{tr(source)}</option>)}</select></label>}
+            </div>
           </div>
-          <div className="journey-achievement-grid">{filtered.map((item) => <article className="journey-cosmetic" key={item.id}><span className="journey-cosmetic-placeholder" aria-hidden="true" data-artwork-id={`cosmetic-${item.id}`}>{item.id === "founder-og" ? <TileFace id="founder-og" size="sm" /> : <span className="achievement-tile-face">{item.name}</span>}</span><h3>{tr(item.name)}</h3><p>{tr(item.source)} · {tr(item.type.replaceAll("_", " "))}</p><span>{tr(simulation ? "Unlocked · simulation placeholder" : "Owned · verified entitlement")}</span>
-            {onCustomize && item.type === "profile_tile" && <button className="secondary-action" onClick={onCustomize}>{tr("Use in gameplay profile")}</button>}
-          </article>)}</div>
-          {!filtered.length && <p className="journey-empty">{tr("No cosmetics match the connected collection and filters.")}</p>}
+          <div className="inventory-grid">{filtered.map(item => {
+            const equipped = simulation ? Object.values(simulation.equipment).includes(item.id) : profile?.tileSlotIds.includes(item.id);
+            return <article className="journey-cosmetic inventory-item" key={item.id} title={`${tr(item.source)} · ${tr(item.type.replaceAll("_", " "))}`}>
+              <span className="inventory-item-art" aria-hidden="true" data-artwork-id={`cosmetic-${item.id}`}>{item.id === "founder-og" ? <TileFace id="founder-og" size="sm" /> : <span className="achievement-tile-face">{item.name}</span>}</span>
+              <h3>{tr(item.name)}</h3>
+              {equipped && <span className="inventory-equipped">{tr("Equipped")}</span>}
+            </article>;
+          })}</div>
+          {!filtered.length && <p className="journey-empty">{tr(owned.length ? "No items match your filters." : "Your earned items will appear here.")}</p>}
         </>}
-        {onCustomize && <button className="secondary-action" onClick={onCustomize}>{tr("Edit gameplay profile")}</button>}
       </section>}
       {previewOpen && preview && <dialog ref={previewDialog} className="journey-public-preview" id={previewId} aria-labelledby={`${previewId}-title`} onClose={() => setPreviewOpen(false)} onCancel={() => setPreviewOpen(false)}>
         <button className="secondary-action journey-preview-close" autoFocus onClick={() => setPreviewOpen(false)}>{tr("Close preview")}</button><p className="status-label">{tr("Owner preview · not published")}</p><h2 id={`${previewId}-title`}>{tr("Public profile preview")}</h2>

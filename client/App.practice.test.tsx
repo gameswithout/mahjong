@@ -6,6 +6,7 @@ import type { MatchCommandRequest, SeatView } from "../protocol/envelope";
 import type { BrowserIam } from "./iam";
 import { JadeError } from "./jade";
 import { MatchHistoryError } from "./match-history";
+import { simulateRotation, useProgressionSimulation } from "./progression-simulator";
 import { savedMatchReviewIds } from "./match-reviews";
 import { MatchRuntimeError } from "./match-runtime";
 import { PlayerStatsError, summarisePlayerStats } from "./player-stats";
@@ -360,7 +361,7 @@ describe("App Practice journey", () => {
     expect(expire).toBeUndefined();
   });
 
-  it("restores an opted-in session on page load and signs out from Settings", async () => {
+  it("restores an opted-in session and clears simulation when signing out from the profile menu", async () => {
     const clearSession = vi.fn();
     const iam = {
       restoreRememberedSession: vi.fn().mockResolvedValue({ userId: "same-player", isGuest: false }),
@@ -369,11 +370,16 @@ describe("App Practice journey", () => {
     act(() => root.render(<App iam={iam} />));
     await vi.waitFor(() => expect(container.textContent).toContain("Play Mahjong"));
     expect(iam.restoreRememberedSession).toHaveBeenCalledOnce();
-    const settings = [...container.querySelectorAll<HTMLButtonElement>(".account-menu button")].find(button => button.textContent === "Settings")!;
-    act(() => settings.click());
-    await act(async () => { container.querySelector<HTMLButtonElement>(".settings-screen > button")!.click(); });
-    expect(clearSession).toHaveBeenCalledOnce();
+    act(() => simulateRotation("Unranked", true, () => 0));
+    expect(container.textContent).toContain("Simulation Preview");
+    const signOut = [...container.querySelectorAll<HTMLButtonElement>(".account-menu button")].find(button => button.textContent === "Sign Out")!;
+    await act(async () => { signOut.click(); });
     expect(container.querySelector("#email-code-address")).not.toBeNull();
+    let simulation: ReturnType<typeof useProgressionSimulation>;
+    function SimulationProbe() { simulation = useProgressionSimulation(); return null; }
+    act(() => root.render(<SimulationProbe />));
+    expect(simulation!).toBeUndefined();
+    expect(clearSession).toHaveBeenCalledOnce();
   });
 
   it("restores a remembered email identity before an old guest match pointer", async () => {

@@ -169,7 +169,7 @@ func TestCorsMiddleware_AnswersPreflightWithoutReachingTheHandler(t *testing.T) 
 	if got := recorder.Header().Get("Access-Control-Allow-Headers"); got != "Authorization, Content-Type, If-None-Match" {
 		t.Fatalf("Access-Control-Allow-Headers = %q", got)
 	}
-	if got := recorder.Header().Get("Access-Control-Allow-Methods"); got != "GET, POST, DELETE, OPTIONS" {
+	if got := recorder.Header().Get("Access-Control-Allow-Methods"); got != "GET, POST, PUT, DELETE, OPTIONS" {
 		t.Fatalf("Access-Control-Allow-Methods = %q", got)
 	}
 }
@@ -289,5 +289,50 @@ func TestFriendNamesOnlyEnrichSuccessfulOwnGraphReads(t *testing.T) {
 				t.Fatal(w.Body.String())
 			}
 		})
+	}
+}
+
+func TestAGSProxy_CloudSaveRoutes(t *testing.T) {
+	proxy := newAGSSessionProxy("/ext-app", "https://ags.example.test", &http.Client{Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
+		if r.URL.Path != "/cloudsave/v1/namespaces/ns/users/player/records/mahjong-player-settings" || r.Method != http.MethodPut {
+			t.Fatalf("unexpected upstream request: %s %s", r.Method, r.URL.Path)
+		}
+		if r.Header.Get("Authorization") != "Bearer player-token" {
+			t.Fatal("caller token missing")
+		}
+		body, _ := io.ReadAll(r.Body)
+		if string(body) != `{"showTutorial":false,"__META":{"is_public":false}}` {
+			t.Fatalf("body = %s", body)
+		}
+		return &http.Response{StatusCode: 204, Header: http.Header{}, Body: io.NopCloser(strings.NewReader(""))}, nil
+	})})
+	proxy.namespace = "ns"
+	for _, tc := range []struct {
+		path string
+		want bool
+	}{
+		{"cloudsave/v1/namespaces/ns/users/player/records/mahjong-player-settings", true},
+		{"cloudsave/v1/namespaces/ns/users/player/records/mahjong-feedback-123", true},
+		{"cloudsave/v1/namespaces/other/users/player/records/mahjong-player-settings", false},
+		{"cloudsave/v1/namespaces/ns/users/player/records/wallet", false},
+		{"cloudsave/v1/namespaces/ns/users/player/records/mahjong-player-settings/public", false},
+		{"cloudsave/v1/admin/namespaces/ns/users/player/records/mahjong-player-settings", false},
+	} {
+		if got := proxy.matches("/ext-app/ags/" + tc.path); got != tc.want {
+			t.Errorf("matches(%s) = %v", tc.path, got)
+		}
+	}
+	request := httptest.NewRequest(http.MethodPut, "/ext-app/ags/cloudsave/v1/namespaces/ns/users/player/records/mahjong-player-settings", strings.NewReader(`{"showTutorial":false,"__META":{"is_public":false}}`))
+	request.Header.Set("Authorization", "Bearer player-token")
+	recorder := httptest.NewRecorder()
+	corsMiddleware(proxy).ServeHTTP(recorder, request)
+	if recorder.Code != 204 || recorder.Header().Get("Access-Control-Allow-Origin") != "*" {
+		t.Fatalf("response = %d %v", recorder.Code, recorder.Header())
+	}
+	request = httptest.NewRequest(http.MethodPut, "/ext-app/ags/session/v1/public/namespaces/ns/gamesession", nil)
+	recorder = httptest.NewRecorder()
+	proxy.ServeHTTP(recorder, request)
+	if recorder.Code != 405 {
+		t.Fatalf("Session PUT = %d", recorder.Code)
 	}
 }

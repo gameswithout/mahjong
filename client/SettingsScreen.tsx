@@ -1,4 +1,3 @@
-import { RULES_NAME, RULES_VERSION } from "./rules-version";
 import type { PlayerSettings } from "./settings";
 import { t } from "./i18n";
 import { LanguageSelector } from "./i18n/LanguageSelector";
@@ -8,7 +7,6 @@ export interface SettingsScreenProps {
   syncStatus: "loading" | "ready" | "saving" | "error";
   onSettingsChange(settings: PlayerSettings): void;
   onClose(): void;
-  onSignOut?: () => void;
   onRetry(): void;
 }
 
@@ -18,7 +16,6 @@ export function SettingsScreen({
   onSettingsChange,
   onClose,
   onRetry,
-  onSignOut,
 }: SettingsScreenProps) {
   return (
     <section className="settings-screen ui-settings" aria-labelledby="settings-title">
@@ -32,7 +29,6 @@ export function SettingsScreen({
         </button>
       </header>
 
-      {onSignOut && <button className="secondary-action" onClick={onSignOut}>Sign Out</button>}
       <div className="settings-list">
         <section className="settings-card" aria-labelledby="settings-language-title">
           <h3 id="settings-language-title">{t("settings.displayLanguage")}</h3>
@@ -60,10 +56,6 @@ export function SettingsScreen({
 
         <section className="settings-card" aria-labelledby="settings-table-title">
           <h3 id="settings-table-title">{t("settings.tablePreferences")}</h3>
-          <label className="settings-toggle">
-            <span><strong>UI debug mode</strong><small>Show dotted positioning boundaries around table UI components.</small></span>
-            <input type="checkbox" checked={settings.uiDebugMode} onChange={(event) => onSettingsChange({ ...settings, uiDebugMode: event.target.checked })} />
-          </label>
           <label className="settings-select-label" htmlFor="hand-sort-mode">
             <span><strong>Hand sorting</strong><small>Choose how your hand is arranged after discarding.</small></span>
             <select id="hand-sort-mode" value={settings.handSortMode} onChange={(event) => onSettingsChange({ ...settings, handSortMode: event.target.value as PlayerSettings["handSortMode"] })}>
@@ -179,10 +171,6 @@ export function SettingsScreen({
           </label>
         </section>
 
-        <section className="settings-card" aria-labelledby="settings-rules-title">
-          <h3 id="settings-rules-title">{RULES_NAME}</h3>
-          <p className="settings-rule-version">{RULES_VERSION}</p>
-        </section>
       </div>
 
       <div className="settings-sync-status" role="status" aria-live="polite">

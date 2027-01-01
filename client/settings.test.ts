@@ -126,6 +126,17 @@ describe("player settings", () => {
     );
   });
 
+  it("routes account reads and writes through the browser relay", async () => {
+    const get = vi.fn().mockResolvedValue({ data: { value: { value: { showTutorial: false }, isPublic: false } } });
+    const put = vi.fn().mockResolvedValue({ data: {} });
+    const client = createPlayerSettingsClient(sdkWith(get, put), "mahjong", "player 1", "https://match.example/ags/");
+    await expect(client.get()).resolves.toMatchObject({ showTutorial: false });
+    await client.save({ ...DEFAULT_PLAYER_SETTINGS, showTutorial: false });
+    const endpoint = "https://match.example/ags/cloudsave/v1/namespaces/mahjong/users/player%201/records/mahjong-player-settings";
+    expect(get).toHaveBeenCalledWith(endpoint);
+    expect(put).toHaveBeenCalledWith(endpoint, { ...DEFAULT_PLAYER_SETTINGS, showTutorial: false, __META: { is_public: false } });
+  });
+
   it("uses defaults when the account has no settings record yet", async () => {
     const get = vi.fn().mockRejectedValue({ response: { status: 404 } });
     const client = createPlayerSettingsClient(sdkWith(get), "mahjong", "player");
@@ -136,6 +147,12 @@ describe("player settings", () => {
     const get = vi.fn().mockRejectedValue({ response: { status: 404 } });
     const client = createPlayerSettingsClient(sdkWith(get), "mahjong", "player");
     await expect(client.getStored()).resolves.toBeNull();
+  });
+
+  it("surfaces service failures rather than treating them as missing settings", async () => {
+    const error = { response: { status: 403 } };
+    const client = createPlayerSettingsClient(sdkWith(vi.fn().mockRejectedValue(error)), "mahjong", "player");
+    await expect(client.getStored()).rejects.toBe(error);
   });
 
   it("saves a private user record", async () => {
@@ -154,8 +171,8 @@ describe("player settings", () => {
     expect(put).toHaveBeenCalledWith(
       "/cloudsave/v1/namespaces/mahjong/users/player/records/mahjong-player-settings",
       {
-        value: { ...DEFAULT_PLAYER_SETTINGS, showTutorial: false, optionalAnalyticsConsent: true },
-        isPublic: false,
+        ...DEFAULT_PLAYER_SETTINGS, showTutorial: false, optionalAnalyticsConsent: true,
+        __META: { is_public: false },
       },
     );
   });

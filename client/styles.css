@@ -6187,3 +6187,57 @@ button.reward-preview:disabled { cursor: wait; opacity: .65; }
 .notification-center .notification-scroll .notification-list { max-height: none; overflow: visible; scrollbar-gutter: auto; }
 .notification-bubble { cursor: pointer; }
 .notification-bubble:focus-visible, .embedded-scroll:focus-visible { outline: 2px solid var(--mahjong-gold); outline-offset: -2px; }
+
+.journey-simulation-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--ui-border, rgba(255, 255, 255, 0.15));
+}
+
+/* Inventory puts artwork first; one shared action opens profile equipment. */
+.inventory-header-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.inventory-header-actions .secondary-action { margin: 0; padding: 10px 14px; font-size: 14px; }
+.inventory-refresh { display: inline-grid; place-items: center; width: 40px; height: 40px; padding: 0; flex: none; }
+.inventory-refresh:disabled { opacity: .5; cursor: wait; }
+.inventory-collection { margin-top: 8px; }
+.inventory-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+.inventory-count { font-size: 13px; color: #c5d1ca; }
+.inventory-toolbar .journey-cosmetic-filters { margin: 0; gap: 12px; }
+.inventory-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.inventory-grid .inventory-item { position: relative; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 20px 12px 16px; text-align: center; border-color: var(--ui-card-border); }
+.inventory-item-art { display: grid; place-items: center; height: 104px; width: 100%; }
+.inventory-item-art .achievement-tile-face { width: 72px; height: 100px; font-size: 12px; padding: 8px; overflow-wrap: normal; }
+.inventory-grid .inventory-item h3 { margin: 0; font-size: 14px; line-height: 1.35; overflow-wrap: anywhere; }
+.inventory-grid .inventory-item .inventory-equipped { display: inline-block; margin: 0; padding: 3px 8px; border-radius: 4px; background: #ffffff0c; color: #c5d1ca; font-size: 11px; }
+@media (max-width: 480px) {
+  [data-journey-view="inventory"] .journey-header { flex-wrap: wrap; gap: 12px; }
+  [data-journey-view="inventory"] .journey-header h1 { margin-bottom: 8px; }
+  .inventory-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+}
+.inventory-item-art .tile-face { width: 72px; height: 100px; }
+
+/* Reserve the single-item purchase panel through loading, checkout and errors. */
+.founder-pack-card {
+  box-sizing: border-box;
+  height: 460px;
+  grid-template-rows: minmax(0, 1fr);
+  align-items: start;
+}
+.founder-pack-art { height: 288px; min-height: 0; align-self: start; }
+.founder-pack-copy { height: 100%; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.founder-pack-copy > :not(.store-purchase-flow) { flex: none; }
+.store-purchase-flow { flex: 1; min-height: 0; overflow-y: auto; overflow-wrap: anywhere; overscroll-behavior: contain; scrollbar-gutter: stable; }
+.store-purchase-flow > :first-child { margin-top: 8px; }
+.store-purchase-flow .primary-action { max-width: 100%; white-space: normal; }
+.store-purchase-flow [role="alert"] p { margin-bottom: 12px; }
+@media (max-width: 640px) {
+  .founder-pack-card { height: 680px; grid-template-rows: 144px minmax(0, 1fr); }
+  .founder-pack-art { height: 144px; }
+  .founder-pack-art .tile-face { height: 144px; }
+  .founder-pack-copy h2 { font-size: 1.6rem; }
+}
+.store-purchase-flow:focus-visible { outline: 2px solid var(--mahjong-gold); outline-offset: 3px; border-radius: 4px; }

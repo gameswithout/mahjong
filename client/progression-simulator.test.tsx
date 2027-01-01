@@ -114,3 +114,20 @@ it("shows compact Highlight metadata and opens the latest source hand directly",
  expect(host.querySelector("#journey-match-detail")?.textContent).toContain("sample-match-1");
  act(()=>root.unmount());host.remove();
 });
+
+it("returns from sample history to the signed-in account's saved matches", () => {
+  const host = document.createElement("div"); document.body.append(host);
+  const root = createRoot(host); const retry = vi.fn();
+  const matches = [{ matchId: "account-match", completedAt: "2026-12-20T12:00:00Z", mode: "Casual", result: "Loss" as const, winKind: "", winningTileId: "", rawTai: 3, xpAwarded: 100 }];
+  act(() => root.render(<JourneyScreen view="history" matches={matches} onRetryHistory={retry} onClose={vi.fn()} />));
+  act(() => simulateRotation("Unranked", true, () => 0));
+  expect(host.textContent).toContain("Simulation Preview · sample data");
+  expect(host.querySelector(".history-result")?.textContent).toBe("Win");
+  const exit = [...host.querySelectorAll("button")].find(button => button.textContent === "Return to Account")!;
+  act(() => exit.click());
+  expect(host.textContent).not.toContain("Simulation Preview");
+  expect(host.querySelector(".history-result")?.textContent).toBe("Loss");
+  expect(host.querySelector("time")?.getAttribute("datetime")).toBe(matches[0].completedAt);
+  expect(retry).toHaveBeenCalledOnce();
+  act(() => root.unmount()); host.remove();
+});

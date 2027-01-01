@@ -1,3 +1,4 @@
+import { resetSimulation } from "./progression-simulator";
 import { leaveMatchAndParty } from "./leave-match";
 import { NotificationCenter } from "./NotificationCenter";
 import { InviteFriends } from "./InviteFriends";
@@ -732,6 +733,7 @@ export function App(
         stableIam.getAuthenticatedSdk(),
         accelByteConfig.namespace,
         state.userId,
+        accelByteConfig.sessionURL,
       ).getStored();
       if (requestId !== settingsRequestRef.current) return;
       const settings = restoreAnalyticsChoice(stored && !stored.analyticsConsentDecided && cached?.analyticsConsentDecided
@@ -847,6 +849,7 @@ export function App(
         stableIam.getAuthenticatedSdk(),
         accelByteConfig.namespace,
         state.userId,
+        accelByteConfig.sessionURL,
       ).save(settings);
       if (requestId !== settingsRequestRef.current) return;
       setPlayerSettings(saved);
@@ -866,6 +869,8 @@ export function App(
       stableIam.getAuthenticatedSdk(),
       accelByteConfig.namespace,
       state.userId,
+      Date.now,
+      accelByteConfig.sessionURL,
     ).submit(feedback);
   }
 
@@ -1957,6 +1962,7 @@ export function App(
   }, [stableIam, state.status, matchRuntimeState]);
 
   function resetForNewSignIn() {
+    resetSimulation();
     // A new sign-in supersedes any match the previous identity was in, so its
     // resume pointer must not survive to be replayed under a different user.
     browserMatchResumeStore.clear();
@@ -4005,7 +4011,6 @@ export function App(
         <SettingsScreen
           settings={playerSettings}
           syncStatus={settingsSyncStatus === "idle" ? "loading" : settingsSyncStatus}
-          onSignOut={() => { resetForNewSignIn(); stableIam.clearSession?.(); authMethodRef.current = null; setSessionExpiredNotice(false); setState({ status: "idle" }); }}
           onSettingsChange={(settings) => void updatePlayerSettings(settings)}
           onClose={() => setSettingsOpen(false)}
           onRetry={() => void loadPlayerSettings()}

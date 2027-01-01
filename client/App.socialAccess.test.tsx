@@ -280,7 +280,7 @@ describe("App social feature access", () => {
     expect(container.textContent).toContain("38 hands to go");
     expect(container.querySelectorAll(".journey-chapters button:disabled")).toHaveLength(0);
     expect(container.querySelector("#menu-tab-chronicle")).toBeNull();
-    expect(container.querySelector(".journey-header button")).toBeNull();
+    expect(container.querySelector("#menu-panel-journey .journey-header button")).toBeNull();
     expect(container.querySelector("#menu-tab-social")).toBeNull();
     await act(async () => { container.querySelector<HTMLButtonElement>("#menu-tab-inventory")!.click(); });
     expect(container.querySelector<HTMLElement>("#menu-panel-journey")!.hidden).toBe(true);

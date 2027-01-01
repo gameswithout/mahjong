@@ -83,7 +83,9 @@ function isAutoPassDelay(value: unknown): value is AutoPassDelay {
 }
 
 export function normalizePlayerSettings(value: unknown): PlayerSettings {
-  const envelope = isRecord(value) && isRecord(value.value) ? value.value : value;
+  const record = isRecord(value) && isRecord(value.value) ? value.value : value;
+  // Older clients sent the response envelope as the write payload.
+  const envelope = isRecord(record) && isRecord(record.value) ? record.value : record;
   if (!isRecord(envelope)) {
     return DEFAULT_PLAYER_SETTINGS;
   }
@@ -165,9 +167,9 @@ export function normalizePlayerSettings(value: unknown): PlayerSettings {
   };
 }
 
-function recordEndpoint(namespace: string, userId: string): string {
+function recordEndpoint(namespace: string, userId: string, relayURL?: string): string {
   return (
-    `/cloudsave/v1/namespaces/${encodeURIComponent(namespace)}` +
+    `${relayURL?.replace(/\/+$/, "") ?? ""}/cloudsave/v1/namespaces/${encodeURIComponent(namespace)}` +
     `/users/${encodeURIComponent(userId)}/records/${PLAYER_SETTINGS_RECORD_KEY}`
   );
 }
@@ -226,12 +228,13 @@ export function createPlayerSettingsClient(
   sdk: AccelByteWebSdk,
   namespace: string,
   userId: string,
+  relayURL?: string,
 ): PlayerSettingsClient {
   if (!namespace || !userId) {
     throw new Error("Player settings configuration is incomplete.");
   }
   const axios = sdk.assembly().axiosInstance as unknown as AxiosLike;
-  const endpoint = recordEndpoint(namespace, userId);
+  const endpoint = recordEndpoint(namespace, userId, relayURL);
 
   async function getStored(): Promise<PlayerSettings | null> {
     try {
@@ -253,8 +256,8 @@ export function createPlayerSettingsClient(
     async save(settings) {
       const normalized = normalizePlayerSettings(settings);
       await axios.put(endpoint, {
-        value: normalized,
-        isPublic: false,
+        ...normalized,
+        __META: { is_public: false },
       });
       // Cloud Save's PUT response is an acknowledgement envelope rather than
       // the stored record on some AGS deployments. Re-normalizing that empty

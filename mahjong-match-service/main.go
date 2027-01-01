@@ -574,7 +574,7 @@ func agsAPIBaseURL(raw string) string {
 	return raw
 }
 
-// agsSessionProxy relays the browser Session API and public matchmaking tickets.
+// agsSessionProxy relays browser Session, Cloud Save, and matchmaking requests.
 // Their AGS edges reject browser preflights. Only player-facing routes are
 // allowed; the relay forwards the caller's bearer token, never service credentials.
 type agsSessionProxy struct {
@@ -600,6 +600,13 @@ func newAGSSessionProxy(basePath, baseURL string, client *http.Client) *agsSessi
 func (p *agsSessionProxy) matches(path string) bool {
 	if p == nil {
 		return false
+	}
+	if strings.HasPrefix(path, p.prefix+"cloudsave/") {
+		parts := strings.Split(strings.TrimPrefix(path, p.prefix), "/")
+		return len(parts) == 8 && parts[0] == "cloudsave" && parts[1] == "v1" &&
+			parts[2] == "namespaces" && parts[3] != "" && (p.namespace == "" || parts[3] == p.namespace) &&
+			parts[4] == "users" && parts[5] != "" && parts[6] == "records" &&
+			(parts[7] == "mahjong-player-settings" || strings.HasPrefix(parts[7], "mahjong-feedback-"))
 	}
 	if path == p.prefix+"friends/find" || path == p.prefix+"friends/profile" {
 		return true
@@ -635,7 +642,8 @@ func (p *agsSessionProxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	}
-	if r.Method != http.MethodGet && r.Method != http.MethodPost && r.Method != http.MethodDelete {
+	if r.Method != http.MethodGet && r.Method != http.MethodPost && r.Method != http.MethodDelete &&
+		!(r.Method == http.MethodPut && strings.HasPrefix(r.URL.Path, p.prefix+"cloudsave/")) {
 		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 		return
 	}
@@ -717,7 +725,7 @@ func (p *agsSessionProxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 func corsMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Access-Control-Allow-Origin", "*")
-		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS")
+		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
 		// If-None-Match has to be permitted explicitly or the preflight rejects
 		// it and the browser blocks the poll outright. It adds no round trip of
 		// its own: Authorization already makes every one of these requests

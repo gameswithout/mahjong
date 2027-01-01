@@ -1,3 +1,4 @@
+import { RefreshIcon } from "./RefreshIcon";
 import { HelpTip } from "./HelpTip";
 import { useState, type ReactNode } from "react";
 import { referralURL, type ReferralState } from "./referrals";
@@ -26,7 +27,7 @@ export function InviteFriends({ state, guest, signIn, onRetry, onEquip, onClaim 
       </>}
 
       {(guest || state.status !== "ready") && <div className="friend-invite-share">{help}</div>}
-    </div><aside className="friend-invite-reward"><button type="button" className="invite-refresh secondary-action" aria-label={tr("Refresh Progress")} title={tr("Refresh Progress")} disabled={guest || state.status === "loading"} onClick={onRetry}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 7v5h-5M20 12a8 8 0 1 0-2.3 5.7M20 7l-2.3-2.3" /></svg></button><span className="friend-tile-preview"><RewardPreview id="friend-of-mahjong" name="Friend of Mahjong" unlocked={data?.unlocked === true} claimed={data?.claimed === true} busy={claiming} onClaim={onClaim ? async () => {
+    </div><aside className="friend-invite-reward"><button type="button" className="invite-refresh secondary-action" aria-label={tr("Refresh Progress")} title={tr("Refresh Progress")} disabled={guest || state.status === "loading"} onClick={onRetry}><RefreshIcon /></button><span className="friend-tile-preview"><RewardPreview id="friend-of-mahjong" name="Friend of Mahjong" unlocked={data?.unlocked === true} claimed={data?.claimed === true} busy={claiming} onClaim={onClaim ? async () => {
       if (claiming) return;
       setClaiming(true); setClaimError("");
       try { await onClaim(); } catch { setClaimError("Could not claim reward. Please retry."); } finally { setClaiming(false); }

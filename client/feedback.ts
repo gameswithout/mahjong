@@ -22,6 +22,7 @@ export function createFeedbackClient(
   namespace: string,
   userId: string,
   now: () => number = Date.now,
+  relayURL?: string,
 ): FeedbackClient {
   if (!namespace || !userId) {
     throw new Error("Feedback configuration is incomplete.");
@@ -32,18 +33,16 @@ export function createFeedbackClient(
     async submit(feedback) {
       const recordKey = `mahjong-feedback-${now()}`;
       const endpoint =
-        `/cloudsave/v1/namespaces/${encodeURIComponent(namespace)}` +
+        `${relayURL?.replace(/\/+$/, "") ?? ""}/cloudsave/v1/namespaces/${encodeURIComponent(namespace)}` +
         `/users/${encodeURIComponent(userId)}/records/${recordKey}`;
       await axios.put(endpoint, {
-        value: {
-          category: feedback.category,
-          summary: feedback.summary.trim(),
-          details: feedback.details.trim(),
-          sessionId: feedback.sessionId || undefined,
-          submittedAt: new Date(now()).toISOString(),
-          source: "web",
-        },
-        isPublic: false,
+        category: feedback.category,
+        summary: feedback.summary.trim(),
+        details: feedback.details.trim(),
+        sessionId: feedback.sessionId || undefined,
+        submittedAt: new Date(now()).toISOString(),
+        source: "web",
+        __META: { is_public: false },
       });
     },
   };

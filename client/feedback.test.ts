@@ -13,6 +13,7 @@ describe("feedback client", () => {
       "mahjong",
       "player 1",
       () => 1_722_000_000_000,
+      "https://match.example/ags/",
     );
 
     await client.submit({
@@ -23,14 +24,12 @@ describe("feedback client", () => {
     });
 
     expect(put).toHaveBeenCalledWith(
-      "/cloudsave/v1/namespaces/mahjong/users/player%201/records/mahjong-feedback-1722000000000",
+      "https://match.example/ags/cloudsave/v1/namespaces/mahjong/users/player%201/records/mahjong-feedback-1722000000000",
       expect.objectContaining({
-        isPublic: false,
-        value: expect.objectContaining({
-          category: "gameplay",
-          sessionId: "match-123",
-          summary: "Gang failed",
-        }),
+        __META: { is_public: false },
+        category: "gameplay",
+        sessionId: "match-123",
+        summary: "Gang failed",
       }),
     );
   });

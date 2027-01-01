@@ -3,10 +3,9 @@ import { describe, expect, it, vi } from "vitest";
 
 import { SettingsScreen } from "./SettingsScreen";
 import { DEFAULT_PLAYER_SETTINGS } from "./settings";
-import { RULES_NAME, RULES_VERSION } from "./rules-version";
 
 describe("SettingsScreen", () => {
-  it("holds language, rules, tutorial visibility, analytics, and account sync status", () => {
+  it("keeps player preferences and sync status without duplicate account or developer controls", () => {
     const markup = renderToStaticMarkup(
       <SettingsScreen
         settings={{
@@ -39,8 +38,9 @@ describe("SettingsScreen", () => {
     expect(markup).toContain("Actions Feed");
     expect(markup).toContain("Learning</option>");
     expect(markup).toContain(">Fast</option>");
-    expect(markup).toContain(RULES_NAME);
-    expect(markup).toContain(RULES_VERSION);
+    expect(markup).not.toContain("Sign Out");
+    expect(markup).not.toContain("UI debug mode");
+    expect(markup).not.toContain("settings-rules-title");
     expect(markup).toContain("Settings saved to your account.");
     expect(markup).not.toContain('checked=""');
   });
