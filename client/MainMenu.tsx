@@ -84,10 +84,12 @@ export function MainMenuProfile({ badge, editor, open: controlledOpen, onOpenCha
   }, []);
   useEffect(() => {
     if (open) {
+      const activeElement = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      const returnFocus = activeElement && activeElement !== document.body && !accountRef.current?.contains(activeElement) ? activeElement : triggerRef.current;
       const dialog = dialogRef.current;
       if (dialog?.showModal) dialog.showModal();
       else dialog?.setAttribute("open", "");
-      return () => triggerRef.current?.focus();
+      return () => returnFocus?.focus();
     }
   }, [open]);
   return <div className="main-menu-profile">
@@ -102,7 +104,7 @@ export function MainMenuProfile({ badge, editor, open: controlledOpen, onOpenCha
       </div>
     </details>
     {open && <dialog ref={dialogRef} className="menu-profile-dialog" aria-label={tr("Edit player profile")} onClose={() => setOpen(false)} onCancel={() => setOpen(false)}>
-      <button type="button" className="menu-icon-button profile-overlay-close" aria-label={tr("Close profile editor")} autoFocus onClick={() => setOpen(false)}>×</button>
+      <button type="button" className="ui-control profile-overlay-close" aria-label={tr("Close profile editor")} autoFocus onClick={() => setOpen(false)}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg></button>
       {editor}
     </dialog>}
   </div>;

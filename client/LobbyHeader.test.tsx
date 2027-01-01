@@ -134,12 +134,14 @@ describe("LobbyHeader", () => {
     expect(markup).toContain("Slot 1");
     expect(markup).toContain("Slot 2");
     expect(markup).toContain("Slot 3");
-    expect(markup).toContain("Personalize your player profile");
+    expect(markup).toContain("Customize Profile");
     expect(markup).toContain('maxLength="16"');
     expect(markup).toContain(">Store<");
     expect(markup).toContain(">create an account<");
     expect(markup).toContain("disabled");
-    expect(markup.match(/for slot 1/g)?.length).toBe(42);
+    expect(markup).toContain("profile-collection-tab-inventory");
+    expect(markup).toContain("profile-collection-tab-base");
+    expect(markup).toContain("Save Profile");
     expect(markup.indexOf("tied to this device")).toBeLessThan(
       markup.length,
     );

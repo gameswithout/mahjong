@@ -22,6 +22,7 @@ it("simulates both modes, unlocks and equips tiles, and restores account present
   expect(node.querySelector(".journey-score-skill .journey-score-kpi strong")?.textContent).toBe("1,200");
   act(() => claimSimulationReward("prestige-1"));
   click("Equip Newcomer in slot 1");
+  click("Save Profile");
   expect(node.querySelector(".player-profile-badge .achievement-tile-face")?.textContent).toBe("Newcomer");
   expect(change).not.toHaveBeenCalled();
   click("Simulate Ranked Win");

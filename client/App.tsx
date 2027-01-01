@@ -4436,10 +4436,10 @@ export function App(
                       profile={playerProfile}
                       guest={isGuestAccount}
                       onChange={updatePlayerProfile}
+                      onClose={() => setProfileEditorOpen(false)}
                       founderTileUnlocked={storeState.status === "ready" && storeState.pack.owned}
                       friendTileUnlocked={referralState.status === "ready" && referralState.data.claimed === true}
                     />
-                    {isGuestAccount && <button className="secondary-action" onClick={() => setAccountUpgradeOpen(true)}>{t("header.createAccount")}</button>}
                   </>} />
                 }
               />

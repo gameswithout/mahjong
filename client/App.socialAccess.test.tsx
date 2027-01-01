@@ -289,7 +289,7 @@ describe("App social feature access", () => {
     expect(container.querySelector<HTMLElement>("#menu-panel-journey")!.hidden).toBe(false);
     await act(async () => { container.querySelector<HTMLButtonElement>('button[aria-label="Edit player profile"]')!.click(); });
     expect(container.querySelector("dialog.menu-profile-dialog")?.hasAttribute("open")).toBe(true);
-    expect(container.querySelector("dialog.menu-profile-dialog")?.textContent).toContain("Personalize your player profile");
+    expect(container.querySelector("dialog.menu-profile-dialog")?.textContent).toContain("Customize Profile");
   });
   it("keeps Alpha players in Casual and opens Match History first", async () => {
     await enterLobby(false);
